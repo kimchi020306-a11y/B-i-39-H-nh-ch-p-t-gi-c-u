@@ -1,0 +1,2160 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head><script>/* BAL E-Learning – cầu nối điểm số */(function(){var P=function(m){try{parent.postMessage(m,'*')}catch(e){}};window.BAL={sendScore:function(s,m,c){P({type:'BAL_GAME_SCORE',score:Number(s)||0,maxScore:Number(m)||100,completed:!!c})},complete:function(s,m){P({type:'BAL_GAME_COMPLETE',score:s,maxScore:m})}};})();</script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>THE PYRAMID MISSION - Bí ẩn sức chứa của Kim Tự Tháp (Toán 8)</title>
+    <!-- Tải Tailwind CSS và Three.js (Hỗ trợ nhúng E-learning / iSpring) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;0,800;1,500&family=Cinzel:wght@700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --teal-deep: #0f4c5c;
+            --teal-mid: #1b7a8c;
+            --teal-light: #e0f4f5;
+            --sand-bg: #fdf6e7;
+            --sand-card: #fffaf0;
+            --gold-accent: #d97706;
+            --gold-bright: #f59e0b;
+            --terracotta: #c2410c;
+        }
+
+        * {
+            box-sizing: border-box;
+            user-select: none;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: #132a32;
+            font-family: 'Be Vietnam Pro', sans-serif;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            overflow: hidden;
+        }
+
+        /* Khung trình chiếu chuẩn 16:9 co giãn thông minh */
+        #app-stage {
+            width: 100vw;
+            height: 56.25vw; /* 16:9 */
+            max-height: 100vh;
+            max-width: 177.78vh;
+            background: radial-gradient(circle at 50% 35%, #fffdf7 0%, #f7ebd2 65%, #ebd5ae 100%);
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.55);
+            border: 4px solid #b45309;
+            border-radius: 16px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .font-egypt {
+            font-family: 'Cinzel', 'Be Vietnam Pro', serif;
+        }
+
+        /* Hoa văn Ai Cập viền tinh tế */
+        .egypt-border-top {
+            height: 8px;
+            background: repeating-linear-gradient(
+                90deg,
+                #0f4c5c 0px,
+                #0f4c5c 24px,
+                #d97706 24px,
+                #d97706 36px,
+                #c2410c 36px,
+                #c2410c 48px,
+                #f59e0b 48px,
+                #f59e0b 60px
+            );
+        }
+
+        /* Cuộn giấy cói Papyrus */
+        .papyrus-scroll {
+            background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 50%, #fde68a 100%);
+            border: 3px solid #b45309;
+            box-shadow: 0 10px 25px rgba(146, 64, 14, 0.2), inset 0 0 30px rgba(217, 119, 6, 0.15);
+            position: relative;
+        }
+        .papyrus-scroll::before, .papyrus-scroll::after {
+            content: '';
+            position: absolute;
+            left: -10px;
+            right: -10px;
+            height: 14px;
+            background: linear-gradient(90deg, #92400e, #f59e0b, #b45309, #f59e0b, #92400e);
+            border-radius: 999px;
+            box-shadow: 0 3px 6px rgba(0,0,0,0.25);
+        }
+        .papyrus-scroll::before { top: -8px; }
+        .papyrus-scroll::after { bottom: -8px; }
+
+        /* Nút bấm khảo cổ học */
+        .btn-egypt {
+            background: linear-gradient(180deg, #f59e0b 0%, #d97706 100%);
+            border: 2px solid #92400e;
+            color: #fff;
+            text-shadow: 0 1px 2px rgba(0,0,0,0.3);
+            box-shadow: 0 4px 0 #78350f, 0 8px 15px rgba(180, 83, 9, 0.3);
+            transition: all 0.15s ease;
+        }
+        .btn-egypt:hover:not(:disabled) {
+            transform: translateY(-2px);
+            background: linear-gradient(180deg, #fbbf24 0%, #d97706 100%);
+            box-shadow: 0 6px 0 #78350f, 0 10px 20px rgba(180, 83, 9, 0.4);
+        }
+        .btn-egypt:active:not(:disabled) {
+            transform: translateY(2px);
+            box-shadow: 0 2px 0 #78350f;
+        }
+        .btn-egypt:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            filter: grayscale(0.4);
+        }
+
+        .btn-teal {
+            background: linear-gradient(180deg, #1b7a8c 0%, #0f4c5c 100%);
+            border: 2px solid #083344;
+            color: #fff;
+            box-shadow: 0 4px 0 #083344, 0 6px 12px rgba(15, 76, 92, 0.25);
+            transition: all 0.15s ease;
+        }
+        .btn-teal:hover:not(:disabled) {
+            transform: translateY(-2px);
+            background: linear-gradient(180deg, #2292a7 0%, #135d70 100%);
+        }
+        .btn-teal:active:not(:disabled) {
+            transform: translateY(2px);
+            box-shadow: 0 2px 0 #083344;
+        }
+
+        /* Hiệu ứng phát sáng & chuyển động */
+        @keyframes pulseGlow {
+            0%, 100% { box-shadow: 0 0 12px rgba(245, 158, 11, 0.5); }
+            50% { box-shadow: 0 0 26px rgba(245, 158, 11, 0.95); }
+        }
+        .glow-gold {
+            animation: pulseGlow 2s infinite;
+        }
+
+        @keyframes floatSlow {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-6px); }
+        }
+        .animate-float {
+            animation: floatSlow 3.5s ease-in-out infinite;
+        }
+
+        /* Nhãn nổi 3D */
+        .label-3d {
+            position: absolute;
+            transform: translate(-50%, -50%);
+            pointer-events: none;
+            transition: opacity 0.25s ease, transform 0.1s ease;
+            z-index: 15;
+        }
+
+        /* Hiệu ứng cánh cửa bí mật ở Chặng 4 */
+        .pyramid-door-left, .pyramid-door-right {
+            transition: transform 1.2s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .doors-open .pyramid-door-left {
+            transform: translateX(-100%);
+        }
+        .doors-open .pyramid-door-right {
+            transform: translateX(100%);
+        }
+
+        /* Tùy chỉnh thanh cuộn nhỏ gọn nếu màn hình hẹp */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-thumb { background: #d97706; border-radius: 3px; }
+    </style>
+</head>
+<body>
+
+<div id="app-stage">
+    <!-- Dải hoa văn Ai Cập trên cùng -->
+    <div class="egypt-border-top w-full shrink-0"></div>
+
+    <!-- HEADER: Tiêu đề hành trình & Thanh tiến trình 4 chặng -->
+    <header class="w-full px-4 py-2 bg-gradient-to-r from-[#0f4c5c] via-[#156073] to-[#0f4c5c] text-white flex items-center justify-between shadow-md shrink-0 z-30 border-b-2 border-amber-500">
+        <!-- Logo & Tên bài học -->
+        <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-amber-500/20 border border-amber-400 flex items-center justify-center shadow-inner">
+                <!-- Icon Kim tự tháp SVG -->
+                <svg class="w-7 h-7 text-amber-300" viewBox="0 0 64 64" fill="none">
+                    <polygon points="32,6 6,54 32,58" fill="#f59e0b"/>
+                    <polygon points="32,6 58,54 32,58" fill="#b45309"/>
+                    <line x1="19" y1="30" x2="45" y2="30" stroke="#fef3c7" stroke-width="1.5" stroke-dasharray="3 2"/>
+                    <line x1="12" y1="42" x2="52" y2="42" stroke="#fef3c7" stroke-width="1.5" stroke-dasharray="3 2"/>
+                </svg>
+            </div>
+            <div>
+                <div class="text-[11px] uppercase tracking-wider text-amber-300 font-bold">Toán 8 • Bài 39: Hình chóp tứ giác đều</div>
+                <h1 class="text-sm md:text-base font-extrabold tracking-wide text-white flex items-center gap-2">
+                    <span class="font-egypt text-amber-300">THE PYRAMID MISSION:</span>
+                    <span>BÍ ẨN SỨC CHỨA CỦA KIM TỰ THÁP</span>
+                </h1>
+            </div>
+        </div>
+
+        <!-- Thanh tiến trình 4 chặng -->
+        <nav class="flex items-center gap-1 md:gap-2 bg-black/25 px-3 py-1.5 rounded-full border border-teal-400/30">
+            <button onclick="goToStage(1)" id="nav-stage-1" class="stage-pill flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold transition-all bg-amber-500 text-slate-900 shadow">
+                <span class="w-4 h-4 rounded-full bg-slate-900 text-amber-400 flex items-center justify-center text-[10px]">1</span>
+                <span>Dự đoán</span>
+            </button>
+            <div class="w-3 h-0.5 bg-amber-400/50"></div>
+            <button onclick="goToStage(2)" id="nav-stage-2" class="stage-pill flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold transition-all text-teal-100 hover:bg-white/10">
+                <span class="w-4 h-4 rounded-full bg-teal-800 text-teal-200 flex items-center justify-center text-[10px]">2</span>
+                <span>Thí nghiệm</span>
+            </button>
+            <div class="w-3 h-0.5 bg-amber-400/50"></div>
+            <button onclick="goToStage(3)" id="nav-stage-3" class="stage-pill flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold transition-all text-teal-100 hover:bg-white/10">
+                <span class="w-4 h-4 rounded-full bg-teal-800 text-teal-200 flex items-center justify-center text-[10px]">3</span>
+                <span>Giải mã</span>
+            </button>
+            <div class="w-3 h-0.5 bg-amber-400/50"></div>
+            <button onclick="goToStage(4)" id="nav-stage-4" class="stage-pill flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold transition-all text-teal-100 hover:bg-white/10">
+                <span class="w-4 h-4 rounded-full bg-teal-800 text-teal-200 flex items-center justify-center text-[10px]">4</span>
+                <span>Thử tài</span>
+            </button>
+        </nav>
+
+        <!-- Công cụ điều hướng nhanh & Bật/Tắt âm thanh -->
+        <div class="flex items-center gap-2">
+            <button onclick="goToStage(0)" title="Trang chủ nhiệm vụ" class="p-2 rounded-lg bg-teal-800/80 hover:bg-teal-700 border border-teal-500/40 text-amber-200 transition">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+            </button>
+            <button id="btn-sound-toggle" onclick="toggleSound()" title="Bật/Tắt âm thanh" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/50 text-amber-200 text-xs font-semibold transition">
+                <span id="sound-icon">🔊</span>
+                <span id="sound-label" class="hidden sm:inline">Âm thanh: Bật</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- KHU VỰC NỘI DUNG CHÍNH -->
+    <main class="relative flex-1 w-full h-full overflow-hidden flex">
+
+        <!-- TRANG TRÍ GÓC & HAI BÊN (Không che khuất vùng trung tâm) -->
+        <!-- Nền sa mạc & kim tự tháp xa xa phía dưới -->
+        <svg class="absolute bottom-0 left-0 w-full h-28 pointer-events-none opacity-35 z-0" viewBox="0 0 1200 140" preserveAspectRatio="none">
+            <path d="M0,110 Q300,70 600,105 T1200,95 L1200,140 L0,140 Z" fill="#e6c280"/>
+            <polygon points="80,115 160,30 240,115" fill="#d9a05b"/>
+            <polygon points="160,30 240,115 190,115" fill="#b87d3b"/>
+            <polygon points="980,110 1070,20 1160,110" fill="#d9a05b"/>
+            <polygon points="1070,20 1160,110 1105,110" fill="#b87d3b"/>
+        </svg>
+
+        <!-- Góc trái dưới: Dụng cụ khảo cổ & Bình cổ Ai Cập -->
+        <div class="absolute bottom-2 left-3 pointer-events-none z-10 hidden md:flex items-end gap-2 opacity-90">
+            <svg class="w-14 h-16" viewBox="0 0 64 72">
+                <!-- Bình cổ Ai Cập -->
+                <path d="M22,12 L42,12 L40,18 C50,24 52,44 44,58 L46,66 L18,66 L20,58 C12,44 14,24 24,18 Z" fill="#c2410c" stroke="#7c2d12" stroke-width="2"/>
+                <path d="M16,34 L48,34 M15,42 L49,42" stroke="#f59e0b" stroke-width="2.5"/>
+                <ellipse cx="32" cy="12" rx="11" ry="3" fill="#9a3412" stroke="#7c2d12" stroke-width="1.5"/>
+            </svg>
+            <svg class="w-16 h-12" viewBox="0 0 80 56">
+                <!-- Cuộn bản đồ & Thước đo -->
+                <rect x="6" y="34" width="68" height="12" rx="2" fill="#f59e0b" stroke="#78350f" stroke-width="1.5"/>
+                <line x1="16" y1="34" x2="16" y2="40" stroke="#78350f" stroke-width="1.5"/>
+                <line x1="28" y1="34" x2="28" y2="42" stroke="#78350f" stroke-width="1.5"/>
+                <line x1="40" y1="34" x2="40" y2="40" stroke="#78350f" stroke-width="1.5"/>
+                <line x1="52" y1="34" x2="52" y2="42" stroke="#78350f" stroke-width="1.5"/>
+                <line x1="64" y1="34" x2="64" y2="40" stroke="#78350f" stroke-width="1.5"/>
+            </svg>
+        </div>
+
+        <!-- Góc phải dưới: La bàn & Bảng khắc chữ tượng hình -->
+        <div class="absolute bottom-2 right-3 pointer-events-none z-10 hidden md:flex items-end gap-2 opacity-90">
+            <svg class="w-16 h-16" viewBox="0 0 64 64">
+                <circle cx="32" cy="32" r="24" fill="#fef3c7" stroke="#b45309" stroke-width="3"/>
+                <polygon points="32,12 37,32 32,52 27,32" fill="#c2410c"/>
+                <polygon points="12,32 32,27 52,32 32,37" fill="#0f4c5c"/>
+                <circle cx="32" cy="32" r="4" fill="#f59e0b"/>
+            </svg>
+        </div>
+
+        <!-- ========================================================= -->
+        <!-- MÀN HÌNH CHÀO MỪNG (STAGE 0) -->
+        <!-- ========================================================= -->
+        <section id="screen-intro" class="absolute inset-0 z-20 flex items-center justify-center p-6 bg-gradient-to-b from-[#fdf6e7]/90 to-[#f3dec0]/95 backdrop-blur-xs">
+            <div class="max-w-4xl w-full papyrus-scroll rounded-2xl p-6 md:p-8 flex flex-col md:flex-row items-center gap-6">
+                <!-- Minh họa đoàn thám hiểm nhí & Kim tự tháp -->
+                <div class="w-full md:w-5/12 flex flex-col items-center">
+                    <div class="relative w-56 h-56 rounded-2xl bg-gradient-to-b from-sky-200 via-amber-100 to-amber-300 border-2 border-amber-600 shadow-lg flex items-center justify-center overflow-hidden">
+                        <svg class="w-52 h-52 animate-float" viewBox="0 0 200 200">
+                            <!-- Mặt trời Ai Cập -->
+                            <circle cx="150" cy="42" r="22" fill="#f59e0b" opacity="0.85"/>
+                            <!-- Kim tự tháp lớn -->
+                            <polygon points="95,38 25,155 95,165" fill="#eab308"/>
+                            <polygon points="95,38 165,155 95,165" fill="#b45309"/>
+                            <!-- Học sinh thám hiểm 1 (Nam) -->
+                            <g transform="translate(36, 108)">
+                                <circle cx="24" cy="22" r="13" fill="#fde68a" stroke="#78350f" stroke-width="1.5"/>
+                                <!-- Mũ thám hiểm -->
+                                <path d="M8,18 Q24,4 40,18 Z" fill="#d97706" stroke="#78350f" stroke-width="1.5"/>
+                                <ellipse cx="24" cy="18" rx="20" ry="4" fill="#b45309"/>
+                                <circle cx="20" cy="22" r="1.8" fill="#1e293b"/>
+                                <circle cx="28" cy="22" r="1.8" fill="#1e293b"/>
+                                <path d="M20,27 Q24,31 28,27" stroke="#78350f" stroke-width="1.5" fill="none"/>
+                                <rect x="12" y="35" width="24" height="28" rx="6" fill="#0f4c5c"/>
+                            </g>
+                            <!-- Học sinh thám hiểm 2 (Nữ) -->
+                            <g transform="translate(112, 112)">
+                                <circle cx="24" cy="22" r="12" fill="#fde68a" stroke="#78350f" stroke-width="1.5"/>
+                                <path d="M10,17 Q24,5 38,17 Z" fill="#0d9488" stroke="#115e59" stroke-width="1.5"/>
+                                <ellipse cx="24" cy="17" rx="18" ry="3.5" fill="#0f766e"/>
+                                <circle cx="20" cy="22" r="1.8" fill="#1e293b"/>
+                                <circle cx="28" cy="22" r="1.8" fill="#1e293b"/>
+                                <path d="M21,27 Q24,30 27,27" stroke="#78350f" stroke-width="1.5" fill="none"/>
+                                <rect x="13" y="34" width="22" height="26" rx="6" fill="#c2410c"/>
+                            </g>
+                        </svg>
+                    </div>
+                    <span class="mt-2 text-xs font-bold text-amber-900 bg-amber-200/80 px-3 py-1 rounded-full border border-amber-500">
+                        Đoàn thám hiểm Toán học Lớp 8
+                    </span>
+                </div>
+
+                <!-- Lời dẫn nhập nhiệm vụ -->
+                <div class="w-full md:w-7/12 text-left space-y-3">
+                    <div class="inline-block px-3 py-1 rounded-full bg-teal-800 text-amber-300 text-xs font-bold tracking-wider uppercase">
+                        Hành trình khám phá kiến thức mới
+                    </div>
+                    <h2 class="text-2xl md:text-3xl font-extrabold text-teal-950 leading-tight">
+                        BÍ ẨN SỨC CHỨA CỦA KIM TỰ THÁP
+                    </h2>
+                    <p class="text-sm md:text-base text-slate-700 leading-relaxed">
+                        Chào mừng các nhà khảo cổ học trẻ đến với phòng thí nghiệm giữa sa mạc Ai Cập! Hôm nay, chúng ta sẽ cùng khám phá mối liên hệ kỳ diệu giữa <strong>hình chóp tứ giác đều</strong> và <strong>hình lăng trụ đứng đáy vuông</strong> để tìm ra công thức tính thể tích của các kim tự tháp cổ đại.
+                    </p>
+                    <div class="grid grid-cols-4 gap-2 pt-1 text-center text-xs font-bold text-teal-900">
+                        <div class="bg-white/80 p-2 rounded-lg border border-amber-400">1. Dự đoán</div>
+                        <div class="bg-white/80 p-2 rounded-lg border border-amber-400">2. Thí nghiệm</div>
+                        <div class="bg-white/80 p-2 rounded-lg border border-amber-400">3. Giải mã</div>
+                        <div class="bg-white/80 p-2 rounded-lg border border-amber-400">4. Thử tài</div>
+                    </div>
+                    <div class="pt-3 flex items-center gap-3">
+                        <button onclick="startMission()" class="btn-egypt px-6 py-3 rounded-xl font-extrabold text-base flex items-center gap-2 cursor-pointer">
+                            <span>BẮT ĐẦU HÀNH TRÌNH</span>
+                            <span>➔</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- KHÔNG GIAN LÀM VIỆC CHÍNH: CANVAS 3D + BẢNG TƯƠNG TÁC -->
+        <!-- ========================================================= -->
+        <div id="workspace" class="w-full h-full flex flex-col md:flex-row p-3 md:p-4 gap-3 z-10 hidden">
+
+            <!-- CỘT TRÁI: KHUNG MÔ HÌNH 3D TƯƠNG TÁC (Chiếm 58% chiều rộng) -->
+            <div id="canvas-wrapper" class="relative w-full md:w-[58%] h-[52%] md:h-full rounded-2xl border-2 border-teal-800/40 bg-gradient-to-b from-[#e6f6f8] via-[#f5efe0] to-[#e7d3ad] shadow-inner overflow-hidden flex flex-col">
+                <!-- Thanh trạng thái trên Canvas 3D -->
+                <div class="absolute top-2.5 left-3 right-3 flex items-center justify-between z-20 pointer-events-none">
+                    <div class="bg-white/90 backdrop-blur-xs px-3 py-1 rounded-full border border-teal-700/30 shadow-xs flex items-center gap-3 text-xs font-bold text-teal-950">
+                        <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-xs bg-blue-600 inline-block"></span> Đáy vuông: S</span>
+                        <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-red-600 inline-block"></span> Chiều cao: h</span>
+                        <span id="legend-slant" class="hidden items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-orange-400 inline-block"></span> Trung đoạn: SH</span>
+                    </div>
+                    <button onclick="resetCameraView()" class="pointer-events-auto bg-white/90 hover:bg-white text-teal-900 text-xs font-bold px-2.5 py-1 rounded-full border border-teal-700/30 shadow-xs cursor-pointer transition" title="Đặt lại góc nhìn 3D">
+                        ↻ Góc nhìn chuẩn
+                    </button>
+                </div>
+
+                <!-- Khu vực gắn Three.js Canvas -->
+                <div id="three-container" class="w-full h-full cursor-grab active:cursor-grabbing"></div>
+
+                <!-- Các nhãn toán học 3D đồng bộ tọa độ màn hình -->
+                <div id="labels-overlay" class="absolute inset-0 pointer-events-none overflow-hidden">
+                    <div id="lbl-pyramid-title" class="label-3d bg-teal-900/90 text-amber-300 text-[11px] font-bold px-2.5 py-0.5 rounded-full shadow">Hình chóp tứ giác đều</div>
+                    <div id="lbl-prism-title" class="label-3d bg-teal-900/90 text-amber-300 text-[11px] font-bold px-2.5 py-0.5 rounded-full shadow">Hình lăng trụ đứng đáy vuông</div>
+                    <div id="lbl-S1" class="label-3d bg-blue-600 text-white text-xs font-extrabold px-2 py-0.5 rounded shadow">S (Diện tích đáy)</div>
+                    <div id="lbl-S2" class="label-3d bg-blue-600 text-white text-xs font-extrabold px-2 py-0.5 rounded shadow">S (Diện tích đáy)</div>
+                    <div id="lbl-h1" class="label-3d bg-red-600 text-white text-xs font-extrabold px-2 py-0.5 rounded shadow">h</div>
+                    <div id="lbl-h2" class="label-3d bg-red-600 text-white text-xs font-extrabold px-2 py-0.5 rounded shadow">h</div>
+                    <div id="lbl-equal-h" class="label-3d bg-amber-100/95 border border-red-500 text-red-700 text-[11px] font-bold px-2 py-0.5 rounded-full shadow">Cùng chiều cao h</div>
+
+                    <!-- Nhãn các đỉnh & điểm đặc biệt cho Chặng 3 & 4 -->
+                    <div id="lbl-pt-S" class="label-3d hidden bg-slate-900 text-amber-300 text-xs font-extrabold px-1.5 py-0.2 rounded">S</div>
+                    <div id="lbl-pt-A" class="label-3d hidden bg-slate-800 text-white text-[11px] font-bold px-1.5 rounded">A</div>
+                    <div id="lbl-pt-B" class="label-3d hidden bg-slate-800 text-white text-[11px] font-bold px-1.5 rounded">B</div>
+                    <div id="lbl-pt-C" class="label-3d hidden bg-slate-800 text-white text-[11px] font-bold px-1.5 rounded">C</div>
+                    <div id="lbl-pt-D" class="label-3d hidden bg-slate-800 text-white text-[11px] font-bold px-1.5 rounded">D</div>
+                    <div id="lbl-pt-O" class="label-3d hidden bg-red-700 text-white text-[11px] font-bold px-1.5 rounded">O</div>
+                    <div id="lbl-pt-H" class="label-3d hidden bg-orange-600 text-white text-[11px] font-bold px-1.5 rounded">H</div>
+                </div>
+
+                <!-- Thanh đo mức cát trực quan (Chỉ hiện ở Chặng 2) -->
+                <div id="sand-meter-bar" class="hidden absolute bottom-3 left-3 right-3 bg-white/95 backdrop-blur-xs rounded-xl p-2.5 border-2 border-amber-500 shadow-md z-20 flex items-center justify-between gap-4">
+                    <div class="flex items-center gap-2">
+                        <span class="text-xs font-extrabold text-teal-950 uppercase">Mức cát lăng trụ:</span>
+                        <div class="w-40 sm:w-52 h-5 bg-slate-200 rounded-full overflow-hidden border border-slate-400 relative flex">
+                            <div id="sand-fill-progress" class="h-full bg-gradient-to-r from-amber-400 to-amber-600 transition-all duration-500" style="width: 0%;"></div>
+                            <!-- Vạch chia 1/3 và 2/3 -->
+                            <div class="absolute inset-y-0 left-1/3 w-0.5 bg-slate-700/60"></div>
+                            <div class="absolute inset-y-0 left-2/3 w-0.5 bg-slate-700/60"></div>
+                        </div>
+                        <span id="sand-fraction-text" class="text-sm font-extrabold text-amber-700 min-w-[48px]">0</span>
+                    </div>
+                    <div class="bg-teal-900 text-amber-300 px-3 py-1 rounded-lg text-xs font-extrabold">
+                        Đã đổ: <span id="pour-count-text" class="text-white text-sm">0</span> lần
+                    </div>
+                </div>
+
+                <!-- Gợi ý xoay mô hình -->
+                <div id="rotate-hint" class="absolute bottom-2.5 right-3 text-[11px] text-teal-900/75 font-medium bg-white/70 px-2 py-0.5 rounded pointer-events-none">
+                    🖱️ Kéo chuột hoặc vuốt để xoay góc quan sát 3D
+                </div>
+            </div>
+
+            <!-- CỘT PHẢI: BẢNG NHIỆM VỤ & TƯƠNG TÁC SƯ PHẠM (Chiếm 42% chiều rộng) -->
+            <div class="w-full md:w-[42%] h-[48%] md:h-full flex flex-col justify-between bg-[#fffaf0]/95 rounded-2xl border-2 border-amber-600/50 p-4 shadow-lg overflow-y-auto relative">
+
+                <!-- ================================================= -->
+                <!-- NỘI DUNG CHẶNG 1: DỰ ĐOÁN BÍ ẨN -->
+                <!-- ================================================= -->
+                <div id="panel-stage-1" class="space-y-3 flex-1 flex flex-col justify-between">
+                    <div class="space-y-3">
+                        <div class="flex items-center justify-between">
+                            <span class="px-3 py-1 rounded-full bg-amber-500/20 text-amber-900 border border-amber-500 text-xs font-extrabold uppercase">
+                                Chặng 1 • Dự đoán bí ẩn
+                            </span>
+                            <span class="text-xs font-bold text-teal-800">Quan sát & Phán đoán</span>
+                        </div>
+
+                        <!-- Nhân vật học sinh thám hiểm đặt vấn đề -->
+                        <div class="flex items-start gap-3 bg-teal-50 border-l-4 border-teal-700 p-3 rounded-r-xl shadow-xs">
+                            <div class="w-11 h-11 rounded-full bg-amber-200 border-2 border-amber-600 flex items-center justify-center shrink-0 text-xl shadow-xs">
+                                🧭
+                            </div>
+                            <div class="text-xs md:text-sm text-slate-800 leading-relaxed">
+                                <div class="font-extrabold text-teal-900 mb-0.5">Nhà thám hiểm Minh Khôi:</div>
+                                “Các bạn hãy quan sát! Hai chiếc bình này có <strong>cùng diện tích đáy S</strong> và <strong>cùng chiều cao h</strong>. Vậy cần bao nhiêu lần đổ đầy cát từ bình hình chóp để làm đầy bình hình lăng trụ?”
+                            </div>
+                        </div>
+
+                        <!-- 3 Phương án dự đoán -->
+                        <div class="space-y-2 pt-1">
+                            <div class="text-xs font-bold text-slate-600 uppercase tracking-wide">Chọn dự đoán của em:</div>
+                            <button onclick="selectPrediction(2)" id="pred-btn-2" class="pred-option w-full text-left p-3 rounded-xl border-2 border-amber-300 bg-white hover:border-amber-500 hover:bg-amber-50 transition flex items-center gap-3 cursor-pointer">
+                                <span class="w-7 h-7 rounded-lg bg-amber-100 text-amber-900 font-extrabold flex items-center justify-center border border-amber-400">A</span>
+                                <span class="font-bold text-slate-800 text-sm">2 lần đổ đầy cát</span>
+                            </button>
+                            <button onclick="selectPrediction(3)" id="pred-btn-3" class="pred-option w-full text-left p-3 rounded-xl border-2 border-amber-300 bg-white hover:border-amber-500 hover:bg-amber-50 transition flex items-center gap-3 cursor-pointer">
+                                <span class="w-7 h-7 rounded-lg bg-amber-100 text-amber-900 font-extrabold flex items-center justify-center border border-amber-400">B</span>
+                                <span class="font-bold text-slate-800 text-sm">3 lần đổ đầy cát</span>
+                            </button>
+                            <button onclick="selectPrediction(4)" id="pred-btn-4" class="pred-option w-full text-left p-3 rounded-xl border-2 border-amber-300 bg-white hover:border-amber-500 hover:bg-amber-50 transition flex items-center gap-3 cursor-pointer">
+                                <span class="w-7 h-7 rounded-lg bg-amber-100 text-amber-900 font-extrabold flex items-center justify-center border border-amber-400">C</span>
+                                <span class="font-bold text-slate-800 text-sm">4 lần đổ đầy cát</span>
+                            </button>
+                        </div>
+
+                        <!-- Thông báo sau khi chọn dự đoán (Không tiết lộ đúng/sai) -->
+                        <div id="pred-feedback-box" class="hidden p-3 rounded-xl bg-amber-100 border border-amber-500 text-amber-950 text-xs md:text-sm font-semibold flex items-center gap-2">
+                            <span class="text-lg">✨</span>
+                            <span>Đã ghi nhận dự đoán của bạn! Hãy cùng tiến hành thí nghiệm để kiểm chứng dự đoán của bạn!</span>
+                        </div>
+                    </div>
+
+                    <!-- Điều hướng Chặng 1 -->
+                    <div class="pt-3 border-t border-amber-200 flex items-center justify-between">
+                        <button onclick="goToStage(0)" class="px-3 py-2 rounded-xl border border-slate-300 text-slate-600 hover:bg-slate-100 text-xs font-bold cursor-pointer">
+                            ← Quay lại
+                        </button>
+                        <button id="btn-start-exp" onclick="goToStage(2)" disabled class="btn-egypt px-5 py-2.5 rounded-xl font-extrabold text-xs md:text-sm flex items-center gap-2 cursor-pointer">
+                            <span>BẮT ĐẦU THÍ NGHIỆM</span>
+                            <span>➔</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- ================================================= -->
+                <!-- NỘI DUNG CHẶNG 2: PHÒNG THÍ NGHIỆM ĐỔ CÁT -->
+                <!-- ================================================= -->
+                <div id="panel-stage-2" class="hidden space-y-3 flex-1 flex flex-col justify-between">
+                    <div class="space-y-3">
+                        <div class="flex items-center justify-between">
+                            <span class="px-3 py-1 rounded-full bg-teal-700 text-white text-xs font-extrabold uppercase">
+                                Chặng 2 • Phòng thí nghiệm đổ cát
+                            </span>
+                            <span id="user-pred-badge" class="text-xs font-bold text-amber-800 bg-amber-100 px-2.5 py-0.5 rounded-full border border-amber-400">
+                                Dự đoán: ? lần
+                            </span>
+                        </div>
+
+                        <!-- Hướng dẫn & Lời thoại nhân vật -->
+                        <div class="flex items-start gap-3 bg-amber-50 border-l-4 border-amber-600 p-3 rounded-r-xl">
+                            <div class="w-10 h-10 rounded-full bg-teal-100 border-2 border-teal-700 flex items-center justify-center shrink-0 text-lg">
+                                🏺
+                            </div>
+                            <div id="exp-dialogue" class="text-xs md:text-sm text-slate-800 leading-relaxed">
+                                Bình hình chóp tứ giác đều đã được nạp đầy cát vàng. Hãy bấm nút bên dưới để thực hiện <strong>lần đổ cát thứ nhất</strong> vào bình hình lăng trụ!
+                            </div>
+                        </div>
+
+                        <!-- Nút điều khiển đổ cát từng lần -->
+                        <div id="pour-action-area" class="py-2 flex flex-col items-center justify-center">
+                            <button id="btn-pour-sand" onclick="triggerSandPour()" class="btn-egypt w-full py-3.5 px-6 rounded-xl font-extrabold text-base flex items-center justify-center gap-2 cursor-pointer glow-gold">
+                                <span>⏳</span>
+                                <span id="btn-pour-label">ĐỔ CÁT LẦN 1</span>
+                            </button>
+                            <p class="text-[11px] text-slate-500 mt-1.5 italic">
+                                * Cát sẽ được san phẳng tự động sau mỗi lần đổ để dễ quan sát tỉ lệ chiều cao.
+                            </p>
+                        </div>
+
+                        <!-- Bảng tổng kết sau 3 lần đổ cát -->
+                        <div id="exp-success-box" class="hidden p-3.5 rounded-xl bg-gradient-to-br from-emerald-50 to-teal-100 border-2 border-emerald-600 space-y-2 shadow-sm">
+                            <div class="flex items-center gap-2 text-emerald-800 font-extrabold text-sm md:text-base">
+                                <span>🌟 THÍ NGHIỆM THÀNH CÔNG!</span>
+                            </div>
+                            <p class="text-xs md:text-sm text-slate-800 font-medium leading-relaxed">
+                                Ba lần đổ đầy cát từ hình chóp vừa đủ làm đầy hình lăng trụ có <strong>cùng diện tích đáy</strong> và <strong>cùng chiều cao</strong>.
+                            </p>
+                            <div id="exp-compare-result" class="p-2.5 rounded-lg bg-white/90 border border-emerald-400 text-xs md:text-sm font-bold text-teal-950">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Điều hướng Chặng 2 -->
+                    <div class="pt-3 border-t border-amber-200 flex items-center justify-between gap-2">
+                        <button onclick="goToStage(1)" class="px-3 py-2 rounded-xl border border-slate-300 text-slate-600 hover:bg-slate-100 text-xs font-bold cursor-pointer">
+                            ← Quay lại
+                        </button>
+                        <button onclick="resetExperiment()" id="btn-reset-exp" class="px-3 py-2 rounded-xl border border-amber-500 text-amber-800 hover:bg-amber-100 text-xs font-bold cursor-pointer">
+                            ↻ Thực hiện lại
+                        </button>
+                        <button id="btn-to-stage3" onclick="goToStage(3)" disabled class="btn-teal px-4 py-2.5 rounded-xl font-extrabold text-xs md:text-sm flex items-center gap-1.5 cursor-pointer">
+                            <span>GIẢI MÃ CÔNG THỨC</span>
+                            <span>➔</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- ================================================= -->
+                <!-- NỘI DUNG CHẶNG 3: GIẢI MÃ CÔNG THỨC THỂ TÍCH -->
+                <!-- ================================================= -->
+                <div id="panel-stage-3" class="hidden space-y-2.5 flex-1 flex flex-col justify-between">
+                    <div class="space-y-2.5">
+                        <div class="flex items-center justify-between">
+                            <span class="px-3 py-1 rounded-full bg-amber-600 text-white text-xs font-extrabold uppercase">
+                                Chặng 3 • Giải mã công thức
+                            </span>
+                            <span id="decode-step-badge" class="text-xs font-bold text-teal-900">Bước 1 / 3</span>
+                        </div>
+
+                        <!-- Khu vực 3 câu hỏi dẫn dắt hình thành công thức -->
+                        <div id="decode-quiz-container" class="space-y-2.5">
+                            <div class="bg-teal-50 border-l-4 border-teal-700 p-2.5 rounded-r-xl text-xs md:text-sm font-bold text-teal-950" id="decode-question-text">
+                                Câu hỏi 1: Thể tích của hình lăng trụ đứng có diện tích đáy S và chiều cao h được tính bằng công thức nào?
+                            </div>
+
+                            <div id="decode-options" class="space-y-2">
+                                <!-- Các nút đáp án render động bằng JS -->
+                            </div>
+
+                            <!-- Minh họa trực quan công thức đang hình thành -->
+                            <div id="formula-building-box" class="p-2.5 rounded-xl bg-white border border-amber-400 space-y-1.5 text-center shadow-inner">
+                                <div id="fb-line-1" class="hidden text-xs md:text-sm font-bold text-teal-900">
+                                    V<sub>lăng trụ</sub> = <span class="text-blue-600 font-extrabold">S</span> × <span class="text-red-600 font-extrabold">h</span>
+                                </div>
+                                <div id="fb-line-2" class="hidden text-xs md:text-sm font-bold text-amber-900">
+                                    V<sub>hình chóp</sub> = <span class="text-orange-600 font-extrabold">1/3</span> × V<sub>lăng trụ</sub>
+                                    <!-- 3 biểu tượng hình chóp minh họa 3 phần thể tích -->
+                                    <div class="flex items-center justify-center gap-2 mt-1 text-[11px] text-slate-600">
+                                        <span class="px-2 py-0.5 bg-amber-100 border border-amber-400 rounded">🔺 1/3</span>
+                                        <span>+</span>
+                                        <span class="px-2 py-0.5 bg-amber-100 border border-amber-400 rounded">🔺 1/3</span>
+                                        <span>+</span>
+                                        <span class="px-2 py-0.5 bg-amber-100 border border-amber-400 rounded">🔺 1/3</span>
+                                        <span>=</span>
+                                        <span class="px-2 py-0.5 bg-teal-100 border border-teal-500 rounded font-bold text-teal-900">🧊 Lăng trụ</span>
+                                    </div>
+                                </div>
+                                <div id="fb-line-3" class="hidden text-sm md:text-base font-extrabold text-red-700 pt-1 border-t border-dashed border-amber-300">
+                                    ⇒ V<sub>hình chóp</sub> = <span class="text-orange-600">1/3</span> × <span class="text-blue-600">S</span> × <span class="text-red-600">h</span>
+                                </div>
+                            </div>
+
+                            <div id="decode-feedback" class="hidden p-2 rounded-lg text-xs font-bold"></div>
+                        </div>
+
+                        <!-- CUỘN GIẤY CỔ AI CẬP: GHI NHỚ KIẾN THỨC CHÍNH THỨC -->
+                        <div id="papyrus-summary-box" class="hidden papyrus-scroll rounded-xl p-3.5 space-y-2 text-center">
+                            <div class="text-[11px] font-extrabold uppercase tracking-wider text-amber-800">
+                                📜 CHÚC MỪNG! BẠN ĐÃ GIẢI MÃ THÀNH CÔNG CÔNG THỨC THỂ TÍCH
+                            </div>
+                            <p class="text-xs text-slate-800 font-semibold leading-snug">
+                                “Thể tích của hình chóp tứ giác đều bằng <strong>một phần ba</strong> tích của <strong>diện tích đáy</strong> với <strong>chiều cao</strong>.”
+                            </p>
+
+                            <!-- Công thức trung tâm tương tác -->
+                            <div class="bg-white/95 border-2 border-amber-600 rounded-xl py-2 px-3 shadow-inner">
+                                <div class="text-xl md:text-2xl font-extrabold text-slate-900 flex items-center justify-center gap-1.5">
+                                    <button onclick="highlightSymbol('V')" class="px-2 py-0.5 rounded-lg bg-amber-100 hover:bg-amber-300 text-amber-900 border border-amber-500 transition cursor-pointer" title="Bấm để xem Thể tích V">V</button>
+                                    <span>=</span>
+                                    <span class="text-orange-600">⅓</span>
+                                    <span>.</span>
+                                    <button onclick="highlightSymbol('S')" class="px-2 py-0.5 rounded-lg bg-blue-100 hover:bg-blue-300 text-blue-700 border border-blue-500 transition cursor-pointer" title="Bấm để xem Diện tích đáy S">S</button>
+                                    <span>.</span>
+                                    <button onclick="highlightSymbol('h')" class="px-2 py-0.5 rounded-lg bg-red-100 hover:bg-red-300 text-red-700 border border-red-500 transition cursor-pointer" title="Bấm để xem Chiều cao h">h</button>
+                                </div>
+                                <div class="text-[10px] text-slate-500 mt-1">
+                                    (Bấm vào từng chữ cái <strong>V, S, h</strong> để xem trên mô hình 3D S.ABCD)
+                                </div>
+                            </div>
+
+                            <!-- Chú thích các đại lượng & Lưu ý ký hiệu S -->
+                            <div class="text-left text-[11px] space-y-1 bg-amber-50/90 p-2 rounded-lg border border-amber-300 text-slate-800">
+                                <div>• <strong class="text-amber-800">V</strong>: Thể tích hình chóp tứ giác đều.</div>
+                                <div>• <strong class="text-blue-700">S</strong>: Diện tích đáy hình vuông ABCD <span class="text-slate-500 italic">(khác với tên đỉnh S của hình chóp)</span>.</div>
+                                <div>• <strong class="text-red-700">h</strong>: Chiều cao SO <span class="text-orange-600 font-semibold">(phân biệt với trung đoạn SH màu cam nhạt)</span>.</div>
+                            </div>
+
+                            <!-- Nút nghe thuyết minh tiếng Việt -->
+                            <button onclick="speakFormulaNote()" class="w-full py-1.5 px-3 rounded-lg bg-teal-800 hover:bg-teal-700 text-amber-200 text-xs font-bold flex items-center justify-center gap-2 cursor-pointer transition">
+                                <span>🔊</span>
+                                <span>Nghe lời thuyết minh ghi nhớ</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Điều hướng Chặng 3 -->
+                    <div class="pt-2 border-t border-amber-200 flex items-center justify-between">
+                        <button onclick="goToStage(2)" class="px-3 py-1.5 rounded-xl border border-slate-300 text-slate-600 hover:bg-slate-100 text-xs font-bold cursor-pointer">
+                            ← Quay lại
+                        </button>
+                        <button id="btn-to-stage4" onclick="goToStage(4)" disabled class="btn-egypt px-4 py-2 rounded-xl font-extrabold text-xs md:text-sm flex items-center gap-1.5 cursor-pointer">
+                            <span>THỬ TÀI NHÀ THÁM HIỂM</span>
+                            <span>➔</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- ================================================= -->
+                <!-- NỘI DUNG CHẶNG 4: THỬ TÀI NHÀ THÁM HIỂM -->
+                <!-- ================================================= -->
+                <div id="panel-stage-4" class="hidden space-y-3 flex-1 flex flex-col justify-between">
+                    <div class="space-y-3">
+                        <div class="flex items-center justify-between">
+                            <span class="px-3 py-1 rounded-full bg-teal-800 text-amber-300 text-xs font-extrabold uppercase">
+                                Chặng 4 • Thử tài nhà thám hiểm
+                            </span>
+                            <span id="challenge-step-badge" class="text-xs font-bold text-teal-900">Câu 1 / 3</span>
+                        </div>
+
+                        <!-- Khung câu hỏi thử tài -->
+                        <div id="challenge-box" class="space-y-2.5">
+                            <div class="bg-amber-50 border-l-4 border-amber-600 p-3 rounded-r-xl text-xs md:text-sm font-bold text-slate-900 leading-relaxed" id="challenge-question">
+                            </div>
+
+                            <!-- Các phương án trả lời (Câu 1 & 3 dùng nút, Câu 2 hỗ trợ cả bấm trên 3D & nút chọn đoạn thẳng) -->
+                            <div id="challenge-options" class="space-y-2">
+                            </div>
+
+                            <!-- Phản hồi tức thì -->
+                            <div id="challenge-feedback" class="hidden p-2.5 rounded-xl text-xs md:text-sm font-semibold leading-relaxed">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Điều hướng Chặng 4 -->
+                    <div class="pt-2 border-t border-amber-200 flex items-center justify-between">
+                        <button onclick="goToStage(3)" class="px-3 py-1.5 rounded-xl border border-slate-300 text-slate-600 hover:bg-slate-100 text-xs font-bold cursor-pointer">
+                            ← Quay lại
+                        </button>
+                        <button id="btn-next-challenge" onclick="nextChallengeQuestion()" class="hidden btn-teal px-4 py-2 rounded-xl font-extrabold text-xs md:text-sm cursor-pointer">
+                            Câu tiếp theo ➔
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- ========================================================= -->
+        <!-- HIỆU ỨNG CÁNH CỬA BÍ MẬT & HUY HIỆU HOÀN THÀNH NHIỆM VỤ -->
+        <!-- ========================================================= -->
+        <div id="victory-overlay" class="hidden absolute inset-0 z-40 flex items-center justify-center overflow-hidden">
+            <!-- Hai cánh cửa đá Ai Cập mở ra hai bên -->
+            <div class="pyramid-door-left absolute inset-y-0 left-0 w-1/2 bg-gradient-to-r from-[#78350f] to-[#b45309] border-r-4 border-amber-300 z-10 flex items-center justify-end pr-6">
+                <div class="w-16 h-16 rounded-full border-4 border-amber-300/60 flex items-center justify-center text-amber-200 text-2xl">𓂀</div>
+            </div>
+            <div class="pyramid-door-right absolute inset-y-0 right-0 w-1/2 bg-gradient-to-l from-[#78350f] to-[#b45309] border-l-4 border-amber-300 z-10 flex items-center justify-start pl-6">
+                <div class="w-16 h-16 rounded-full border-4 border-amber-300/60 flex items-center justify-center text-amber-200 text-2xl">𓆣</div>
+            </div>
+
+            <!-- Nội dung kho báu tri thức bên trong -->
+            <div class="relative z-0 w-full h-full bg-radial from-amber-100 via-amber-200/95 to-teal-950/95 flex items-center justify-center p-6">
+                <div class="max-w-xl w-full papyrus-scroll rounded-2xl p-6 text-center space-y-4 shadow-2xl">
+                    <!-- Huy hiệu vàng -->
+                    <div class="mx-auto w-24 h-24 rounded-full bg-gradient-to-b from-amber-300 via-amber-500 to-amber-700 border-4 border-white shadow-xl flex items-center justify-center animate-float">
+                        <span class="text-5xl">🏆</span>
+                    </div>
+                    <div class="space-y-1">
+                        <div class="inline-block px-4 py-1 rounded-full bg-teal-900 text-amber-300 text-xs font-extrabold tracking-widest uppercase">
+                            NHÀ THÁM HIỂM THỂ TÍCH
+                        </div>
+                        <h2 class="text-2xl md:text-3xl font-extrabold text-amber-900 font-egypt">
+                            NHIỆM VỤ HOÀN THÀNH!
+                        </h2>
+                    </div>
+                    <p class="text-sm md:text-base text-slate-800 font-medium leading-relaxed">
+                        “Bạn đã khám phá được bí ẩn về thể tích của hình chóp tứ giác đều: <strong>V = ⅓.S.h</strong>. Hãy vận dụng công thức vừa học để giải quyết những nhiệm vụ tiếp theo!”
+                    </p>
+                    <div class="pt-2 flex flex-wrap items-center justify-center gap-3">
+                        <button onclick="restartWholeMission()" class="btn-teal px-5 py-2.5 rounded-xl font-bold text-sm cursor-pointer">
+                            ↻ Khám phá lại từ đầu
+                        </button>
+                        <button onclick="closeVictoryOverlay()" class="btn-egypt px-5 py-2.5 rounded-xl font-bold text-sm cursor-pointer">
+                            Xem lại mô hình & công thức
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </main>
+</div>
+
+<script>
+/**
+ * ============================================================================
+ * PHẦN 1: QUẢN LÝ ÂM THANH TỔNG HỢP (WEB AUDIO API) & THUYẾT MINH TIẾNG VIỆT
+ * Không phụ thuộc file âm thanh bên ngoài, hoạt động mượt khi nhúng offline.
+ * ============================================================================
+ */
+let soundEnabled = true;
+let audioCtx = null;
+
+function initAudio() {
+    if (!audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new AudioContext();
+    }
+    if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+    }
+}
+
+function toggleSound() {
+    soundEnabled = !soundEnabled;
+    document.getElementById('sound-icon').textContent = soundEnabled ? '🔊' : '🔇';
+    document.getElementById('sound-label').textContent = soundEnabled ? 'Âm thanh: Bật' : 'Âm thanh: Tắt';
+    if (!soundEnabled && 'speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+    }
+}
+
+// Âm thanh phản hồi (chọn nút, đúng, sai, chiến thắng)
+function playTone(type) {
+    if (!soundEnabled) return;
+    initAudio();
+    const now = audioCtx.currentTime;
+
+    if (type === 'click') {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(520, now);
+        osc.frequency.exponentialRampToValueAtTime(680, now + 0.08);
+        gain.gain.setValueAtTime(0.15, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.09);
+    } else if (type === 'correct') {
+        [523.25, 659.25, 783.99].forEach((freq, idx) => {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(freq, now + idx * 0.09);
+            gain.gain.setValueAtTime(0.18, now + idx * 0.09);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.09 + 0.28);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now + idx * 0.09);
+            osc.stop(now + idx * 0.09 + 0.3);
+        });
+    } else if (type === 'wrong') {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(220, now);
+        osc.frequency.linearRampToValueAtTime(165, now + 0.25);
+        gain.gain.setValueAtTime(0.12, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.26);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.26);
+    } else if (type === 'victory') {
+        const notes = [523.25, 659.25, 783.99, 1046.50, 783.99, 1046.50];
+        notes.forEach((freq, idx) => {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(freq, now + idx * 0.12);
+            gain.gain.setValueAtTime(0.2, now + idx * 0.12);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.12 + 0.35);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now + idx * 0.12);
+            osc.stop(now + idx * 0.12 + 0.36);
+        });
+    }
+}
+
+// Âm thanh hạt cát chảy rì rào bằng Filtered White Noise
+let sandNoiseNode = null;
+let sandGainNode = null;
+
+function startSandSound() {
+    if (!soundEnabled) return;
+    initAudio();
+    stopSandSound();
+
+    const bufferSize = audioCtx.sampleRate * 2;
+    const noiseBuffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+    const output = noiseBuffer.getChannelData(0);
+    for (let i = 0; i < bufferSize; i++) {
+        output[i] = Math.random() * 2 - 1;
+    }
+
+    sandNoiseNode = audioCtx.createBufferSource();
+    sandNoiseNode.buffer = noiseBuffer;
+    sandNoiseNode.loop = true;
+
+    const filter = audioCtx.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.frequency.value = 3200;
+    filter.Q.value = 1.4;
+
+    sandGainNode = audioCtx.createGain();
+    sandGainNode.gain.setValueAtTime(0.01, audioCtx.currentTime);
+    sandGainNode.gain.linearRampToValueAtTime(0.14, audioCtx.currentTime + 0.2);
+
+    sandNoiseNode.connect(filter);
+    filter.connect(sandGainNode);
+    sandGainNode.connect(audioCtx.destination);
+    sandNoiseNode.start();
+}
+
+function stopSandSound() {
+    if (sandNoiseNode) {
+        try {
+            sandNoiseNode.stop();
+            sandNoiseNode.disconnect();
+        } catch (e) {}
+        sandNoiseNode = null;
+    }
+}
+
+// Đọc thuyết minh tiếng Việt
+function speakFormulaNote() {
+    if (!soundEnabled) return;
+    if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(
+            "Thể tích của hình chóp tứ giác đều bằng một phần ba tích của diện tích đáy với chiều cao. V bằng một phần ba S nhân h. Trong đó V là thể tích hình chóp, S là diện tích đáy, h là chiều cao hình chóp."
+        );
+        utter.lang = 'vi-VN';
+        utter.rate = 0.95;
+        window.speechSynthesis.speak(utter);
+    }
+}
+
+/**
+ * ============================================================================
+ * PHẦN 2: TRẠNG THÁI ỨNG DỤNG & QUẢN LÝ LUỒNG 4 CHẶNG
+ * ============================================================================
+ */
+const state = {
+    currentStage: 0,
+    prediction: null,          // 2, 3, hoặc 4
+    pourCount: 0,              // 0, 1, 2, 3
+    isPouring: false,          // Khóa nút khi đang đổ cát
+    decodeStep: 1,             // 1, 2, 3, hoặc 4 (hoàn thành)
+    challengeStep: 1,          // 1, 2, 3
+    challengeAnswered: false,
+    singlePyramidMode: false   // True khi xem mô hình chi tiết S.ABCD ở cuối chặng 3 và câu 2 chặng 4
+};
+
+function startMission() {
+    playTone('click');
+    document.getElementById('screen-intro').classList.add('hidden');
+    document.getElementById('workspace').classList.remove('hidden');
+    onWindowResize();
+    goToStage(1);
+}
+
+function goToStage(stageNum) {
+    if (state.isPouring) return; // Không chuyển cảnh khi đang đổ cát
+    playTone('click');
+    state.currentStage = stageNum;
+
+    if (stageNum === 0) {
+        document.getElementById('screen-intro').classList.remove('hidden');
+        document.getElementById('workspace').classList.add('hidden');
+        updateNavPills(0);
+        return;
+    }
+
+    document.getElementById('screen-intro').classList.add('hidden');
+    document.getElementById('workspace').classList.remove('hidden');
+    updateNavPills(stageNum);
+
+    // Ẩn tất cả panel bên phải
+    [1, 2, 3, 4].forEach(i => {
+        document.getElementById(`panel-stage-${i}`).classList.add('hidden');
+    });
+    document.getElementById(`panel-stage-${stageNum}`).classList.remove('hidden');
+
+    // Thiết lập trạng thái 3D tương ứng từng chặng
+    if (stageNum === 1) {
+        setupStage1Scene();
+    } else if (stageNum === 2) {
+        setupStage2Scene();
+    } else if (stageNum === 3) {
+        setupStage3Scene();
+    } else if (stageNum === 4) {
+        setupStage4Scene();
+    }
+
+    setTimeout(onWindowResize, 30);
+}
+
+function updateNavPills(activeStage) {
+    [1, 2, 3, 4].forEach(i => {
+        const pill = document.getElementById(`nav-stage-${i}`);
+        if (i === activeStage) {
+            pill.className = 'stage-pill flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold transition-all bg-amber-500 text-slate-900 shadow cursor-pointer';
+            pill.querySelector('span').className = 'w-4 h-4 rounded-full bg-slate-900 text-amber-400 flex items-center justify-center text-[10px]';
+        } else {
+            pill.className = 'stage-pill flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold transition-all text-teal-100 hover:bg-white/10 cursor-pointer';
+            pill.querySelector('span').className = 'w-4 h-4 rounded-full bg-teal-800 text-teal-200 flex items-center justify-center text-[10px]';
+        }
+    });
+}
+
+/**
+ * ============================================================================
+ * PHẦN 3: MÔ PHỎNG HÌNH HỌC 3D CHÍNH XÁC BẰNG THREE.JS
+ * Kích thước chuẩn trong không gian 3D:
+ * - Cạnh đáy hình vuông: a = 2.6
+ * - Diện tích đáy thực tế: S = a * a = 6.76
+ * - Chiều cao thực tế của cả hai khối: H = 3.6
+ * - Thể tích lăng trụ: V_prism = S * H
+ * - Thể tích hình chóp: V_pyramid = (1/3) * S * H
+ * ============================================================================
+ */
+const BOX_SIZE = 2.6;
+const HEIGHT = 3.6;
+
+let scene, camera, renderer;
+let pyramidGroup, prismGroup, comparisonGroup, singleDetailGroup;
+let pyramidSandMesh, prismSandMesh, sandStreamMesh;
+let pyrBaseHighlight, pyrHeightLine, prismBaseHighlight, prismHeightLine, topDashedLine;
+
+// Các đối tượng tương tác trong mô hình chi tiết S.ABCD
+let detailBaseMesh, detailInnerGlowMesh, detailHeightSO, detailSlantSH, detailEdgeSA, detailEdgeAB;
+let clickableSegments = [];
+
+// Điều khiển xoay camera bằng chuột & cảm ứng
+let isDragging = false;
+let prevMouse = { x: 0, y: 0 };
+let camTheta = 0;        // Góc ngang
+let camPhi = 0.28;       // Góc nghiêng trên xuống
+let camRadius = 10.2;
+
+function initThreeJS() {
+    const container = document.getElementById('three-container');
+    scene = new THREE.Scene();
+
+    camera = new THREE.PerspectiveCamera(40, container.clientWidth / container.clientHeight, 0.1, 100);
+    updateCameraPosition();
+
+    renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    renderer.setSize(container.clientWidth, container.clientHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    container.appendChild(renderer.domElement);
+
+    // Ánh sáng phòng thí nghiệm sa mạc ấm áp
+    const ambientLight = new THREE.AmbientLight(0xffffff, 0.78);
+    scene.add(ambientLight);
+
+    const dirLight = new THREE.DirectionalLight(0xfffbeb, 0.85);
+    dirLight.position.set(6, 12, 8);
+    scene.add(dirLight);
+
+    const backLight = new THREE.DirectionalLight(0xbae6fd, 0.4);
+    backLight.position.set(-6, 5, -6);
+    scene.add(backLight);
+
+    // Mặt bàn thí nghiệm khảo cổ
+    const tableGeo = new THREE.CylinderGeometry(5.6, 5.8, 0.25, 48);
+    const tableMat = new THREE.MeshStandardMaterial({
+        color: 0xd6b887,
+        roughness: 0.7,
+        metalness: 0.05
+    });
+    const tableMesh = new THREE.Mesh(tableGeo, tableMat);
+    tableMesh.position.y = -HEIGHT / 2 - 0.14;
+    scene.add(tableMesh);
+
+    const tableRimGeo = new THREE.TorusGeometry(5.65, 0.06, 12, 64);
+    const tableRimMat = new THREE.MeshStandardMaterial({ color: 0xb45309, metalness: 0.4, roughness: 0.4 });
+    const tableRim = new THREE.Mesh(tableRimGeo, tableRimMat);
+    tableRim.rotation.x = Math.PI / 2;
+    tableRim.position.y = -HEIGHT / 2 - 0.02;
+    scene.add(tableRim);
+
+    buildComparisonModels();
+    buildSingleDetailModel();
+    setupCameraControls(container);
+    setup3DRaycaster(container);
+
+    window.addEventListener('resize', onWindowResize);
+}
+
+// Tạo các khối so sánh (Hình chóp bên trái x = -2.2, Hình lăng trụ bên phải x = +2.2)
+function buildComparisonModels() {
+    comparisonGroup = new THREE.Group();
+    scene.add(comparisonGroup);
+
+    const halfA = BOX_SIZE / 2;
+    const halfH = HEIGHT / 2;
+
+    // ---------------------------------------------------------
+    // 1. NHÓM HÌNH CHÓP TỨ GIÁC ĐỀU (BÊN TRÁI)
+    // ---------------------------------------------------------
+    pyramidGroup = new THREE.Group();
+    pyramidGroup.position.set(-2.2, 0, 0);
+    comparisonGroup.add(pyramidGroup);
+
+    // Vỏ kính trong suốt của hình chóp (đáy vuông cạnh BOX_SIZE, cao HEIGHT)
+    const pyrGeo = createSquarePyramidGeometry(BOX_SIZE, HEIGHT);
+    const glassMat = new THREE.MeshPhysicalMaterial({
+        color: 0xe0f7fa,
+        transparent: true,
+        opacity: 0.26,
+        roughness: 0.1,
+        metalness: 0.05,
+        side: THREE.DoubleSide,
+        depthWrite: false
+    });
+    const pyrShell = new THREE.Mesh(pyrGeo, glassMat);
+    pyramidGroup.add(pyrShell);
+
+    // Khung viền hình chóp
+    const pyrEdges = new THREE.EdgesGeometry(pyrGeo);
+    const edgeMat = new THREE.LineBasicMaterial({ color: 0x0f4c5c, linewidth: 2 });
+    pyramidGroup.add(new THREE.LineSegments(pyrEdges, edgeMat));
+
+    // Mặt đáy màu xanh dương nổi bật (Diện tích S)
+    const baseGeo = new THREE.PlaneGeometry(BOX_SIZE, BOX_SIZE);
+    const blueBaseMat = new THREE.MeshBasicMaterial({
+        color: 0x2563eb,
+        transparent: true,
+        opacity: 0.55,
+        side: THREE.DoubleSide
+    });
+    pyrBaseHighlight = new THREE.Mesh(baseGeo, blueBaseMat);
+    pyrBaseHighlight.rotation.x = -Math.PI / 2;
+    pyrBaseHighlight.position.y = -halfH + 0.01;
+    pyramidGroup.add(pyrBaseHighlight);
+
+    // Đường cao màu đỏ bên trong hình chóp (từ tâm đáy đến đỉnh)
+    pyrHeightLine = createThickLine(
+        new THREE.Vector3(0, -halfH, 0),
+        new THREE.Vector3(0, halfH, 0),
+        0xdc2626,
+        0.045
+    );
+    pyramidGroup.add(pyrHeightLine);
+
+    // Khối cát bên trong hình chóp (sẽ co giãn tỉ lệ từ đáy lên khi nạp/đổ cát)
+    // Pivot đặt tại mặt đáy (-halfH) để khi scale theo chiều cao y, cát luôn nằm sát đáy
+    pyramidSandMesh = new THREE.Group();
+    pyramidSandMesh.position.y = -halfH + 0.015;
+    const pyrSandGeo = createSquarePyramidGeometry(BOX_SIZE * 0.96, HEIGHT * 0.96);
+    // Dịch chuyển đỉnh geometry lên trên +HEIGHT/2 để gốc tọa độ nằm ở đáy
+    pyrSandGeo.translate(0, (HEIGHT * 0.96) / 2, 0);
+    const sandMat = new THREE.MeshStandardMaterial({
+        color: 0xf59e0b,
+        roughness: 0.85,
+        metalness: 0.05
+    });
+    const pyrSandInner = new THREE.Mesh(pyrSandGeo, sandMat);
+    pyramidSandMesh.add(pyrSandInner);
+    pyramidSandMesh.visible = false; // Ẩn ở Chặng 1, hiện đầy ở Chặng 2
+    pyramidGroup.add(pyramidSandMesh);
+
+    // ---------------------------------------------------------
+    // 2. NHÓM HÌNH LĂNG TRỤ ĐỨNG ĐÁY VUÔNG (BÊN PHẢI)
+    // ---------------------------------------------------------
+    prismGroup = new THREE.Group();
+    prismGroup.position.set(2.2, 0, 0);
+    comparisonGroup.add(prismGroup);
+
+    const prismGeo = new THREE.BoxGeometry(BOX_SIZE, HEIGHT, BOX_SIZE);
+    const prismShell = new THREE.Mesh(prismGeo, glassMat);
+    prismGroup.add(prismShell);
+
+    const prismEdges = new THREE.EdgesGeometry(prismGeo);
+    prismGroup.add(new THREE.LineSegments(prismEdges, edgeMat));
+
+    // Mặt đáy màu xanh dương nổi bật (Diện tích S)
+    prismBaseHighlight = new THREE.Mesh(baseGeo, blueBaseMat.clone());
+    prismBaseHighlight.rotation.x = -Math.PI / 2;
+    prismBaseHighlight.position.y = -halfH + 0.01;
+    prismGroup.add(prismBaseHighlight);
+
+    // Đường cao màu đỏ của lăng trụ (trục tâm hoặc cạnh bên nổi bật)
+    prismHeightLine = createThickLine(
+        new THREE.Vector3(-halfA, -halfH, halfA),
+        new THREE.Vector3(-halfA, halfH, halfA),
+        0xdc2626,
+        0.05
+    );
+    prismGroup.add(prismHeightLine);
+
+    // Khối cát bên trong hình lăng trụ (Pivot đặt tại đáy để tăng chính xác 0 -> 1/3 -> 2/3 -> 1)
+    prismSandMesh = new THREE.Group();
+    prismSandMesh.position.y = -halfH + 0.015;
+    const prismSandGeo = new THREE.BoxGeometry(BOX_SIZE * 0.96, HEIGHT * 0.985, BOX_SIZE * 0.96);
+    prismSandGeo.translate(0, (HEIGHT * 0.985) / 2, 0);
+    const prismSandInner = new THREE.Mesh(prismSandGeo, sandMat.clone());
+    prismSandMesh.add(prismSandInner);
+    prismSandMesh.scale.set(1, 0.001, 1);
+    prismSandMesh.visible = false;
+    prismGroup.add(prismSandMesh);
+
+    // ---------------------------------------------------------
+    // 3. ĐƯỜNG DÓNG NGANG NÉT ĐỨT NỐI MỨC CAO NHẤT CỦA HAI HÌNH
+    // ---------------------------------------------------------
+    const dashPoints = [
+        new THREE.Vector3(-2.2, halfH, 0),
+        new THREE.Vector3(2.2 - halfA, halfH, 0)
+    ];
+    const dashGeo = new THREE.BufferGeometry().setFromPoints(dashPoints);
+    const dashMat = new THREE.LineDashedMaterial({
+        color: 0xdc2626,
+        dashSize: 0.18,
+        gapSize: 0.12
+    });
+    topDashedLine = new THREE.Line(dashGeo, dashMat);
+    topDashedLine.computeLineDistances();
+    comparisonGroup.add(topDashedLine);
+
+    // ---------------------------------------------------------
+    // 4. DÒNG CÁT CHẢY TỪ ĐỈNH HÌNH CHÓP VÀO MIỆNG LĂNG TRỤ
+    // ---------------------------------------------------------
+    const streamGeo = new THREE.CylinderGeometry(0.05, 0.11, 2.2, 12);
+    const streamMat = new THREE.MeshBasicMaterial({ color: 0xfbbf24 });
+    sandStreamMesh = new THREE.Mesh(streamGeo, streamMat);
+    sandStreamMesh.visible = false;
+    comparisonGroup.add(sandStreamMesh);
+}
+
+// Tạo Geometry Hình chóp tứ giác đều chuẩn (đỉnh tại +H/2, đáy vuông tại -H/2)
+function createSquarePyramidGeometry(baseWidth, height) {
+    const hw = baseWidth / 2;
+    const hh = height / 2;
+
+    const vertices = new Float32Array([
+        // 4 đỉnh đáy
+        -hw, -hh,  hw, // 0: A (trước trái)
+         hw, -hh,  hw, // 1: B (trước phải)
+         hw, -hh, -hw, // 2: C (sau phải)
+        -hw, -hh, -hw, // 3: D (sau trái)
+        // Đỉnh chóp
+         0,   hh,  0   // 4: S
+    ]);
+
+    const indices = [
+        // Mặt đáy
+        0, 2, 1,
+        0, 3, 2,
+        // 4 mặt bên
+        0, 1, 4,
+        1, 2, 4,
+        2, 3, 4,
+        3, 0, 4
+    ];
+
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.BufferAttribute(vertices, 3));
+    geo.setIndex(indices);
+    geo.computeVertexNormals();
+    return geo;
+}
+
+// Tạo đoạn thẳng 3D có độ dày rõ nét và hỗ trợ Raycaster
+function createThickLine(p1, p2, colorHex, radius = 0.04, name = '') {
+    const dir = new THREE.Vector3().subVectors(p2, p1);
+    const len = dir.length();
+    const geo = new THREE.CylinderGeometry(radius, radius, len, 12);
+    const mat = new THREE.MeshBasicMaterial({ color: colorHex });
+    const mesh = new THREE.Mesh(geo, mat);
+
+    const mid = new THREE.Vector3().addVectors(p1, p2).multiplyScalar(0.5);
+    mesh.position.copy(mid);
+    mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.clone().normalize());
+    mesh.userData.segmentName = name;
+    return mesh;
+}
+
+/**
+ * Xây dựng mô hình hình chóp tứ giác đều S.ABCD chi tiết (dùng ở cuối Chặng 3 & Câu 2 Chặng 4)
+ * - Đỉnh S(0, H/2, 0)
+ * - Đáy vuông ABCD tại y = -H/2
+ * - Tâm đáy O(0, -H/2, 0)
+ * - Trung điểm cạnh AB là H(0, -H/2, hw)
+ */
+function buildSingleDetailModel() {
+    singleDetailGroup = new THREE.Group();
+    singleDetailGroup.visible = false;
+    scene.add(singleDetailGroup);
+
+    const w = 3.2;
+    const h = 3.9;
+    const hw = w / 2;
+    const hh = h / 2;
+
+    const ptS = new THREE.Vector3(0, hh, 0);
+    const ptA = new THREE.Vector3(-hw, -hh, hw);
+    const ptB = new THREE.Vector3(hw, -hh, hw);
+    const ptC = new THREE.Vector3(hw, -hh, -hw);
+    const ptD = new THREE.Vector3(-hw, -hh, -hw);
+    const ptO = new THREE.Vector3(0, -hh, 0);
+    const ptH = new THREE.Vector3(0, -hh, hw);
+
+    // Lưu tọa độ thế giới để gắn nhãn chữ cái
+    singleDetailGroup.userData.points = { S: ptS, A: ptA, B: ptB, C: ptC, D: ptD, O: ptO, H: ptH };
+
+    // Vỏ kính hình chóp
+    const shellGeo = createSquarePyramidGeometry(w, h);
+    const shellMat = new THREE.MeshPhysicalMaterial({
+        color: 0xe0f2fe,
+        transparent: true,
+        opacity: 0.22,
+        side: THREE.DoubleSide,
+        depthWrite: false
+    });
+    singleDetailGroup.add(new THREE.Mesh(shellGeo, shellMat));
+    singleDetailGroup.add(new THREE.LineSegments(new THREE.EdgesGeometry(shellGeo), new THREE.LineBasicMaterial({ color: 0x0f4c5c })));
+
+    // Khối phát sáng toàn bộ phần không gian bên trong (khi bấm vào V)
+    const innerGeo = createSquarePyramidGeometry(w * 0.96, h * 0.96);
+    const innerMat = new THREE.MeshStandardMaterial({
+        color: 0xf59e0b,
+        emissive: 0xd97706,
+        emissiveIntensity: 0.4,
+        transparent: true,
+        opacity: 0.45,
+        side: THREE.DoubleSide
+    });
+    detailInnerGlowMesh = new THREE.Mesh(innerGeo, innerMat);
+    detailInnerGlowMesh.visible = false;
+    singleDetailGroup.add(detailInnerGlowMesh);
+
+    // Mặt đáy hình vuông ABCD (khi bấm vào S)
+    const baseGeo = new THREE.PlaneGeometry(w, w);
+    const baseMat = new THREE.MeshBasicMaterial({
+        color: 0x2563eb,
+        transparent: true,
+        opacity: 0.45,
+        side: THREE.DoubleSide
+    });
+    detailBaseMesh = new THREE.Mesh(baseGeo, baseMat);
+    detailBaseMesh.rotation.x = -Math.PI / 2;
+    detailBaseMesh.position.y = -hh + 0.01;
+    singleDetailGroup.add(detailBaseMesh);
+
+    // Các đoạn thẳng quan trọng có thể bấm chọn: SO, SH, SA, AB
+    detailHeightSO = createThickLine(ptS, ptO, 0xdc2626, 0.055, 'SO'); // Chiều cao màu đỏ
+    detailSlantSH  = createThickLine(ptS, ptH, 0xfb923c, 0.05,  'SH'); // Trung đoạn màu cam nhạt
+    detailEdgeSA   = createThickLine(ptS, ptA, 0x0f4c5c, 0.045, 'SA'); // Cạnh bên SA
+    detailEdgeAB   = createThickLine(ptA, ptB, 0x1d4ed8, 0.05,  'AB'); // Cạnh đáy AB
+
+    // Đường nối OH để thấy tam giác vuông SOH
+    const lineOH = createThickLine(ptO, ptH, 0x64748b, 0.025, 'OH');
+
+    singleDetailGroup.add(detailHeightSO, detailSlantSH, detailEdgeSA, detailEdgeAB, lineOH);
+    clickableSegments = [detailHeightSO, detailSlantSH, detailEdgeSA, detailEdgeAB];
+
+    // Các hạt cầu đánh dấu điểm O và H
+    const dotGeo = new THREE.SphereGeometry(0.08, 16, 16);
+    const dotO = new THREE.Mesh(dotGeo, new THREE.MeshBasicMaterial({ color: 0xdc2626 }));
+    dotO.position.copy(ptO);
+    const dotH = new THREE.Mesh(dotGeo, new THREE.MeshBasicMaterial({ color: 0xea580c }));
+    dotH.position.copy(ptH);
+    singleDetailGroup.add(dotO, dotH);
+}
+
+/**
+ * ============================================================================
+ * PHẦN 4: ĐIỀU KHIỂN CẢNH 3D CHO TỪNG CHẶNG & HOẠT CẢNH ĐỔ CÁT
+ * ============================================================================
+ */
+function setupStage1Scene() {
+    state.singlePyramidMode = false;
+    comparisonGroup.visible = true;
+    singleDetailGroup.visible = false;
+
+    // Đặt lại vị trí hai bình
+    pyramidGroup.position.set(-2.2, 0, 0);
+    pyramidGroup.rotation.set(0, 0, 0);
+    prismGroup.position.set(2.2, 0, 0);
+
+    // Ẩn cát ở chặng 1 để quan sát khung rỗng, đáy xanh và chiều cao đỏ
+    pyramidSandMesh.visible = false;
+    prismSandMesh.visible = false;
+    sandStreamMesh.visible = false;
+
+    pyrBaseHighlight.material.opacity = 0.6;
+    prismBaseHighlight.material.opacity = 0.6;
+    pyrHeightLine.visible = true;
+    prismHeightLine.visible = true;
+    topDashedLine.visible = true;
+
+    document.getElementById('sand-meter-bar').classList.add('hidden');
+    document.getElementById('legend-slant').classList.add('hidden');
+    toggleDetailLabels(false);
+    toggleComparisonLabels(true);
+}
+
+function setupStage2Scene() {
+    state.singlePyramidMode = false;
+    comparisonGroup.visible = true;
+    singleDetailGroup.visible = false;
+
+    pyramidGroup.position.set(-2.2, 0, 0);
+    pyramidGroup.rotation.set(0, 0, 0);
+    prismGroup.position.set(2.2, 0, 0);
+
+    // Hiển thị cát vàng đầy trong hình chóp, hình lăng trụ theo pourCount hiện tại
+    pyramidSandMesh.visible = true;
+    pyramidSandMesh.scale.set(1, 1, 1);
+
+    prismSandMesh.visible = state.pourCount > 0;
+    const fillRatio = state.pourCount / 3;
+    prismSandMesh.scale.set(1, Math.max(0.001, fillRatio), 1);
+
+    sandStreamMesh.visible = false;
+    topDashedLine.visible = true;
+
+    document.getElementById('sand-meter-bar').classList.remove('hidden');
+    document.getElementById('legend-slant').classList.add('hidden');
+    toggleDetailLabels(false);
+    toggleComparisonLabels(true);
+
+    updateStage2UI();
+}
+
+function setupStage3Scene() {
+    state.singlePyramidMode = false;
+    comparisonGroup.visible = true;
+    singleDetailGroup.visible = false;
+
+    pyramidGroup.position.set(-2.2, 0, 0);
+    pyramidGroup.rotation.set(0, 0, 0);
+
+    // Hiển thị cát 1/3 ở chóp và đầy ở lăng trụ để trực quan tỉ lệ 1/3
+    pyramidSandMesh.visible = true;
+    pyramidSandMesh.scale.set(1, 1, 1);
+    prismSandMesh.visible = true;
+    prismSandMesh.scale.set(1, 1, 1);
+    sandStreamMesh.visible = false;
+
+    document.getElementById('sand-meter-bar').classList.add('hidden');
+    toggleDetailLabels(false);
+    toggleComparisonLabels(true);
+
+    renderDecodeStep();
+}
+
+function setupStage4Scene() {
+    document.getElementById('sand-meter-bar').classList.add('hidden');
+    renderChallengeQuestion();
+}
+
+// ============================================================================
+// LOGIC CHẶNG 1: DỰ ĐOÁN
+// ============================================================================
+function selectPrediction(val) {
+    playTone('click');
+    state.prediction = val;
+
+    [2, 3, 4].forEach(num => {
+        const btn = document.getElementById(`pred-btn-${num}`);
+        if (num === val) {
+            btn.className = 'pred-option w-full text-left p-3 rounded-xl border-2 border-amber-600 bg-amber-100 shadow-md transition flex items-center gap-3 cursor-pointer';
+            btn.querySelector('span').className = 'w-7 h-7 rounded-lg bg-amber-600 text-white font-extrabold flex items-center justify-center';
+        } else {
+            btn.className = 'pred-option w-full text-left p-3 rounded-xl border-2 border-amber-300 bg-white hover:border-amber-500 transition flex items-center gap-3 cursor-pointer';
+            btn.querySelector('span').className = 'w-7 h-7 rounded-lg bg-amber-100 text-amber-900 font-extrabold flex items-center justify-center border border-amber-400';
+        }
+    });
+
+    document.getElementById('pred-feedback-box').classList.remove('hidden');
+    document.getElementById('btn-start-exp').disabled = false;
+    document.getElementById('user-pred-badge').textContent = `Dự đoán của bạn: ${val} lần`;
+}
+
+// ============================================================================
+// LOGIC CHẶNG 2: THÍ NGHIỆM ĐỔ CÁT TỪNG LẦN (CHÍNH XÁC 1/3, 2/3, 3/3)
+// ============================================================================
+function triggerSandPour() {
+    if (state.isPouring || state.pourCount >= 3) return;
+
+    state.isPouring = true;
+    const btnPour = document.getElementById('btn-pour-sand');
+    btnPour.disabled = true;
+    document.getElementById('btn-reset-exp').disabled = true;
+
+    const currentPourIndex = state.pourCount + 1; // 1, 2, hoặc 3
+    const startPrismRatio = state.pourCount / 3;
+    const targetPrismRatio = currentPourIndex / 3;
+
+    // Ẩn nhãn hai bình trong lúc bình di chuyển
+    toggleComparisonLabels(false);
+
+    // Giai đoạn 1: Nâng bình hình chóp lên trên và di chuyển tới cạnh miệng lăng trụ (0 -> 800ms)
+    // Giai đoạn 2: Nghiêng bình chóp & dòng cát chảy đều (800ms -> 2600ms)
+    // Giai đoạn 3: Trả bình chóp về vị trí ban đầu và nạp lại cát (2600ms -> 3400ms)
+    const t0 = performance.now();
+    const liftDuration = 750;
+    const pourDuration = 1850;
+    const returnDuration = 750;
+    const totalDuration = liftDuration + pourDuration + returnDuration;
+
+    const startPos = new THREE.Vector3(-2.2, 0, 0);
+    // Đưa bình chóp lên cao phía trên miệng trái của lăng trụ (lăng trụ tâm x = 2.2, cạnh trái x = 0.9, đỉnh y = +1.8)
+    const pourPos = new THREE.Vector3(0.35, 2.35, 0);
+    const targetTiltZ = -2.15; // Nghiêng khoảng 123 độ để đỉnh chóp chúc xuống miệng lăng trụ
+
+    let soundStarted = false;
+
+    function animatePourFrame(now) {
+        const elapsed = now - t0;
+
+        if (elapsed < liftDuration) {
+            // Pha 1: Nâng lên và nghiêng dần
+            const p = easeInOutCubic(elapsed / liftDuration);
+            pyramidGroup.position.lerpVectors(startPos, pourPos, p);
+            pyramidGroup.rotation.z = targetTiltZ * p;
+        } else if (elapsed < liftDuration + pourDuration) {
+            // Pha 2: Đổ cát chảy mượt mà
+            if (!soundStarted) {
+                startSandSound();
+                soundStarted = true;
+                prismSandMesh.visible = true;
+            }
+            const p = (elapsed - liftDuration) / pourDuration;
+            const smoothP = easeInOutCubic(p);
+
+            pyramidGroup.position.copy(pourPos);
+            pyramidGroup.rotation.z = targetTiltZ;
+
+            // Lượng cát trong hình chóp giảm từ 1 về 0
+            const pyrScale = Math.max(0.001, 1 - smoothP);
+            pyramidSandMesh.scale.set(pyrScale, pyrScale, pyrScale);
+
+            // Lượng cát trong lăng trụ tăng chính xác từ startPrismRatio lên targetPrismRatio
+            const curPrismRatio = startPrismRatio + (targetPrismRatio - startPrismRatio) * smoothP;
+            prismSandMesh.scale.set(1, Math.max(0.001, curPrismRatio), 1);
+
+            // Dòng cát nối từ miệng đỉnh hình chóp thẳng xuống mặt cát trong lăng trụ
+            const sandTopY = -HEIGHT / 2 + curPrismRatio * HEIGHT;
+            const streamTopY = 1.65;
+            const streamLen = Math.max(0.2, streamTopY - sandTopY);
+            sandStreamMesh.visible = true;
+            sandStreamMesh.scale.set(1, streamLen / 2.2, 1);
+            sandStreamMesh.position.set(1.55, sandTopY + streamLen / 2, 0);
+
+        } else if (elapsed < totalDuration) {
+            // Pha 3: Ngừng chảy cát, đưa bình chóp về vị trí cũ & nạp đầy lại cát
+            if (soundStarted) {
+                stopSandSound();
+                soundStarted = false;
+                sandStreamMesh.visible = false;
+                pyramidSandMesh.visible = false;
+            }
+            const p = easeInOutCubic((elapsed - liftDuration - pourDuration) / returnDuration);
+            pyramidGroup.position.lerpVectors(pourPos, startPos, p);
+            pyramidGroup.rotation.z = targetTiltZ * (1 - p);
+
+            // Đảm bảo mức cát lăng trụ khóa chính xác ở mức mục tiêu
+            prismSandMesh.scale.set(1, targetPrismRatio, 1);
+        } else {
+            // Hoàn tất lần đổ
+            stopSandSound();
+            sandStreamMesh.visible = false;
+            pyramidGroup.position.copy(startPos);
+            pyramidGroup.rotation.set(0, 0, 0);
+
+            state.pourCount = currentPourIndex;
+            state.isPouring = false;
+            document.getElementById('btn-reset-exp').disabled = false;
+
+            // Nếu chưa đủ 3 lần thì nạp đầy lại cát cho bình chóp
+            if (state.pourCount < 3) {
+                pyramidSandMesh.visible = true;
+                pyramidSandMesh.scale.set(1, 1, 1);
+                playTone('click');
+            } else {
+                // Sau lần thứ 3: lăng trụ đã đầy 100%, nạp lại cát vào chóp để so sánh trực quan
+                pyramidSandMesh.visible = true;
+                pyramidSandMesh.scale.set(1, 1, 1);
+                playTone('victory');
+            }
+
+            toggleComparisonLabels(true);
+            updateStage2UI();
+            return;
+        }
+
+        requestAnimationFrame(animatePourFrame);
+    }
+
+    requestAnimationFrame(animatePourFrame);
+}
+
+function easeInOutCubic(t) {
+    return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+}
+
+function updateStage2UI() {
+    const progressEl = document.getElementById('sand-fill-progress');
+    const fracEl = document.getElementById('sand-fraction-text');
+    const countEl = document.getElementById('pour-count-text');
+    const dialogueEl = document.getElementById('exp-dialogue');
+    const btnPour = document.getElementById('btn-pour-sand');
+    const btnPourLabel = document.getElementById('btn-pour-label');
+    const pourArea = document.getElementById('pour-action-area');
+    const successBox = document.getElementById('exp-success-box');
+
+    countEl.textContent = state.pourCount;
+
+    if (state.pourCount === 0) {
+        progressEl.style.width = '0%';
+        fracEl.textContent = '0';
+        dialogueEl.innerHTML = 'Bình hình chóp tứ giác đều đã được nạp đầy cát vàng. Hãy bấm nút bên dưới để thực hiện <strong>lần đổ cát thứ nhất</strong> vào bình hình lăng trụ!';
+        pourArea.classList.remove('hidden');
+        btnPour.disabled = false;
+        btnPourLabel.textContent = 'ĐỔ CÁT LẦN 1';
+        successBox.classList.add('hidden');
+        document.getElementById('btn-to-stage3').disabled = true;
+    } else if (state.pourCount === 1) {
+        progressEl.style.width = '33.33%';
+        fracEl.textContent = '1/3';
+        dialogueEl.innerHTML = 'Sau lần đổ thứ nhất, lượng cát chiếm đúng <strong>1/3 thể tích</strong> hình lăng trụ. Bình hình chóp đã được nạp đầy cát, hãy tiếp tục <strong>lần đổ thứ hai</strong>!';
+        pourArea.classList.remove('hidden');
+        btnPour.disabled = false;
+        btnPourLabel.textContent = 'ĐỔ CÁT LẦN 2';
+        successBox.classList.add('hidden');
+    } else if (state.pourCount === 2) {
+        progressEl.style.width = '66.66%';
+        fracEl.textContent = '2/3';
+        dialogueEl.innerHTML = '<strong>Nhà thám hiểm:</strong> “Lượng cát đã tăng lên <strong>2/3 thể tích</strong>, bình hình lăng trụ vẫn chưa đầy. Chúng ta hãy tiếp tục <strong>lần đổ thứ ba</strong> nhé!”';
+        pourArea.classList.remove('hidden');
+        btnPour.disabled = false;
+        btnPourLabel.textContent = 'ĐỔ CÁT LẦN 3';
+        successBox.classList.add('hidden');
+    } else if (state.pourCount === 3) {
+        progressEl.style.width = '100%';
+        fracEl.textContent = '100% (Đầy)';
+        dialogueEl.innerHTML = 'Tuyệt vời! Bình hình lăng trụ đã được đổ đầy hoàn toàn sau đúng <strong>3 lần đổ cát</strong> từ bình hình chóp.';
+        pourArea.classList.add('hidden');
+        successBox.classList.remove('hidden');
+
+        // Đối chiếu với dự đoán ở Chặng 1
+        const compareEl = document.getElementById('exp-compare-result');
+        if (state.prediction === 3) {
+            compareEl.innerHTML = '🎉 Tuyệt vời! Dự đoán <strong>3 lần</strong> của bạn ở Chặng 1 hoàn toàn chính xác!';
+            compareEl.className = 'p-2.5 rounded-lg bg-emerald-100 border border-emerald-500 text-xs md:text-sm font-bold text-emerald-950';
+        } else {
+            const userPredText = state.prediction ? `${state.prediction} lần` : 'chưa chọn';
+            compareEl.innerHTML = `💡 Bạn đã dự đoán <strong>${userPredText}</strong>. Qua thí nghiệm, chúng ta đã khám phá được kết quả chính xác là <strong>3 lần</strong>.`;
+            compareEl.className = 'p-2.5 rounded-lg bg-amber-100 border border-amber-500 text-xs md:text-sm font-bold text-amber-950';
+        }
+
+        document.getElementById('btn-to-stage3').disabled = false;
+    }
+}
+
+function resetExperiment() {
+    if (state.isPouring) return;
+    playTone('click');
+    state.pourCount = 0;
+    setupStage2Scene();
+}
+
+// ============================================================================
+// LOGIC CHẶNG 3: GIẢI MÃ CÔNG THỨC THỂ TÍCH & CUỘN GIẤY CỔ AI CẬP
+// ============================================================================
+const decodeQuestions = [
+    {
+        step: 1,
+        question: 'Câu hỏi 1: Thể tích của hình lăng trụ đứng có diện tích đáy S và chiều cao h được tính bằng công thức nào?',
+        options: [
+            { key: 'A', text: 'V = S × h', correct: true },
+            { key: 'B', text: 'V = S + h', correct: false },
+            { key: 'C', text: 'V = ½ × S × h', correct: false }
+        ]
+    },
+    {
+        step: 2,
+        question: 'Câu hỏi 2: Qua thí nghiệm vừa thực hiện, thể tích hình chóp bằng bao nhiêu phần thể tích hình lăng trụ có cùng diện tích đáy và cùng chiều cao?',
+        options: [
+            { key: 'A', text: '1/2 thể tích hình lăng trụ', correct: false },
+            { key: 'B', text: '1/3 thể tích hình lăng trụ', correct: true },
+            { key: 'C', text: '2/3 thể tích hình lăng trụ', correct: false }
+        ]
+    },
+    {
+        step: 3,
+        question: 'Câu hỏi 3: Từ kết quả trên, hãy lựa chọn công thức tính thể tích hình chóp tứ giác đều.',
+        options: [
+            { key: 'A', text: 'V = S × h', correct: false },
+            { key: 'B', text: 'V = ½ × S × h', correct: false },
+            { key: 'C', text: 'V = ⅓ × S × h', correct: true }
+        ]
+    }
+];
+
+function renderDecodeStep() {
+    const stepBadge = document.getElementById('decode-step-badge');
+    const quizContainer = document.getElementById('decode-quiz-container');
+    const papyrusBox = document.getElementById('papyrus-summary-box');
+    const fbEl = document.getElementById('decode-feedback');
+
+    if (state.decodeStep <= 3) {
+        stepBadge.textContent = `Bước ${state.decodeStep} / 3`;
+        quizContainer.classList.remove('hidden');
+        papyrusBox.classList.add('hidden');
+        fbEl.classList.add('hidden');
+
+        const qObj = decodeQuestions[state.decodeStep - 1];
+        document.getElementById('decode-question-text').textContent = qObj.question;
+
+        const optsContainer = document.getElementById('decode-options');
+        optsContainer.innerHTML = '';
+
+        qObj.options.forEach(opt => {
+            const btn = document.createElement('button');
+            btn.className = 'w-full text-left p-2.5 rounded-xl border-2 border-amber-300 bg-white hover:border-teal-600 hover:bg-teal-50 transition flex items-center gap-3 cursor-pointer text-xs md:text-sm font-bold text-slate-800';
+            btn.innerHTML = `
+                <span class="w-6 h-6 rounded-md bg-teal-800 text-amber-300 flex items-center justify-center text-xs shrink-0">${opt.key}</span>
+                <span>${opt.text}</span>
+            `;
+            btn.onclick = () => handleDecodeAnswer(opt.correct, btn);
+            optsContainer.appendChild(btn);
+        });
+    } else {
+        // Đã giải mã xong cả 3 bước -> Mở cuộn giấy cổ Ai Cập & chuyển mô hình 3D sang S.ABCD chi tiết
+        stepBadge.textContent = 'Hoàn thành giải mã';
+        quizContainer.classList.add('hidden');
+        papyrusBox.classList.remove('hidden');
+        document.getElementById('btn-to-stage4').disabled = false;
+
+        activateSinglePyramidView(true);
+    }
+}
+
+function handleDecodeAnswer(isCorrect, btnEl) {
+    const fbEl = document.getElementById('decode-feedback');
+    fbEl.classList.remove('hidden');
+
+    if (!isCorrect) {
+        playTone('wrong');
+        btnEl.classList.add('border-red-500', 'bg-red-50');
+        fbEl.className = 'p-2 rounded-lg text-xs font-bold bg-red-100 text-red-800 border border-red-400';
+        fbEl.textContent = 'Chưa chính xác! Em hãy quan sát lại mô hình bên trái và thử chọn lại nhé.';
+        return;
+    }
+
+    playTone('correct');
+    btnEl.classList.add('border-emerald-600', 'bg-emerald-50');
+
+    if (state.decodeStep === 1) {
+        // Mặt đáy hình lăng trụ phát sáng xanh, chiều cao phát sáng đỏ
+        prismBaseHighlight.material.color.setHex(0x3b82f6);
+        prismBaseHighlight.material.opacity = 0.85;
+        prismHeightLine.scale.set(1.5, 1, 1.5);
+        document.getElementById('fb-line-1').classList.remove('hidden');
+        fbEl.className = 'p-2 rounded-lg text-xs font-bold bg-emerald-100 text-emerald-900 border border-emerald-400';
+        fbEl.textContent = 'Chính xác! Thể tích hình lăng trụ đứng bằng diện tích đáy nhân chiều cao: V = S × h.';
+    } else if (state.decodeStep === 2) {
+        document.getElementById('fb-line-2').classList.remove('hidden');
+        fbEl.className = 'p-2 rounded-lg text-xs font-bold bg-emerald-100 text-emerald-900 border border-emerald-400';
+        fbEl.textContent = 'Rất tốt! Thể tích hình chóp bằng 1/3 thể tích hình lăng trụ có cùng diện tích đáy và chiều cao.';
+    } else if (state.decodeStep === 3) {
+        document.getElementById('fb-line-3').classList.remove('hidden');
+        fbEl.className = 'p-2 rounded-lg text-xs font-bold bg-emerald-100 text-emerald-900 border border-emerald-400';
+        fbEl.textContent = 'Xuất sắc! Thay V lăng trụ = S × h ta được V hình chóp = 1/3 × S × h.';
+        playTone('victory');
+    }
+
+    // Chuyển sang bước tiếp theo sau 1.3 giây
+    setTimeout(() => {
+        state.decodeStep++;
+        renderDecodeStep();
+    }, 1350);
+}
+
+// Chuyển sang chế độ hiển thị mô hình S.ABCD chi tiết (có O là tâm đáy, H là trung điểm AB)
+function activateSinglePyramidView(showSlantLegend = true) {
+    state.singlePyramidMode = true;
+    comparisonGroup.visible = false;
+    singleDetailGroup.visible = true;
+
+    toggleComparisonLabels(false);
+    toggleDetailLabels(true);
+
+    if (showSlantLegend) {
+        document.getElementById('legend-slant').classList.remove('hidden');
+        document.getElementById('legend-slant').classList.add('flex');
+    }
+
+    // Đặt lại trạng thái mặc định cho các phần tử trong mô hình S.ABCD
+    detailInnerGlowMesh.visible = false;
+    detailBaseMesh.material.opacity = 0.45;
+    detailHeightSO.scale.set(1, 1, 1);
+    detailSlantSH.scale.set(1, 1, 1);
+}
+
+// Tương tác bấm vào từng ký hiệu V, S, h trên cuộn giấy cổ Ai Cập
+function highlightSymbol(sym) {
+    playTone('click');
+    if (!state.singlePyramidMode) activateSinglePyramidView(true);
+
+    detailInnerGlowMesh.visible = false;
+    detailBaseMesh.material.opacity = 0.35;
+    detailHeightSO.scale.set(1, 1, 1);
+    detailSlantSH.scale.set(1, 1, 1);
+
+    if (sym === 'V') {
+        detailInnerGlowMesh.visible = true;
+    } else if (sym === 'S') {
+        detailBaseMesh.material.opacity = 0.9;
+    } else if (sym === 'h') {
+        detailHeightSO.scale.set(1.8, 1, 1.8);
+    }
+}
+
+// ============================================================================
+// LOGIC CHẶNG 4: THỬ TÀI NHÀ THÁM HIỂM (3 CÂU HỎI CỦNG CỐ)
+// ============================================================================
+function renderChallengeQuestion() {
+    state.challengeAnswered = false;
+    const stepBadge = document.getElementById('challenge-step-badge');
+    const qEl = document.getElementById('challenge-question');
+    const optsEl = document.getElementById('challenge-options');
+    const fbEl = document.getElementById('challenge-feedback');
+    const nextBtn = document.getElementById('btn-next-challenge');
+
+    stepBadge.textContent = `Câu ${state.challengeStep} / 3`;
+    fbEl.classList.add('hidden');
+    nextBtn.classList.add('hidden');
+    optsEl.innerHTML = '';
+
+    if (state.challengeStep === 1) {
+        // Câu 1: Muốn tính thể tích hình chóp tứ giác đều cần biết đại lượng nào?
+        activateSinglePyramidView(true);
+        qEl.innerHTML = 'Câu 1: Muốn tính thể tích hình chóp tứ giác đều, cần biết những đại lượng nào?';
+
+        const opts = [
+            { key: 'A', text: 'Nửa chu vi đáy và trung đoạn.', correct: false },
+            { key: 'B', text: 'Diện tích đáy và chiều cao.', correct: true },
+            { key: 'C', text: 'Diện tích đáy và trung đoạn.', correct: false },
+            { key: 'D', text: 'Chu vi đáy và chiều cao.', correct: false }
+        ];
+
+        opts.forEach(opt => {
+            const btn = createChallengeOptionButton(opt.key, opt.text, () => {
+                if (opt.correct) {
+                    playTone('correct');
+                    state.challengeAnswered = true;
+                    btn.classList.add('border-emerald-600', 'bg-emerald-100');
+                    // Mặt đáy và đường cao đồng thời phát sáng
+                    detailBaseMesh.material.opacity = 0.9;
+                    detailHeightSO.scale.set(1.8, 1, 1.8);
+                    showChallengeFeedback(true, 'Chính xác! Mặt đáy (S) màu xanh và đường cao (h) màu đỏ đã phát sáng. Công thức V = ⅓.S.h sử dụng diện tích đáy và chiều cao.');
+                    nextBtn.classList.remove('hidden');
+                    nextBtn.textContent = 'Câu tiếp theo ➔';
+                } else {
+                    playTone('wrong');
+                    btn.classList.add('border-red-500', 'bg-red-50');
+                    showChallengeFeedback(false, 'Chưa đúng rồi! Em hãy nhớ lại công thức V = ⅓.S.h và thử chọn lại nhé.');
+                }
+            });
+            optsEl.appendChild(btn);
+        });
+
+    } else if (state.challengeStep === 2) {
+        // Câu 2: Bấm trực tiếp vào đoạn thẳng biểu thị chiều cao (trên 3D hoặc qua 4 nút chọn)
+        activateSinglePyramidView(true);
+        qEl.innerHTML = 'Câu 2: Quan sát hình chóp tứ giác đều S.ABCD (O là tâm đáy, H là trung điểm AB). Hãy <strong>bấm trực tiếp vào đoạn thẳng biểu thị chiều cao</strong> trên mô hình 3D hoặc chọn bên dưới:';
+
+        const segments = [
+            { key: 'SA', label: 'Đoạn thẳng SA (Cạnh bên)' },
+            { key: 'SO', label: 'Đoạn thẳng SO (Nối đỉnh S với tâm O)' },
+            { key: 'SH', label: 'Đoạn thẳng SH (Màu cam nhạt)' },
+            { key: 'AB', label: 'Đoạn thẳng AB (Cạnh đáy)' }
+        ];
+
+        segments.forEach(seg => {
+            const btn = createChallengeOptionButton(seg.key, seg.label, () => evaluateSegmentChoice(seg.key));
+            btn.id = `seg-btn-${seg.key}`;
+            optsEl.appendChild(btn);
+        });
+
+    } else if (state.challengeStep === 3) {
+        // Câu 3: Bài toán tính nhanh V = 1/3 * 90 = 30 cm³
+        state.singlePyramidMode = false;
+        comparisonGroup.visible = true;
+        singleDetailGroup.visible = false;
+        toggleDetailLabels(false);
+        toggleComparisonLabels(true);
+        pyramidSandMesh.visible = true;
+        prismSandMesh.visible = true;
+        prismSandMesh.scale.set(1, 1, 1);
+
+        qEl.innerHTML = 'Câu 3: Một hình chóp tứ giác đều có cùng diện tích đáy và cùng chiều cao với hình lăng trụ có thể tích <strong>90 cm³</strong>. Thể tích của hình chóp bằng bao nhiêu?';
+
+        const opts = [
+            { key: 'A', text: '30 cm³', correct: true },
+            { key: 'B', text: '45 cm³', correct: false },
+            { key: 'C', text: '90 cm³', correct: false },
+            { key: 'D', text: '270 cm³', correct: false }
+        ];
+
+        opts.forEach(opt => {
+            const btn = createChallengeOptionButton(opt.key, opt.text, () => {
+                if (opt.correct) {
+                    playTone('correct');
+                    state.challengeAnswered = true;
+                    btn.classList.add('border-emerald-600', 'bg-emerald-100');
+                    showChallengeFeedback(true, 'Hoàn toàn chính xác! Phép tính: <strong>V = ⅓ × 90 = 30 cm³</strong>.');
+                    nextBtn.classList.remove('hidden');
+                    nextBtn.textContent = 'MỞ CÁNH CỬA BÍ MẬT 🏆';
+                } else {
+                    playTone('wrong');
+                    btn.classList.add('border-red-500', 'bg-red-50');
+                    showChallengeFeedback(false, 'Chưa chính xác! Thể tích hình chóp bằng 1/3 thể tích hình lăng trụ có cùng diện tích đáy và chiều cao. Hãy tính lại nhé!');
+                }
+            });
+            optsEl.appendChild(btn);
+        });
+    }
+}
+
+function createChallengeOptionButton(badgeText, labelText, onClickFn) {
+    const btn = document.createElement('button');
+    btn.className = 'w-full text-left p-2.5 rounded-xl border-2 border-amber-300 bg-white hover:border-teal-600 hover:bg-teal-50 transition flex items-center gap-3 cursor-pointer text-xs md:text-sm font-bold text-slate-800';
+    btn.innerHTML = `
+        <span class="px-2 py-0.5 rounded-md bg-amber-100 text-amber-900 border border-amber-400 font-extrabold text-xs shrink-0">${badgeText}</span>
+        <span>${labelText}</span>
+    `;
+    btn.onclick = onClickFn;
+    return btn;
+}
+
+// Xử lý chọn đoạn thẳng ở Câu 2 Chặng 4 (cả khi click trực tiếp 3D lẫn click nút)
+function evaluateSegmentChoice(segName) {
+    if (state.currentStage !== 4 || state.challengeStep !== 2) return;
+
+    const nextBtn = document.getElementById('btn-next-challenge');
+    detailHeightSO.scale.set(1, 1, 1);
+    detailSlantSH.scale.set(1, 1, 1);
+
+    if (segName === 'SO') {
+        playTone('correct');
+        state.challengeAnswered = true;
+        detailHeightSO.scale.set(2.0, 1, 2.0);
+        const btn = document.getElementById('seg-btn-SO');
+        if (btn) btn.classList.add('border-emerald-600', 'bg-emerald-100');
+
+        showChallengeFeedback(
+            true,
+            'Chính xác! <strong>SO</strong> là đoạn thẳng vuông góc với mặt đáy, kẻ từ đỉnh S đến tâm O của mặt đáy. Vì vậy <strong>SO</strong> là đường cao của hình chóp.'
+        );
+        nextBtn.classList.remove('hidden');
+        nextBtn.textContent = 'Câu tiếp theo ➔';
+    } else if (segName === 'SH') {
+        playTone('wrong');
+        detailSlantSH.scale.set(1.8, 1, 1.8);
+        const btn = document.getElementById('seg-btn-SH');
+        if (btn) btn.classList.add('border-orange-500', 'bg-orange-50');
+
+        showChallengeFeedback(
+            false,
+            'Lưu ý nhé: <strong>SH là trung đoạn</strong> của hình chóp. Công thức tính thể tích sử dụng <strong>chiều cao</strong> hình chóp, không sử dụng trung đoạn!'
+        );
+    } else {
+        playTone('wrong');
+        const btn = document.getElementById(`seg-btn-${segName}`);
+        if (btn) btn.classList.add('border-red-500', 'bg-red-50');
+
+        showChallengeFeedback(
+            false,
+            segName === 'SA'
+                ? '<strong>SA</strong> là cạnh bên của hình chóp, không vuông góc với mặt đáy. Hãy tìm đoạn thẳng nối đỉnh S với tâm O của đáy!'
+                : '<strong>AB</strong> là cạnh đáy của hình chóp. Hãy bấm vào đoạn thẳng biểu thị chiều cao của hình chóp!'
+        );
+    }
+}
+
+function showChallengeFeedback(isSuccess, htmlMsg) {
+    const fbEl = document.getElementById('challenge-feedback');
+    fbEl.classList.remove('hidden');
+    fbEl.className = isSuccess
+        ? 'p-2.5 rounded-xl text-xs md:text-sm font-semibold leading-relaxed bg-emerald-100 text-emerald-950 border border-emerald-500'
+        : 'p-2.5 rounded-xl text-xs md:text-sm font-semibold leading-relaxed bg-amber-100 text-amber-950 border border-amber-500';
+    fbEl.innerHTML = htmlMsg;
+}
+
+function nextChallengeQuestion() {
+    playTone('click');
+    if (state.challengeStep < 3) {
+        state.challengeStep++;
+        renderChallengeQuestion();
+    } else {
+        // Mở cánh cửa bí mật của Kim tự tháp!
+        openSecretPyramidDoor();
+    }
+}
+
+function openSecretPyramidDoor() {
+    playTone('victory');
+    const overlay = document.getElementById('victory-overlay');
+    overlay.classList.remove('hidden', 'doors-open');
+
+    // Sau 350ms kích hoạt hiệu ứng hai cánh cửa đá mở sang hai bên
+    setTimeout(() => {
+        overlay.classList.add('doors-open');
+    }, 350);
+}
+
+function closeVictoryOverlay() {
+    playTone('click');
+    document.getElementById('victory-overlay').classList.add('hidden');
+    goToStage(3);
+}
+
+function restartWholeMission() {
+    playTone('click');
+    document.getElementById('victory-overlay').classList.add('hidden');
+    state.prediction = null;
+    state.pourCount = 0;
+    state.decodeStep = 1;
+    state.challengeStep = 1;
+
+    // Đặt lại UI Chặng 1 & 3
+    document.getElementById('pred-feedback-box').classList.add('hidden');
+    document.getElementById('btn-start-exp').disabled = true;
+    [2, 3, 4].forEach(num => {
+        const btn = document.getElementById(`pred-btn-${num}`);
+        btn.className = 'pred-option w-full text-left p-3 rounded-xl border-2 border-amber-300 bg-white hover:border-amber-500 hover:bg-amber-50 transition flex items-center gap-3 cursor-pointer';
+    });
+    document.getElementById('fb-line-1').classList.add('hidden');
+    document.getElementById('fb-line-2').classList.add('hidden');
+    document.getElementById('fb-line-3').classList.add('hidden');
+    document.getElementById('btn-to-stage4').disabled = true;
+
+    goToStage(1);
+}
+
+/**
+ * ============================================================================
+ * PHẦN 5: TƯƠNG TÁC CAMERA 3D, RAYCASTER & ĐỒNG BỘ NHÃN TOÁN HỌC 2D/3D
+ * ============================================================================
+ */
+function updateCameraPosition() {
+    if (!camera) return;
+    const x = camRadius * Math.sin(camTheta) * Math.cos(camPhi);
+    const y = camRadius * Math.sin(camPhi);
+    const z = camRadius * Math.cos(camTheta) * Math.cos(camPhi);
+    camera.position.set(x, y, z);
+    camera.lookAt(0, 0, 0);
+}
+
+function resetCameraView() {
+    playTone('click');
+    camTheta = 0;
+    camPhi = 0.28;
+    updateCameraPosition();
+}
+
+function setupCameraControls(domElement) {
+    domElement.addEventListener('mousedown', (e) => {
+        isDragging = true;
+        prevMouse = { x: e.clientX, y: e.clientY };
+    });
+
+    window.addEventListener('mousemove', (e) => {
+        if (!isDragging) return;
+        const dx = e.clientX - prevMouse.x;
+        const dy = e.clientY - prevMouse.y;
+        prevMouse = { x: e.clientX, y: e.clientY };
+
+        camTheta -= dx * 0.008;
+        camPhi = Math.max(0.05, Math.min(1.15, camPhi + dy * 0.008));
+        updateCameraPosition();
+    });
+
+    window.addEventListener('mouseup', () => {
+        isDragging = false;
+    });
+
+    // Hỗ trợ cảm ứng trên bảng tương tác / máy tính bảng
+    domElement.addEventListener('touchstart', (e) => {
+        if (e.touches.length === 1) {
+            isDragging = true;
+            prevMouse = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+        }
+    }, { passive: true });
+
+    domElement.addEventListener('touchmove', (e) => {
+        if (!isDragging || e.touches.length !== 1) return;
+        const dx = e.touches[0].clientX - prevMouse.x;
+        const dy = e.touches[0].clientY - prevMouse.y;
+        prevMouse = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+
+        camTheta -= dx * 0.008;
+        camPhi = Math.max(0.05, Math.min(1.15, camPhi + dy * 0.008));
+        updateCameraPosition();
+    }, { passive: true });
+
+    domElement.addEventListener('touchend', () => {
+        isDragging = false;
+    });
+}
+
+// Bấm trực tiếp vào đoạn thẳng SO, SH, SA, AB trên mô hình 3D ở Câu 2 Chặng 4
+function setup3DRaycaster(domElement) {
+    const raycaster = new THREE.Raycaster();
+    const mouse = new THREE.Vector2();
+    let downPos = { x: 0, y: 0 };
+
+    domElement.addEventListener('mousedown', (e) => {
+        downPos = { x: e.clientX, y: e.clientY };
+    });
+
+    domElement.addEventListener('mouseup', (e) => {
+        const dist = Math.hypot(e.clientX - downPos.x, e.clientY - downPos.y);
+        if (dist > 6 || !state.singlePyramidMode) return; // Bỏ qua nếu đang kéo xoay
+
+        const rect = domElement.getBoundingClientRect();
+        mouse.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+        mouse.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+
+        raycaster.setFromCamera(mouse, camera);
+        const hits = raycaster.intersectObjects(clickableSegments);
+        if (hits.length > 0) {
+            const segName = hits[0].object.userData.segmentName;
+            if (segName) evaluateSegmentChoice(segName);
+        }
+    });
+}
+
+function toggleComparisonLabels(show) {
+    const ids = ['lbl-pyramid-title', 'lbl-prism-title', 'lbl-S1', 'lbl-S2', 'lbl-h1', 'lbl-h2', 'lbl-equal-h'];
+    ids.forEach(id => {
+        const el = document.getElementById(id);
+        if (show) el.classList.remove('hidden');
+        else el.classList.add('hidden');
+    });
+}
+
+function toggleDetailLabels(show) {
+    const ids = ['lbl-pt-S', 'lbl-pt-A', 'lbl-pt-B', 'lbl-pt-C', 'lbl-pt-D', 'lbl-pt-O', 'lbl-pt-H'];
+    ids.forEach(id => {
+        const el = document.getElementById(id);
+        if (show) el.classList.remove('hidden');
+        else el.classList.add('hidden');
+    });
+}
+
+function projectToScreen(vec3, container) {
+    const v = vec3.clone().project(camera);
+    return {
+        x: (v.x * 0.5 + 0.5) * container.clientWidth,
+        y: (-(v.y * 0.5) + 0.5) * container.clientHeight
+    };
+}
+
+function updateLabelsPosition() {
+    const container = document.getElementById('three-container');
+    if (!container || container.clientWidth === 0) return;
+
+    const halfH = HEIGHT / 2;
+
+    if (!state.singlePyramidMode && comparisonGroup && comparisonGroup.visible) {
+        placeLabel('lbl-pyramid-title', new THREE.Vector3(-2.2, halfH + 0.45, 0), container);
+        placeLabel('lbl-prism-title', new THREE.Vector3(2.2, halfH + 0.45, 0), container);
+        placeLabel('lbl-S1', new THREE.Vector3(-2.2, -halfH - 0.32, 0.8), container);
+        placeLabel('lbl-S2', new THREE.Vector3(2.2, -halfH - 0.32, 0.8), container);
+        placeLabel('lbl-h1', new THREE.Vector3(-2.45, 0, 0), container);
+        placeLabel('lbl-h2', new THREE.Vector3(0.65, 0, 1.3), container);
+        placeLabel('lbl-equal-h', new THREE.Vector3(-0.6, halfH + 0.25, 0), container);
+    } else if (state.singlePyramidMode && singleDetailGroup && singleDetailGroup.visible) {
+        const pts = singleDetailGroup.userData.points;
+        placeLabel('lbl-pt-S', pts.S.clone().add(new THREE.Vector3(0, 0.28, 0)), container);
+        placeLabel('lbl-pt-A', pts.A.clone().add(new THREE.Vector3(-0.25, -0.1, 0.2)), container);
+        placeLabel('lbl-pt-B', pts.B.clone().add(new THREE.Vector3(0.25, -0.1, 0.2)), container);
+        placeLabel('lbl-pt-C', pts.C.clone().add(new THREE.Vector3(0.25, -0.1, -0.2)), container);
+        placeLabel('lbl-pt-D', pts.D.clone().add(new THREE.Vector3(-0.25, -0.1, -0.2)), container);
+        placeLabel('lbl-pt-O', pts.O.clone().add(new THREE.Vector3(-0.25, 0.05, -0.15)), container);
+        placeLabel('lbl-pt-H', pts.H.clone().add(new THREE.Vector3(0, -0.22, 0.22)), container);
+    }
+}
+
+function placeLabel(id, worldVec, container) {
+    const el = document.getElementById(id);
+    if (!el || el.classList.contains('hidden')) return;
+    const pos = projectToScreen(worldVec, container);
+    el.style.left = `${pos.x}px`;
+    el.style.top = `${pos.y}px`;
+}
+
+function onWindowResize() {
+    const container = document.getElementById('three-container');
+    if (!container || !renderer || !camera) return;
+    const w = container.clientWidth;
+    const h = container.clientHeight;
+    if (w === 0 || h === 0) return;
+
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+    renderer.setSize(w, h);
+    updateLabelsPosition();
+}
+
+function animateLoop() {
+    requestAnimationFrame(animateLoop);
+    updateLabelsPosition();
+    if (renderer && scene && camera) {
+        renderer.render(scene, camera);
+    }
+}
+
+window.onload = function () {
+    initThreeJS();
+    animateLoop();
+};
+</script>
+</body>
+</html>

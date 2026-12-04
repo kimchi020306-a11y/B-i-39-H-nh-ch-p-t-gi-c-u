@@ -1,0 +1,2669 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head><script>/* BAL E-Learning – cầu nối điểm số */(function(){var P=function(m){try{parent.postMessage(m,'*')}catch(e){}};window.BAL={sendScore:function(s,m,c){P({type:'BAL_GAME_SCORE',score:Number(s)||0,maxScore:Number(m)||100,completed:!!c})},complete:function(s,m){P({type:'BAL_GAME_COMPLETE',score:s,maxScore:m})}};})();</script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>THE PYRAMID MISSION - Hành Trình Giải Mã Kim Tự Tháp (Toán 8)</title>
+    <style>
+        /* ==========================================================================
+           1. THIẾT LẬP CƠ BẢN & BẢNG MÀU CHỦ ĐỀ AI CẬP CỔ ĐẠI (OFFLINE FONTS & THEME)
+           ========================================================================== */
+        :root {
+            --sand-light: #fdf6e3;
+            --sand-bg: #f4e4bc;
+            --sand-dark: #e6cfa1;
+            --gold-bright: #ffd700;
+            --gold-main: #d4af37;
+            --gold-dark: #996515;
+            --turquoise: #008b8b;
+            --turquoise-light: #20b2aa;
+            --turquoise-dark: #005f5f;
+            --earth-brown: #4a3520;
+            --earth-light: #6e5032;
+            --accent-red: #d9381e;
+            --accent-blue: #1e6091;
+            --success-green: #2a9d8f;
+            --card-bg: rgba(255, 252, 242, 0.94);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: #2c1e11;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow: hidden;
+        }
+
+        /* Khung tỉ lệ chuẩn 16:9 tối ưu cho trình chiếu & iSpring Suite */
+        #app-wrapper {
+            width: 100vw;
+            height: 56.25vw; /* 16:9 */
+            max-height: 100vh;
+            max-width: 177.78vh; /* 16:9 */
+            background: linear-gradient(135deg, var(--sand-light) 0%, var(--sand-bg) 55%, var(--sand-dark) 100%);
+            position: relative;
+            box-shadow: 0 15px 50px rgba(0, 0, 0, 0.7);
+            border: 4px solid var(--gold-main);
+            border-radius: 12px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Họa tiết trang trí nền Ai Cập */
+        .egypt-pattern-top, .egypt-pattern-bottom {
+            height: 10px;
+            width: 100%;
+            background-image: repeating-linear-gradient(
+                90deg,
+                var(--turquoise) 0px,
+                var(--turquoise) 20px,
+                var(--gold-main) 20px,
+                var(--gold-main) 40px,
+                var(--earth-brown) 40px,
+                var(--earth-brown) 60px
+            );
+            flex-shrink: 0;
+            z-index: 10;
+        }
+
+        /* ==========================================================================
+           2. THANH ĐIỀU HƯỚNG & TIẾN TRÌNH 4 CHẶNG
+           ========================================================================== */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 20px;
+            background: rgba(74, 53, 32, 0.08);
+            border-bottom: 2px solid rgba(212, 175, 55, 0.5);
+            z-index: 10;
+            flex-shrink: 0;
+        }
+
+        .brand-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .brand-title h1 {
+            font-size: clamp(14px, 1.4vw, 20px);
+            color: var(--earth-brown);
+            font-weight: 800;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+        }
+
+        .brand-subtitle {
+            font-size: clamp(11px, 0.95vw, 13px);
+            color: var(--turquoise-dark);
+            font-weight: 700;
+            background: rgba(32, 178, 170, 0.15);
+            padding: 2px 8px;
+            border-radius: 12px;
+            border: 1px solid var(--turquoise);
+        }
+
+        /* Thanh tiến trình 4 chặng */
+        .stepper {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .step-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 5px 12px;
+            border-radius: 20px;
+            background: rgba(255, 255, 255, 0.6);
+            border: 2px solid #ccc;
+            color: #666;
+            font-size: clamp(11px, 1vw, 14px);
+            font-weight: 700;
+            transition: all 0.3s ease;
+            cursor: default;
+        }
+
+        .step-item.unlocked {
+            cursor: pointer;
+            border-color: var(--turquoise);
+            color: var(--turquoise-dark);
+            background: #fff;
+        }
+
+        .step-item.active {
+            background: linear-gradient(135deg, var(--gold-main), #f3c623);
+            border-color: var(--earth-brown);
+            color: var(--earth-brown);
+            transform: scale(1.05);
+            box-shadow: 0 3px 10px rgba(212, 175, 55, 0.4);
+        }
+
+        .step-item.completed {
+            background: var(--turquoise);
+            border-color: var(--turquoise-dark);
+            color: #fff;
+        }
+
+        .step-num {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: rgba(0, 0, 0, 0.15);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+        }
+
+        .header-controls {
+            display: flex;
+            gap: 8px;
+        }
+
+        .icon-btn {
+            background: var(--card-bg);
+            border: 2px solid var(--gold-main);
+            color: var(--earth-brown);
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: clamp(11px, 0.95vw, 13px);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            transition: all 0.2s;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .icon-btn:hover {
+            background: var(--gold-main);
+            color: #fff;
+            transform: translateY(-1px);
+        }
+
+        /* ==========================================================================
+           3. KHU VỰC NỘI DUNG CHÍNH & CÁC MÀN HÌNH CHẶNG
+           ========================================================================== */
+        main {
+            flex: 1;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .screen {
+            position: absolute;
+            inset: 0;
+            padding: 15px 25px;
+            display: none;
+            opacity: 0;
+            transition: opacity 0.4s ease;
+            flex-direction: column;
+        }
+
+        .screen.active {
+            display: flex;
+            opacity: 1;
+        }
+
+        /* Nút bấm phong cách Ai Cập cổ đại */
+        .btn-egypt {
+            background: linear-gradient(180deg, #f6d365 0%, #d4af37 100%);
+            border: 2px solid var(--earth-brown);
+            color: var(--earth-brown);
+            font-weight: 800;
+            padding: 10px 22px;
+            border-radius: 10px;
+            font-size: clamp(13px, 1.15vw, 16px);
+            cursor: pointer;
+            box-shadow: 0 4px 0 var(--earth-brown), 0 6px 12px rgba(0,0,0,0.15);
+            transition: all 0.15s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            text-transform: uppercase;
+        }
+
+        .btn-egypt:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 0 var(--earth-brown), 0 8px 15px rgba(0,0,0,0.2);
+            filter: brightness(1.05);
+        }
+
+        .btn-egypt:active:not(:disabled) {
+            transform: translateY(2px);
+            box-shadow: 0 2px 0 var(--earth-brown);
+        }
+
+        .btn-egypt:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+            filter: grayscale(0.7);
+        }
+
+        .btn-turquoise {
+            background: linear-gradient(180deg, var(--turquoise-light) 0%, var(--turquoise) 100%);
+            color: #fff;
+            border-color: var(--turquoise-dark);
+            box-shadow: 0 4px 0 var(--turquoise-dark), 0 6px 12px rgba(0,0,0,0.15);
+        }
+
+        .btn-turquoise:hover:not(:disabled) {
+            box-shadow: 0 6px 0 var(--turquoise-dark), 0 8px 15px rgba(0,0,0,0.2);
+        }
+
+        /* ==========================================================================
+           4. MÀN HÌNH CHÀO MỪNG (INTRO)
+           ========================================================================== */
+        #screen-intro {
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            background: radial-gradient(circle at center, rgba(255,255,255,0.6) 0%, transparent 75%);
+        }
+
+        .intro-card {
+            background: var(--card-bg);
+            border: 3px solid var(--gold-main);
+            border-radius: 20px;
+            padding: 30px 45px;
+            max-width: 78%;
+            box-shadow: 0 15px 35px rgba(74, 53, 32, 0.2);
+            position: relative;
+            z-index: 5;
+        }
+
+        .badge-lesson {
+            display: inline-block;
+            background: var(--turquoise);
+            color: #fff;
+            padding: 5px 16px;
+            border-radius: 20px;
+            font-weight: 700;
+            font-size: clamp(12px, 1.1vw, 15px);
+            margin-bottom: 12px;
+            letter-spacing: 0.5px;
+        }
+
+        .intro-title {
+            font-size: clamp(24px, 3vw, 42px);
+            color: var(--earth-brown);
+            font-weight: 900;
+            line-height: 1.2;
+            margin-bottom: 8px;
+            text-shadow: 1px 1px 0 var(--gold-bright);
+        }
+
+        .intro-mission {
+            font-size: clamp(16px, 1.7vw, 24px);
+            color: var(--gold-dark);
+            font-weight: 800;
+            margin-bottom: 18px;
+        }
+
+        .intro-desc {
+            font-size: clamp(14px, 1.2vw, 17px);
+            color: #333;
+            line-height: 1.6;
+            margin-bottom: 24px;
+            max-width: 680px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        /* ==========================================================================
+           5. BỐ CỤC CHIA CỘT CHO CÁC CHẶNG HỌC TẬP
+           ========================================================================== */
+        .stage-grid {
+            display: grid;
+            grid-template-columns: 1.15fr 0.85fr;
+            gap: 20px;
+            height: 100%;
+            align-items: stretch;
+        }
+
+        .visual-panel {
+            background: rgba(255, 255, 255, 0.78);
+            border: 2px solid var(--gold-main);
+            border-radius: 16px;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            box-shadow: inset 0 0 20px rgba(212, 175, 55, 0.15);
+        }
+
+        .interaction-panel {
+            background: var(--card-bg);
+            border: 2px solid var(--gold-main);
+            border-radius: 16px;
+            padding: 18px 22px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            box-shadow: 0 8px 20px rgba(74, 53, 32, 0.12);
+            overflow-y: auto;
+        }
+
+        .stage-header-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--earth-brown);
+            color: var(--gold-bright);
+            padding: 5px 14px;
+            border-radius: 8px;
+            font-weight: 800;
+            font-size: clamp(12px, 1.05vw, 15px);
+            margin-bottom: 10px;
+            align-self: flex-start;
+        }
+
+        /* Hộp thoại nhân vật học sinh thám hiểm */
+        .explorer-dialogue {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            background: #fff9e6;
+            border-left: 4px solid var(--turquoise);
+            padding: 10px 14px;
+            border-radius: 8px;
+            margin-bottom: 14px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+        }
+
+        .explorer-avatar {
+            width: 48px;
+            height: 48px;
+            flex-shrink: 0;
+        }
+
+        .dialogue-text {
+            font-size: clamp(13px, 1.1vw, 15.5px);
+            color: var(--earth-brown);
+            line-height: 1.45;
+            font-weight: 600;
+        }
+
+        /* Câu hỏi trắc nghiệm */
+        .quiz-question {
+            font-size: clamp(14px, 1.2vw, 17px);
+            font-weight: 700;
+            color: #1f2937;
+            margin-bottom: 12px;
+            line-height: 1.4;
+        }
+
+        .options-list {
+            display: flex;
+            flex-direction: column;
+            gap: 9px;
+        }
+
+        .option-btn {
+            text-align: left;
+            background: #fff;
+            border: 2px solid #d1c4a8;
+            padding: 10px 15px;
+            border-radius: 10px;
+            font-size: clamp(13px, 1.1vw, 16px);
+            font-weight: 600;
+            color: var(--earth-brown);
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .option-btn:hover:not(:disabled) {
+            border-color: var(--turquoise);
+            background: #f0fdfa;
+            transform: translateX(4px);
+        }
+
+        .option-btn.correct {
+            background: #d1fae5;
+            border-color: #059669;
+            color: #065f46;
+            font-weight: 700;
+        }
+
+        .option-btn.wrong {
+            background: #fee2e2;
+            border-color: #dc2626;
+            color: #991b1b;
+        }
+
+        .option-letter {
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            background: var(--sand-bg);
+            border: 1px solid var(--gold-main);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            flex-shrink: 0;
+        }
+
+        /* Hộp phản hồi đúng/sai */
+        .feedback-box {
+            margin-top: 12px;
+            padding: 10px 14px;
+            border-radius: 10px;
+            font-size: clamp(13px, 1.05vw, 15px);
+            font-weight: 600;
+            line-height: 1.4;
+            display: none;
+            animation: popIn 0.3s ease;
+        }
+
+        .feedback-box.success {
+            display: block;
+            background: #ecfdf5;
+            border: 2px solid #10b981;
+            color: #065f46;
+        }
+
+        .feedback-box.error {
+            display: block;
+            background: #fef2f2;
+            border: 2px solid #ef4444;
+            color: #991b1b;
+        }
+
+        /* ==========================================================================
+           6. ĐỊNH DẠNG CÔNG THỨC TOÁN HỌC CHUẨN ĐẸP
+           ========================================================================== */
+        .math-formula {
+            font-family: 'Cambria Math', 'Times New Roman', serif;
+            font-style: italic;
+            font-weight: bold;
+            letter-spacing: 0.5px;
+        }
+
+        .math-sub {
+            font-style: normal;
+            font-size: 0.72em;
+            vertical-align: sub;
+        }
+
+        .frac {
+            display: inline-flex;
+            flex-direction: column;
+            align-items: center;
+            vertical-align: middle;
+            margin: 0 3px;
+            font-size: 0.9em;
+            line-height: 1.1;
+        }
+
+        .frac-num {
+            border-bottom: 1.5px solid currentColor;
+            padding: 0 3px;
+        }
+
+        .frac-den {
+            padding: 0 3px;
+        }
+
+        /* ==========================================================================
+           7. CHẶNG 2: KHUNG HIỂN THỊ TIẾN TRÌNH CÔNG THỨC
+           ========================================================================== */
+        .formula-build-area {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            justify-content: center;
+            align-items: center;
+            margin-top: 8px;
+            padding: 8px 12px;
+            background: rgba(253, 246, 227, 0.9);
+            border: 1.5px dashed var(--gold-dark);
+            border-radius: 10px;
+            min-height: 46px;
+        }
+
+        .formula-pill {
+            background: #fff;
+            border: 2px solid var(--gold-main);
+            padding: 4px 12px;
+            border-radius: 8px;
+            font-size: clamp(14px, 1.3vw, 18px);
+            color: var(--earth-brown);
+            box-shadow: 0 2px 5px rgba(0,0,0,0.08);
+            animation: popIn 0.4s ease;
+        }
+
+        .formula-pill.final-glow {
+            background: linear-gradient(135deg, #fffbeb, #fef3c7);
+            border: 2.5px solid #d97706;
+            color: #b45309;
+            font-size: clamp(16px, 1.5vw, 22px);
+            box-shadow: 0 0 18px rgba(245, 158, 11, 0.6);
+        }
+
+        /* ==========================================================================
+           8. CHẶNG 3: TẤM BIA CỔ AI CẬP (GHI NHỚ)
+           ========================================================================== */
+        .ancient-stele {
+            background: linear-gradient(180deg, #fdf8e7 0%, #f3e2b3 100%);
+            border: 4px solid var(--gold-dark);
+            border-radius: 24px 24px 12px 12px;
+            padding: 18px 22px;
+            position: relative;
+            box-shadow: inset 0 0 0 3px var(--gold-bright), 0 10px 25px rgba(74, 53, 32, 0.25);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            height: 100%;
+        }
+
+        .stele-title {
+            text-align: center;
+            color: var(--earth-brown);
+            font-weight: 900;
+            font-size: clamp(15px, 1.4vw, 20px);
+            text-transform: uppercase;
+            border-bottom: 2px solid var(--gold-main);
+            padding-bottom: 8px;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .stele-rule {
+            font-size: clamp(14px, 1.25vw, 18px);
+            color: #2b1d0e;
+            font-weight: 700;
+            text-align: center;
+            line-height: 1.5;
+            background: rgba(255, 255, 255, 0.65);
+            padding: 10px 14px;
+            border-radius: 10px;
+            border: 1px solid var(--gold-main);
+        }
+
+        .stele-formula-center {
+            text-align: center;
+            margin: 12px 0;
+            padding: 12px;
+            background: radial-gradient(circle, #fff 20%, #fef08a 100%);
+            border: 3px solid var(--gold-dark);
+            border-radius: 14px;
+            font-size: clamp(26px, 2.8vw, 40px);
+            color: var(--earth-brown);
+            box-shadow: 0 5px 15px rgba(212, 175, 55, 0.35);
+        }
+
+        .interactive-symbol {
+            display: inline-block;
+            padding: 2px 10px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: 2px solid transparent;
+        }
+
+        .interactive-symbol:hover, .interactive-symbol.active-sym {
+            transform: scale(1.1);
+            background: rgba(255, 255, 255, 0.9);
+            border-color: var(--turquoise);
+            box-shadow: 0 3px 10px rgba(0,0,0,0.15);
+        }
+
+        .symbol-legend-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 7px 12px;
+            background: rgba(255,255,255,0.75);
+            border-radius: 8px;
+            border: 1.5px solid #d6c398;
+            cursor: pointer;
+            font-size: clamp(13px, 1.1vw, 15.5px);
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+
+        .legend-item:hover, .legend-item.active-sym {
+            border-color: var(--turquoise);
+            background: #fff;
+            transform: translateX(4px);
+        }
+
+        /* ==========================================================================
+           9. CHẶNG 4: RƯƠNG KHO BÁU & HUY HIỆU HOÀN THÀNH
+           ========================================================================== */
+        .victory-overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(44, 30, 17, 0.85);
+            z-index: 50;
+            display: none;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            backdrop-filter: blur(4px);
+        }
+
+        .victory-overlay.show {
+            display: flex;
+            animation: fadeIn 0.4s ease;
+        }
+
+        .victory-card {
+            background: linear-gradient(135deg, #fffbeb 0%, #fde68a 100%);
+            border: 5px solid var(--gold-main);
+            border-radius: 24px;
+            padding: 28px 40px;
+            max-width: 650px;
+            width: 90%;
+            text-align: center;
+            box-shadow: 0 0 50px rgba(255, 215, 0, 0.6);
+            position: relative;
+        }
+
+        .badge-title {
+            font-size: clamp(22px, 2.5vw, 34px);
+            font-weight: 900;
+            color: var(--earth-brown);
+            margin-top: 8px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .mission-complete-tag {
+            display: inline-block;
+            background: var(--success-green);
+            color: #fff;
+            font-weight: 800;
+            padding: 5px 18px;
+            border-radius: 20px;
+            font-size: clamp(13px, 1.2vw, 16px);
+            margin: 8px 0 14px 0;
+        }
+
+        /* ==========================================================================
+           10. THANH ĐIỀU HƯỚNG DƯỚI CÙNG (FOOTER NAVIGATION)
+           ========================================================================== */
+        footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 25px;
+            background: rgba(74, 53, 32, 0.08);
+            border-top: 2px solid rgba(212, 175, 55, 0.5);
+            flex-shrink: 0;
+            z-index: 10;
+        }
+
+        .hint-bar {
+            font-size: clamp(12px, 1vw, 14px);
+            color: var(--earth-brown);
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .footer-btns {
+            display: flex;
+            gap: 12px;
+        }
+
+        /* Nhân vật trang trí hai bên màn hình */
+        .decor-corner {
+            position: absolute;
+            pointer-events: none;
+            z-index: 2;
+            opacity: 0.9;
+        }
+
+        /* Hiệu ứng Animation */
+        @keyframes popIn {
+            0% { transform: scale(0.85); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes floatSlow {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-6px); }
+        }
+
+        .floating {
+            animation: floatSlow 3s ease-in-out infinite;
+        }
+
+        /* Canvas tương tác */
+        canvas {
+            display: block;
+            touch-action: none;
+        }
+
+        .canvas-instruction {
+            position: absolute;
+            bottom: 10px;
+            background: rgba(74, 53, 32, 0.85);
+            color: #fff;
+            padding: 5px 14px;
+            border-radius: 20px;
+            font-size: clamp(11px, 0.95vw, 13px);
+            font-weight: 600;
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body>
+
+<div id="app-wrapper">
+    <!-- Dải họa tiết Ai Cập trên cùng -->
+    <div class="egypt-pattern-top"></div>
+
+    <!-- HEADER: Tên hành trình + Thanh tiến trình 4 chặng + Nút điều khiển -->
+    <header>
+        <div class="brand-title">
+            <!-- Biểu tượng Kim tự tháp nhỏ -->
+            <svg width="28" height="28" viewBox="0 0 36 36">
+                <polygon points="18,3 3,31 22,31" fill="#d4af37" stroke="#4a3520" stroke-width="2"/>
+                <polygon points="18,3 22,31 33,27" fill="#996515" stroke="#4a3520" stroke-width="2"/>
+            </svg>
+            <div>
+                <h1>THE PYRAMID MISSION</h1>
+                <span class="brand-subtitle">Toán 8 • Bài 39: Hình chóp tứ giác đều</span>
+            </div>
+        </div>
+
+        <!-- Thanh tiến trình 4 chặng -->
+        <nav class="stepper" id="stepper">
+            <div class="step-item" data-step="1" onclick="tryGoStage(1)">
+                <span class="step-num">1</span> Khám phá
+            </div>
+            <div class="step-item" data-step="2" onclick="tryGoStage(2)">
+                <span class="step-num">2</span> Giải mã
+            </div>
+            <div class="step-item" data-step="3" onclick="tryGoStage(3)">
+                <span class="step-num">3</span> Ghi nhớ
+            </div>
+            <div class="step-item" data-step="4" onclick="tryGoStage(4)">
+                <span class="step-num">4</span> Thử tài
+            </div>
+        </nav>
+
+        <!-- Nút Trang chủ, Học lại, Âm thanh -->
+        <div class="header-controls">
+            <button class="icon-btn" onclick="goHome()" title="Về màn hình chính">
+                🏠 Trang chủ
+            </button>
+            <button class="icon-btn" onclick="resetApp()" title="Làm mới từ đầu">
+                🔄 Học lại
+            </button>
+            <button class="icon-btn" id="btn-sound" onclick="toggleSound()" title="Bật/tắt âm thanh">
+                🔊 Âm thanh: BẬT
+            </button>
+        </div>
+    </header>
+
+    <!-- KHU VỰC CHÍNH HIỂN THỊ CÁC CHẶNG -->
+    <main>
+        <!-- ======================================================================
+             MÀN HÌNH 0: TRANG CHỦ KHỞI ĐỘNG HÀNH TRÌNH
+             ====================================================================== -->
+        <section id="screen-intro" class="screen active">
+            <!-- Trang trí góc trái: La bàn & Bản đồ kho báu -->
+            <svg class="decor-corner floating" style="left: 2%; bottom: 5%; width: 14%; max-width: 150px;" viewBox="0 0 140 140">
+                <circle cx="70" cy="70" r="60" fill="#fdf6e3" stroke="#996515" stroke-width="5"/>
+                <circle cx="70" cy="70" r="50" fill="none" stroke="#008b8b" stroke-width="2" stroke-dasharray="4,4"/>
+                <polygon points="70,18 80,62 70,70 60,62" fill="#d9381e"/>
+                <polygon points="70,122 80,78 70,70 60,78" fill="#1e6091"/>
+                <polygon points="18,70 62,60 70,70 62,80" fill="#d4af37"/>
+                <polygon points="122,70 78,60 70,70 78,80" fill="#d4af37"/>
+                <circle cx="70" cy="70" r="7" fill="#4a3520"/>
+                <text x="65" y="14" font-size="11" font-weight="bold" fill="#4a3520">B</text>
+                <text x="65" y="135" font-size="11" font-weight="bold" fill="#4a3520">N</text>
+            </svg>
+
+            <!-- Trang trí góc phải: Hai bạn học sinh thám hiểm & Kim tự tháp -->
+            <svg class="decor-corner floating" style="right: 2%; bottom: 4%; width: 16%; max-width: 180px;" viewBox="0 0 180 160">
+                <!-- Kim tự tháp nền -->
+                <polygon points="110,15 35,135 135,135" fill="#e6cfa1" stroke="#996515" stroke-width="2"/>
+                <polygon points="110,15 135,135 170,120" fill="#d4af37" stroke="#996515" stroke-width="2"/>
+                <!-- Bạn học sinh đội mũ thám hiểm -->
+                <circle cx="55" cy="85" r="18" fill="#ffd8b1" stroke="#4a3520" stroke-width="2"/>
+                <!-- Mũ thám hiểm -->
+                <path d="M32,80 Q55,55 78,80 Z" fill="#c29b61" stroke="#4a3520" stroke-width="2"/>
+                <ellipse cx="55" cy="80" rx="28" ry="5" fill="#a8824a" stroke="#4a3520" stroke-width="2"/>
+                <!-- Mắt & nụ cười -->
+                <circle cx="49" cy="86" r="2" fill="#4a3520"/>
+                <circle cx="61" cy="86" r="2" fill="#4a3520"/>
+                <path d="M50,93 Q55,98 60,93" fill="none" stroke="#4a3520" stroke-width="2" stroke-linecap="round"/>
+                <!-- Áo thám hiểm xanh ngọc -->
+                <path d="M37,105 L73,105 L78,145 L32,145 Z" fill="#008b8b" stroke="#4a3520" stroke-width="2"/>
+                <rect x="48" y="105" width="14" height="40" fill="#f4e4bc"/>
+            </svg>
+
+            <div class="intro-card">
+                <div class="badge-lesson">TOÁN 8 • KẾT NỐI TRI THỨC VỚI CUỘC SỐNG • BÀI 39</div>
+                <h2 class="intro-title">GIẢI MÃ BỀ MẶT KIM TỰ THÁP</h2>
+                <div class="intro-mission">🧭 Hành trình khám phá Diện tích xung quanh Hình chóp tứ giác đều</div>
+                <p class="intro-desc">
+                    Chào mừng các nhà thám hiểm nhí đến với vùng đất Ai Cập cổ đại! Nhiệm vụ của chúng ta hôm nay là khảo sát cấu trúc của đại kim tự tháp <strong>S.ABCD</strong>, trải phẳng các mặt bên để tìm ra công thức tính <strong>diện tích xung quanh của hình chóp tứ giác đều</strong> và mở khóa kho báu tri thức!
+                </p>
+                <button class="btn-egypt" style="font-size: 18px; padding: 14px 32px;" onclick="startMission()">
+                    🚀 BẮT ĐẦU HÀNH TRÌNH
+                </button>
+            </div>
+        </section>
+
+        <!-- ======================================================================
+             CHẶNG 1: KHÁM PHÁ BỀ MẶT KIM TỰ THÁP (MÔ HÌNH 3D TƯƠNG TÁC)
+             ====================================================================== -->
+        <section id="screen-stage1" class="screen">
+            <div class="stage-grid">
+                <!-- Cột trái: Mô hình 3D S.ABCD xoay được -->
+                <div class="visual-panel" id="stage1-visual">
+                    <div style="position: absolute; top: 10px; left: 12px; display: flex; gap: 10px; font-size: 12px; font-weight: 700;">
+                        <span style="background: rgba(255, 215, 0, 0.35); border: 1.5px solid #d4af37; padding: 3px 8px; border-radius: 6px; color: #4a3520;">
+                            🟨 4 Mặt bên (Tam giác cân bằng nhau)
+                        </span>
+                        <span style="background: rgba(32, 178, 170, 0.25); border: 1.5px solid #008b8b; padding: 3px 8px; border-radius: 6px; color: #005f5f;">
+                            🟦 Mặt đáy ABCD (Hình vuông)
+                        </span>
+                    </div>
+                    <canvas id="canvas3d-stage1"></canvas>
+                    <div class="canvas-instruction">🖱️ Kéo chuột (hoặc vuốt tay) để xoay mô hình 3D • Đỉnh chung S</div>
+                </div>
+
+                <!-- Cột phải: Nhiệm vụ & Câu hỏi trắc nghiệm -->
+                <div class="interaction-panel">
+                    <div>
+                        <div class="stage-header-tag">CHẶNG 1 • KHÁM PHÁ BỀ MẶT KIM TỰ THÁP</div>
+
+                        <!-- Lời dẫn nhân vật -->
+                        <div class="explorer-dialogue">
+                            <svg class="explorer-avatar" viewBox="0 0 60 60">
+                                <circle cx="30" cy="32" r="20" fill="#ffd8b1" stroke="#4a3520" stroke-width="2"/>
+                                <path d="M8,26 Q30,4 52,26 Z" fill="#c29b61" stroke="#4a3520" stroke-width="2"/>
+                                <ellipse cx="30" cy="26" rx="26" ry="5" fill="#a8824a" stroke="#4a3520" stroke-width="2"/>
+                                <circle cx="23" cy="33" r="2.2" fill="#4a3520"/>
+                                <circle cx="37" cy="33" r="2.2" fill="#4a3520"/>
+                                <path d="M24,41 Q30,46 36,41" fill="none" stroke="#4a3520" stroke-width="2" stroke-linecap="round"/>
+                            </svg>
+                            <div class="dialogue-text">
+                                “Để biết cần bao nhiêu vật liệu phủ lên bề mặt xung quanh kim tự tháp, chúng ta cần tính diện tích của những mặt nào?”
+                            </div>
+                        </div>
+
+                        <div class="quiz-question">
+                            Câu hỏi: Diện tích xung quanh của hình chóp tứ giác đều là tổng diện tích của:
+                        </div>
+
+                        <div class="options-list" id="s1-options">
+                            <button class="option-btn" onclick="checkStage1('A', this)">
+                                <span class="option-letter">A</span> Mặt đáy và bốn mặt bên.
+                            </button>
+                            <button class="option-btn" onclick="checkStage1('B', this)">
+                                <span class="option-letter">B</span> Bốn mặt bên.
+                            </button>
+                            <button class="option-btn" onclick="checkStage1('C', this)">
+                                <span class="option-letter">C</span> Hai mặt bên đối diện.
+                            </button>
+                        </div>
+
+                        <div id="s1-feedback" class="feedback-box"></div>
+                    </div>
+
+                    <div style="text-align: right; margin-top: 12px;">
+                        <button id="btn-s1-next" class="btn-egypt btn-turquoise" disabled onclick="goToStage(2)">
+                            TIẾP TỤC KHÁM PHÁ ➔
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ======================================================================
+             CHẶNG 2: GIẢI MÃ CÔNG THỨC (TRẢI PHẲNG MẶT BÊN & XÂY DỰNG CÔNG THỨC)
+             ====================================================================== -->
+        <section id="screen-stage2" class="screen">
+            <div class="stage-grid">
+                <!-- Cột trái: Mô hình trải phẳng 4 mặt bên & Hình vuông đáy -->
+                <div class="visual-panel" id="stage2-visual">
+                    <div style="position: absolute; top: 10px; z-index: 5; display: flex; gap: 10px;">
+                        <button id="btn-unfold" class="btn-egypt" onclick="triggerUnfold()">
+                            📐 TRẢI PHẲNG MẶT BÊN
+                        </button>
+                    </div>
+
+                    <canvas id="canvas-stage2"></canvas>
+
+                    <!-- Thanh hiển thị các bước công thức đã giải mã -->
+                    <div class="formula-build-area" id="s2-formula-tracker" style="position: absolute; bottom: 10px; left: 12px; right: 12px;">
+                        <span style="font-size: 13px; color: #6e5032; font-weight: 600;">
+                            🔍 Bấm nút <strong>"TRẢI PHẲNG MẶT BÊN"</strong> ở trên để bắt đầu giải mã!
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Cột phải: 3 Câu hỏi dẫn dắt hình thành công thức -->
+                <div class="interaction-panel">
+                    <div>
+                        <div class="stage-header-tag">CHẶNG 2 • GIẢI MÃ CÔNG THỨC</div>
+
+                        <div id="s2-intro-note" class="explorer-dialogue">
+                            <svg class="explorer-avatar" viewBox="0 0 60 60">
+                                <circle cx="30" cy="32" r="20" fill="#ffd8b1" stroke="#4a3520" stroke-width="2"/>
+                                <path d="M8,26 Q30,4 52,26 Z" fill="#c29b61" stroke="#4a3520" stroke-width="2"/>
+                                <ellipse cx="30" cy="26" rx="26" ry="5" fill="#a8824a" stroke="#4a3520" stroke-width="2"/>
+                                <circle cx="23" cy="33" r="2.2" fill="#4a3520"/>
+                                <circle cx="37" cy="33" r="2.2" fill="#4a3520"/>
+                                <path d="M24,41 Q30,46 36,41" fill="none" stroke="#4a3520" stroke-width="2" stroke-linecap="round"/>
+                            </svg>
+                            <div class="dialogue-text" id="s2-guide-text">
+                                Hãy bấm nút <strong>“TRẢI PHẲNG MẶT BÊN”</strong> bên trái để tách rời 4 mặt bên của kim tự tháp và quan sát kích thước của chúng!
+                            </div>
+                        </div>
+
+                        <!-- Vùng chứa câu hỏi từng bước (ẩn trước khi trải phẳng) -->
+                        <div id="s2-quiz-container" style="display: none;">
+                            <div style="font-size: 12px; font-weight: 800; color: var(--turquoise-dark); margin-bottom: 4px;" id="s2-step-label">
+                                BƯỚC 1 / 3
+                            </div>
+                            <div class="quiz-question" id="s2-question-text"></div>
+                            <div class="options-list" id="s2-options"></div>
+                            <div id="s2-feedback" class="feedback-box"></div>
+                        </div>
+                    </div>
+
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 10px;">
+                        <button id="btn-s2-next-q" class="btn-egypt" style="display: none;" onclick="nextStage2Question()">
+                            CÂU HỎI TIẾP THEO ➔
+                        </button>
+                        <button id="btn-s2-finish" class="btn-egypt btn-turquoise" style="display: none; margin-left: auto;" onclick="goToStage(3)">
+                            MỞ KHÓA KIẾN THỨC ➔
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ======================================================================
+             CHẶNG 3: MỞ KHÓA KIẾN THỨC (TẤM BIA CỔ AI CẬP & MÔ HÌNH TƯƠNG TÁC)
+             ====================================================================== -->
+        <section id="screen-stage3" class="screen">
+            <div class="stage-grid" style="grid-template-columns: 1.05fr 0.95fr;">
+                <!-- Cột trái: Tấm bia cổ Ai Cập -->
+                <div class="ancient-stele">
+                    <div>
+                        <div class="stele-title">
+                            <span>🏛️</span> BIA ĐÁ TRI THỨC AI CẬP <span>🏛️</span>
+                        </div>
+
+                        <div class="stele-rule">
+                            “Diện tích xung quanh của hình chóp tứ giác đều bằng tích của <span style="color: var(--accent-blue);">nửa chu vi đáy</span> với <span style="color: var(--accent-red);">trung đoạn</span>.”
+                        </div>
+
+                        <!-- Công thức trung tâm có thể bấm vào từng ký hiệu -->
+                        <div class="stele-formula-center">
+                            <span class="math-formula interactive-symbol" id="sym-Sxq" onclick="highlightSymbol('Sxq')" title="Bấm để xem diện tích xung quanh">
+                                S<span class="math-sub">xq</span>
+                            </span>
+                            <span> = </span>
+                            <span class="math-formula interactive-symbol" id="sym-p" style="color: var(--accent-blue);" onclick="highlightSymbol('p')" title="Bấm để xem nửa chu vi đáy">
+                                p
+                            </span>
+                            <span> . </span>
+                            <span class="math-formula interactive-symbol" id="sym-d" style="color: var(--accent-red);" onclick="highlightSymbol('d')" title="Bấm để xem trung đoạn">
+                                d
+                            </span>
+                        </div>
+
+                        <div style="font-size: 12px; text-align: center; color: #6e5032; font-weight: 700; margin-bottom: 8px;">
+                            👆 Bấm vào từng ký hiệu (<span class="math-formula">S<span class="math-sub">xq</span>, p, d</span>) bên trên hoặc dưới để xem minh họa trên hình!
+                        </div>
+
+                        <div class="symbol-legend-list">
+                            <div class="legend-item" id="leg-Sxq" onclick="highlightSymbol('Sxq')">
+                                <span style="width: 14px; height: 14px; background: #ffd700; border: 1.5px solid #996515; border-radius: 3px; flex-shrink: 0;"></span>
+                                <span><strong class="math-formula">S<span class="math-sub">xq</span></strong> : Diện tích xung quanh (tổng diện tích 4 mặt bên).</span>
+                            </div>
+                            <div class="legend-item" id="leg-p" onclick="highlightSymbol('p')">
+                                <span style="width: 14px; height: 14px; background: var(--accent-blue); border-radius: 3px; flex-shrink: 0;"></span>
+                                <span><strong class="math-formula" style="color: var(--accent-blue);">p</strong> : Nửa chu vi đáy. <span id="p-extra-formula" style="display:none; color: var(--accent-blue); font-weight: 800;"> → <span class="math-formula">p = <span class="frac"><span class="frac-num">AB + BC + CD + DA</span><span class="frac-den">2</span></span></span></span></span>
+                            </div>
+                            <div class="legend-item" id="leg-d" onclick="highlightSymbol('d')">
+                                <span style="width: 14px; height: 14px; background: var(--accent-red); border-radius: 3px; flex-shrink: 0;"></span>
+                                <span><strong class="math-formula" style="color: var(--accent-red);">d</strong> : Trung đoạn (đường cao <strong style="color: var(--accent-red);">SH</strong> của mặt bên).</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 10px; gap: 10px;">
+                        <button class="btn-egypt" style="padding: 8px 14px; font-size: 13px;" onclick="speakRule()">
+                            🗣️ Nghe thuyết minh
+                        </button>
+                        <button class="btn-egypt btn-turquoise" style="padding: 8px 18px; font-size: 14px;" onclick="goToStage(4)">
+                            THỬ TÀI KIẾN TRÚC SƯ ➔
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Cột phải: Hình vẽ chuẩn toán học S.ABCD có tâm O, trung điểm H -->
+                <div class="visual-panel" id="stage3-visual">
+                    <div style="position: absolute; top: 10px; left: 12px; right: 12px; display: flex; justify-content: space-between; font-size: 12px; font-weight: 700;">
+                        <span style="color: var(--earth-brown); background: rgba(255,255,255,0.85); padding: 3px 8px; border-radius: 6px; border: 1px solid #d4af37;">
+                            Hình chóp tứ giác đều S.ABCD
+                        </span>
+                        <span style="color: #555; background: rgba(255,255,255,0.85); padding: 3px 8px; border-radius: 6px; border: 1px solid #999;">
+                            ┄ SO: Đường cao hình chóp
+                        </span>
+                    </div>
+                    <canvas id="canvas-stage3"></canvas>
+                    <div id="s3-caption" class="canvas-instruction">
+                        Phân biệt: <strong>SH</strong> (đỏ) là trung đoạn • <strong>SO</strong> (nét đứt) là đường cao hình chóp
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ======================================================================
+             CHẶNG 4: THỬ TÀI KIẾN TRÚC SƯ (2 CÂU HỎI ĐÁNH GIÁ NHANH)
+             ====================================================================== -->
+        <section id="screen-stage4" class="screen">
+            <div class="stage-grid" style="grid-template-columns: 1fr 1fr;">
+                <!-- Cột trái: Câu hỏi 1 (Trắc nghiệm) -->
+                <div class="interaction-panel" id="s4-card-q1">
+                    <div>
+                        <div class="stage-header-tag">THỬ THÁCH 1 / 2 • KIẾN THỨC CỐT LÕI</div>
+                        <div class="quiz-question">
+                            Câu 1. Muốn tính diện tích xung quanh của hình chóp tứ giác đều, cần biết những đại lượng nào?
+                        </div>
+                        <div class="options-list" id="s4-q1-options">
+                            <button class="option-btn" onclick="checkStage4Q1('A', this)">
+                                <span class="option-letter">A</span> Diện tích đáy và chiều cao.
+                            </button>
+                            <button class="option-btn" onclick="checkStage4Q1('B', this)">
+                                <span class="option-letter">B</span> Nửa chu vi đáy và trung đoạn.
+                            </button>
+                            <button class="option-btn" onclick="checkStage4Q1('C', this)">
+                                <span class="option-letter">C</span> Chu vi đáy và chiều cao.
+                            </button>
+                            <button class="option-btn" onclick="checkStage4Q1('D', this)">
+                                <span class="option-letter">D</span> Cạnh bên và diện tích đáy.
+                            </button>
+                        </div>
+                        <div id="s4-q1-feedback" class="feedback-box"></div>
+                    </div>
+                    <div style="font-size: 13px; color: #6e5032; font-weight: 600; margin-top: 8px;">
+                        💡 Mẹo: Nhớ lại công thức trên tấm bia đá Ai Cập ở Chặng 3 nhé!
+                    </div>
+                </div>
+
+                <!-- Cột phải: Câu hỏi 2 (Tương tác bấm trực tiếp vào đoạn thẳng trên hình) -->
+                <div class="interaction-panel" id="s4-card-q2" style="padding: 14px 18px;">
+                    <div style="display: flex; flex-direction: column; height: 100%;">
+                        <div class="stage-header-tag">THỬ THÁCH 2 / 2 • NHẬN DIỆN TRUNG ĐOẠN</div>
+                        <div class="quiz-question" style="margin-bottom: 6px;">
+                            Câu 2. Cho hình chóp tứ giác đều <strong>S.ABCD</strong> (O là tâm đáy, H là trung điểm AB).<br>
+                            <span style="color: var(--turquoise-dark);">👉 Hãy bấm trực tiếp vào đoạn thẳng biểu thị <strong>trung đoạn</strong> của hình chóp trên hình vẽ (hoặc chọn nút bên dưới):</span>
+                        </div>
+
+                        <!-- Vùng Canvas tương tác bấm trực tiếp đoạn thẳng -->
+                        <div style="flex: 1; position: relative; background: #fff; border: 2px solid var(--gold-main); border-radius: 12px; min-height: 180px; overflow: hidden;" id="stage4-visual">
+                            <canvas id="canvas-stage4" style="cursor: pointer;"></canvas>
+                        </div>
+
+                        <!-- Các nút hỗ trợ chọn đoạn thẳng (đồng bộ với click trên Canvas) -->
+                        <div style="display: flex; gap: 8px; justify-content: center; margin-top: 8px;" id="s4-seg-btns">
+                            <button class="icon-btn" onclick="selectSegmentS4('SA')">Đoạn SA</button>
+                            <button class="icon-btn" onclick="selectSegmentS4('SO')">Đoạn SO</button>
+                            <button class="icon-btn" onclick="selectSegmentS4('SH')">Đoạn SH</button>
+                            <button class="icon-btn" onclick="selectSegmentS4('AB')">Đoạn AB</button>
+                        </div>
+
+                        <div id="s4-q2-feedback" class="feedback-box" style="margin-top: 8px;"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ======================================================================
+             MÀN HÌNH VINH DANH & PHÁO HOA HOÀN THÀNH NHIỆM VỤ
+             ====================================================================== -->
+        <div id="victory-modal" class="victory-overlay">
+            <canvas id="fireworks-canvas" style="position: absolute; inset: 0; pointer-events: none;"></canvas>
+            <div class="victory-card">
+                <!-- SVG Rương kho báu mở ra phát sáng -->
+                <svg width="130" height="110" viewBox="0 0 140 120" style="margin: 0 auto; display: block;">
+                    <!-- Hào quang -->
+                    <circle cx="70" cy="55" r="48" fill="rgba(255, 215, 0, 0.35)"/>
+                    <!-- Nắp rương mở -->
+                    <path d="M25,45 Q70,5 115,45 L110,55 L30,55 Z" fill="#8b5a2b" stroke="#4a3520" stroke-width="3"/>
+                    <path d="M35,45 Q70,18 105,45" fill="none" stroke="#ffd700" stroke-width="3"/>
+                    <!-- Châu báu bên trong -->
+                    <circle cx="52" cy="56" r="9" fill="#ffd700" stroke="#996515" stroke-width="2"/>
+                    <circle cx="70" cy="52" r="11" fill="#20b2aa" stroke="#005f5f" stroke-width="2"/>
+                    <circle cx="88" cy="56" r="9" fill="#ffd700" stroke="#996515" stroke-width="2"/>
+                    <!-- Thân rương -->
+                    <rect x="25" y="55" width="90" height="48" rx="6" fill="#a0522d" stroke="#4a3520" stroke-width="3"/>
+                    <rect x="25" y="55" width="90" height="10" fill="#d4af37" stroke="#4a3520" stroke-width="2"/>
+                    <rect x="62" y="52" width="16" height="20" rx="3" fill="#ffd700" stroke="#4a3520" stroke-width="2"/>
+                    <circle cx="70" cy="62" r="2.5" fill="#4a3520"/>
+                </svg>
+
+                <div class="badge-title">🏆 KIẾN TRÚC SƯ KIM TỰ THÁP</div>
+                <div class="mission-complete-tag">NHIỆM VỤ HOÀN THÀNH!</div>
+                <p style="font-size: clamp(14px, 1.25vw, 18px); color: #3b2816; font-weight: 700; line-height: 1.5; margin-bottom: 20px;">
+                    “Bạn đã khám phá và nắm vững công thức tính diện tích xung quanh của hình chóp tứ giác đều.”
+                </p>
+                <div style="display: flex; gap: 14px; justify-content: center;">
+                    <button class="btn-egypt" onclick="closeVictory()">
+                        🔍 Xem lại bài học
+                    </button>
+                    <button class="btn-egypt btn-turquoise" onclick="resetApp()">
+                        🔄 Khám phá lại từ đầu
+                    </button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- FOOTER: Hướng dẫn nhanh & Nút Quay lại / Tiếp tục -->
+    <footer>
+        <div class="hint-bar" id="footer-hint">
+            🧭 Sẵn sàng cho hành trình khám phá Hình chóp tứ giác đều S.ABCD!
+        </div>
+        <div class="footer-btns">
+            <button class="icon-btn" id="btn-prev-stage" onclick="prevStage()" style="visibility: hidden;">
+                ⬅️ Quay lại
+            </button>
+            <button class="icon-btn" id="btn-next-stage" onclick="nextStage()" style="visibility: hidden;">
+                Tiếp tục ➡️
+            </button>
+        </div>
+    </footer>
+
+    <!-- Dải họa tiết Ai Cập dưới cùng -->
+    <div class="egypt-pattern-bottom"></div>
+</div>
+
+<script>
+/**
+ * ============================================================================
+ * ỨNG DỤNG HỌC TẬP TƯƠNG TÁC: THE PYRAMID MISSION (TOÁN 8 - BÀI 39)
+ * Lập trình thuần HTML5 / CSS3 / Vanilla JS (Offline-first cho iSpring Suite)
+ * ============================================================================
+ */
+
+/* ----------------------------------------------------------------------------
+   1. QUẢN LÝ TRẠNG THÁI (STATE MANAGEMENT)
+   ---------------------------------------------------------------------------- */
+const AppState = {
+    currentStage: 0, // 0: Intro, 1: Khám phá, 2: Giải mã, 3: Ghi nhớ, 4: Thử tài
+    unlockedStage: 1,
+    soundEnabled: true,
+
+    // Trạng thái Chặng 1
+    s1Solved: false,
+    rotY: 0.55,
+    rotX: 0.38,
+    glowFaceIndex: 0,
+
+    // Trạng thái Chặng 2
+    s2Unfolded: false,
+    unfoldProgress: 0, // 0 -> 1
+    s2Step: 0, // 0: Chưa trải, 1: Câu 1, 2: Câu 2, 3: Câu 3, 4: Hoàn thành
+    s2Q1Solved: false,
+    s2Q2Solved: false,
+    s2Q3Solved: false,
+    showSquareBase: false,
+    squareAnimProgress: 0,
+
+    // Trạng thái Chặng 3
+    s3Highlight: 'all', // 'all', 'Sxq', 'p', 'd'
+
+    // Trạng thái Chặng 4
+    s4Q1Solved: false,
+    s4Q2Solved: false,
+    s4SelectedSeg: null,
+    s4HoverSeg: null
+};
+
+/* ----------------------------------------------------------------------------
+   2. HỆ THỐNG ÂM THANH TỔNG HỢP (WEB AUDIO API - KHÔNG CẦN FILE NGOÀI)
+   ---------------------------------------------------------------------------- */
+let audioCtx = null;
+
+function initAudio() {
+    if (!audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (AudioContext) audioCtx = new AudioContext();
+    }
+    if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume();
+    }
+}
+
+function playSound(type) {
+    if (!AppState.soundEnabled) return;
+    initAudio();
+    if (!audioCtx) return;
+
+    const now = audioCtx.currentTime;
+
+    if (type === 'click') {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(520, now);
+        osc.frequency.exponentialRampToValueAtTime(680, now + 0.08);
+        gain.gain.setValueAtTime(0.12, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.09);
+    } else if (type === 'correct') {
+        // Hợp âm vui tươi (C5 - E5 - G5 - C6)
+        const notes = [523.25, 659.25, 783.99, 1046.50];
+        notes.forEach((freq, idx) => {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, now + idx * 0.08);
+            gain.gain.setValueAtTime(0.15, now + idx * 0.08);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.08 + 0.35);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now + idx * 0.08);
+            osc.stop(now + idx * 0.08 + 0.36);
+        });
+    } else if (type === 'wrong') {
+        // Âm trầm báo thử lại
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(220, now);
+        osc.frequency.linearRampToValueAtTime(160, now + 0.25);
+        gain.gain.setValueAtTime(0.12, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.3);
+    } else if (type === 'unfold') {
+        // Âm thanh trượt mở cơ học nhẹ nhàng
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(260, now);
+        osc.frequency.exponentialRampToValueAtTime(520, now + 0.6);
+        gain.gain.setValueAtTime(0.1, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.65);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.66);
+    } else if (type === 'victory') {
+        // Fanfare chiến thắng
+        const melody = [523.25, 659.25, 783.99, 1046.5, 783.99, 1046.5];
+        const times = [0, 0.12, 0.24, 0.38, 0.55, 0.7];
+        melody.forEach((freq, i) => {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(freq, now + times[i]);
+            gain.gain.setValueAtTime(0.18, now + times[i]);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + times[i] + 0.45);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now + times[i]);
+            osc.stop(now + times[i] + 0.46);
+        });
+    }
+}
+
+function toggleSound() {
+    AppState.soundEnabled = !AppState.soundEnabled;
+    const btn = document.getElementById('btn-sound');
+    btn.innerHTML = AppState.soundEnabled ? '🔊 Âm thanh: BẬT' : '🔇 Âm thanh: TẮT';
+    if (!AppState.soundEnabled && 'speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+    }
+    if (AppState.soundEnabled) playSound('click');
+}
+
+/* Thuyết minh tiếng Việt ở Chặng 3 */
+function speakRule() {
+    if (!AppState.soundEnabled) return;
+    playSound('click');
+    if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(
+            "Ghi nhớ: Diện tích xung quanh của hình chóp tứ giác đều bằng tích của nửa chu vi đáy với trung đoạn. Công thức: S xung quanh bằng p nhân d."
+        );
+        utter.lang = 'vi-VN';
+        utter.rate = 0.95;
+        window.speechSynthesis.speak(utter);
+    }
+}
+
+/* ----------------------------------------------------------------------------
+   3. ĐIỀU HƯỚNG GIỮA CÁC CHẶNG & CẬP NHẬT GIAO DIỆN
+   ---------------------------------------------------------------------------- */
+function startMission() {
+    playSound('click');
+    goToStage(1);
+}
+
+function goHome() {
+    playSound('click');
+    goToStage(0);
+}
+
+function tryGoStage(stageNum) {
+    if (stageNum <= AppState.unlockedStage) {
+        playSound('click');
+        goToStage(stageNum);
+    }
+}
+
+function prevStage() {
+    if (AppState.currentStage > 0) {
+        playSound('click');
+        goToStage(AppState.currentStage - 1);
+    }
+}
+
+function nextStage() {
+    if (AppState.currentStage < 4 && AppState.currentStage < AppState.unlockedStage) {
+        playSound('click');
+        goToStage(AppState.currentStage + 1);
+    }
+}
+
+function goToStage(stageNum) {
+    AppState.currentStage = stageNum;
+    if (stageNum > AppState.unlockedStage) {
+        AppState.unlockedStage = stageNum;
+    }
+
+    // Ẩn tất cả màn hình
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+
+    // Hiển thị màn hình tương ứng
+    if (stageNum === 0) {
+        document.getElementById('screen-intro').classList.add('active');
+    } else {
+        document.getElementById(`screen-stage${stageNum}`).classList.add('active');
+    }
+
+    // Cập nhật thanh tiến trình 4 chặng
+    document.querySelectorAll('.step-item').forEach(el => {
+        const s = parseInt(el.getAttribute('data-step'));
+        el.classList.remove('active', 'unlocked', 'completed');
+        if (s === stageNum) {
+            el.classList.add('active');
+        } else if (s < stageNum) {
+            el.classList.add('completed', 'unlocked');
+        } else if (s <= AppState.unlockedStage) {
+            el.classList.add('unlocked');
+        }
+    });
+
+    // Cập nhật nút Quay lại / Tiếp tục ở Footer
+    const btnPrev = document.getElementById('btn-prev-stage');
+    const btnNext = document.getElementById('btn-next-stage');
+    const hintBar = document.getElementById('footer-hint');
+
+    btnPrev.style.visibility = stageNum > 0 ? 'visible' : 'hidden';
+    btnNext.style.visibility = (stageNum > 0 && stageNum < 4 && stageNum < AppState.unlockedStage) ? 'visible' : 'hidden';
+
+    const hints = [
+        "🧭 Bấm 'Bắt đầu hành trình' để khám phá bí mật bên ngoài của Kim tự tháp!",
+        "💡 Chặng 1: Xoay mô hình 3D để quan sát các mặt của hình chóp tứ giác đều S.ABCD.",
+        "💡 Chặng 2: Trải phẳng 4 mặt bên để tự tay xây dựng công thức diện tích xung quanh.",
+        "💡 Chặng 3: Bấm vào từng ký hiệu Sxq, p, d trên bia đá để xem minh họa trực quan.",
+        "💡 Chặng 4: Hoàn thành 2 thử thách cuối cùng để nhận huy hiệu Kiến trúc sư Kim tự tháp!"
+    ];
+    hintBar.innerHTML = hints[stageNum];
+
+    // Kích thước lại canvas khi chuyển màn hình
+    setTimeout(resizeAllCanvases, 30);
+}
+
+/* ----------------------------------------------------------------------------
+   4. CHẶNG 1: MÔ HÌNH 3D HÌNH CHÓP TỨ GIÁC ĐỀU S.ABCD & CÂU HỎI KHÁM PHÁ
+   ---------------------------------------------------------------------------- */
+const canvas1 = document.getElementById('canvas3d-stage1');
+const ctx1 = canvas1.getContext('2d');
+let isDragging3D = false;
+let lastMouseX = 0, lastMouseY = 0;
+
+// Tương tác xoay 3D bằng chuột và cảm ứng
+function setupStage1Controls() {
+    const startDrag = (x, y) => {
+        isDragging3D = true;
+        lastMouseX = x;
+        lastMouseY = y;
+    };
+    const moveDrag = (x, y) => {
+        if (!isDragging3D) return;
+        const dx = x - lastMouseX;
+        const dy = y - lastMouseY;
+        AppState.rotY += dx * 0.01;
+        AppState.rotX = Math.max(-0.2, Math.min(1.1, AppState.rotX + dy * 0.008));
+        lastMouseX = x;
+        lastMouseY = y;
+    };
+    const endDrag = () => { isDragging3D = false; };
+
+    canvas1.addEventListener('mousedown', e => startDrag(e.clientX, e.clientY));
+    window.addEventListener('mousemove', e => moveDrag(e.clientX, e.clientY));
+    window.addEventListener('mouseup', endDrag);
+
+    canvas1.addEventListener('touchstart', e => {
+        if (e.touches.length > 0) startDrag(e.touches[0].clientX, e.touches[0].clientY);
+    }, { passive: true });
+    canvas1.addEventListener('touchmove', e => {
+        if (e.touches.length > 0) moveDrag(e.touches[0].clientX, e.touches[0].clientY);
+    }, { passive: true });
+    canvas1.addEventListener('touchend', endDrag);
+}
+
+// Chiếu điểm 3D sang 2D
+function project3D(x, y, z, cx, cy, scale) {
+    // Xoay quanh trục Y
+    const cosY = Math.cos(AppState.rotY);
+    const sinY = Math.sin(AppState.rotY);
+    let x1 = x * cosY - z * sinY;
+    let z1 = x * sinY + z * cosY;
+
+    // Xoay quanh trục X
+    const cosX = Math.cos(AppState.rotX);
+    const sinX = Math.sin(AppState.rotX);
+    let y2 = y * cosX - z1 * sinX;
+    let z2 = y * sinX + z1 * cosX;
+
+    const fov = 4.5;
+    const factor = fov / (fov + z2);
+    return {
+        x: cx + x1 * scale * factor,
+        y: cy - y2 * scale * factor,
+        z: z2
+    };
+}
+
+function renderStage1(time) {
+    if (AppState.currentStage !== 1) return;
+    const w = canvas1.width;
+    const h = canvas1.height;
+    if (w === 0 || h === 0) return;
+
+    ctx1.clearRect(0, 0, w, h);
+
+    // Tự động xoay nhẹ nếu không kéo chuột
+    if (!isDragging3D) {
+        AppState.rotY += 0.004;
+    }
+
+    // Luân phiên phát sáng 4 mặt bên mỗi 1.1 giây (khi chưa giải xong)
+    AppState.glowFaceIndex = Math.floor(time / 1100) % 4;
+
+    const cx = w / 2;
+    const cy = h * 0.56;
+    const scale = Math.min(w, h) * 0.34;
+
+    // Tọa độ chuẩn hình chóp tứ giác đều S.ABCD
+    // Đáy hình vuông cạnh 2 nằm trên mặt phẳng y = -0.65, đỉnh S(0, 1.05, 0)
+    const pts3D = {
+        S: { x: 0, y: 1.05, z: 0 },
+        A: { x: -1, y: -0.65, z: 1 },
+        B: { x: 1, y: -0.65, z: 1 },
+        C: { x: 1, y: -0.65, z: -1 },
+        D: { x: -1, y: -0.65, z: -1 }
+    };
+
+    const p = {};
+    for (let k in pts3D) {
+        p[k] = project3D(pts3D[k].x, pts3D[k].y, pts3D[k].z, cx, cy, scale);
+    }
+
+    // Định nghĩa 5 mặt để sắp xếp theo độ sâu (Painter's Algorithm)
+    const faces = [
+        { name: 'ABCD', pts: [p.A, p.B, p.C, p.D], isBase: true, idx: -1 },
+        { name: 'SAB', pts: [p.S, p.A, p.B], isBase: false, idx: 0 },
+        { name: 'SBC', pts: [p.S, p.B, p.C], isBase: false, idx: 1 },
+        { name: 'SCD', pts: [p.S, p.C, p.D], isBase: false, idx: 2 },
+        { name: 'SDA', pts: [p.S, p.D, p.A], isBase: false, idx: 3 }
+    ];
+
+    faces.forEach(f => {
+        f.avgZ = f.pts.reduce((acc, pt) => acc + pt.z, 0) / f.pts.length;
+    });
+
+    // Vẽ từ xa tới gần (z lớn vẽ trước)
+    faces.sort((a, b) => b.avgZ - a.avgZ);
+
+    faces.forEach(f => {
+        ctx1.beginPath();
+        ctx1.moveTo(f.pts[0].x, f.pts[0].y);
+        for (let i = 1; i < f.pts.length; i++) {
+            ctx1.lineTo(f.pts[i].x, f.pts[i].y);
+        }
+        ctx1.closePath();
+
+        if (f.isBase) {
+            // Mặt đáy giữ màu xanh ngọc nhạt
+            ctx1.fillStyle = 'rgba(32, 178, 170, 0.45)';
+            ctx1.strokeStyle = '#005f5f';
+            ctx1.lineWidth = 2.5;
+        } else {
+            // 4 mặt bên
+            const isGlowing = AppState.s1Solved || (f.idx === AppState.glowFaceIndex);
+            if (isGlowing) {
+                const pulse = 0.72 + 0.18 * Math.sin(time / 200);
+                ctx1.fillStyle = AppState.s1Solved
+                    ? `rgba(255, 215, 0, ${pulse})`
+                    : 'rgba(255, 223, 70, 0.85)';
+                ctx1.strokeStyle = '#996515';
+                ctx1.lineWidth = 3;
+            } else {
+                ctx1.fillStyle = 'rgba(212, 175, 55, 0.35)';
+                ctx1.strokeStyle = '#6e5032';
+                ctx1.lineWidth = 2;
+            }
+        }
+        ctx1.fill();
+        ctx1.stroke();
+    });
+
+    // Hiệu ứng ngôi sao lấp lánh quanh hình chóp khi trả lời đúng
+    if (AppState.s1Solved) {
+        drawSparkles(ctx1, cx, cy - 20, scale * 1.1, time);
+    }
+
+    // Nhãn các đỉnh S, A, B, C, D
+    const labels = [
+        { text: 'S', pt: p.S, dx: 0, dy: -14 },
+        { text: 'A', pt: p.A, dx: -14, dy: 14 },
+        { text: 'B', pt: p.B, dx: 12, dy: 14 },
+        { text: 'C', pt: p.C, dx: 12, dy: -6 },
+        { text: 'D', pt: p.D, dx: -14, dy: -6 }
+    ];
+    ctx1.font = 'bold 16px Segoe UI, sans-serif';
+    ctx1.textAlign = 'center';
+    ctx1.textBaseline = 'middle';
+    labels.forEach(l => {
+        ctx1.fillStyle = '#fff';
+        ctx1.beginPath();
+        ctx1.arc(l.pt.x + l.dx, l.pt.y + l.dy, 11, 0, Math.PI * 2);
+        ctx1.fill();
+        ctx1.strokeStyle = '#4a3520';
+        ctx1.lineWidth = 1.5;
+        ctx1.stroke();
+
+        ctx1.fillStyle = '#4a3520';
+        ctx1.fillText(l.text, l.pt.x + l.dx, l.pt.y + l.dy);
+    });
+}
+
+function drawSparkles(ctx, cx, cy, radius, time) {
+    for (let i = 0; i < 8; i++) {
+        const angle = (i / 8) * Math.PI * 2 + time * 0.0015;
+        const r = radius * (0.75 + 0.15 * Math.sin(time * 0.004 + i));
+        const sx = cx + Math.cos(angle) * r;
+        const sy = cy + Math.sin(angle) * r * 0.7;
+        const size = 6 + 4 * Math.sin(time * 0.006 + i * 2);
+
+        ctx.save();
+        ctx.translate(sx, sy);
+        ctx.fillStyle = '#ffd700';
+        ctx.strokeStyle = '#b45309';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        for (let k = 0; k < 4; k++) {
+            const a = (k * Math.PI) / 2;
+            ctx.lineTo(Math.cos(a) * size, Math.sin(a) * size);
+            ctx.lineTo(Math.cos(a + Math.PI / 4) * (size * 0.35), Math.sin(a + Math.PI / 4) * (size * 0.35));
+        }
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+    }
+}
+
+function checkStage1(choice, btnEl) {
+    const fb = document.getElementById('s1-feedback');
+    const allBtns = document.querySelectorAll('#s1-options .option-btn');
+
+    allBtns.forEach(b => b.classList.remove('wrong'));
+
+    if (choice === 'B') {
+        playSound('correct');
+        AppState.s1Solved = true;
+        btnEl.classList.add('correct');
+        allBtns.forEach(b => b.disabled = true);
+
+        fb.className = 'feedback-box success';
+        fb.innerHTML = '⭐ <strong>Chính xác!</strong> Diện tích xung quanh là tổng diện tích của bốn mặt bên.';
+
+        const nextBtn = document.getElementById('btn-s1-next');
+        nextBtn.disabled = false;
+        AppState.unlockedStage = Math.max(AppState.unlockedStage, 2);
+        document.getElementById('btn-next-stage').style.visibility = 'visible';
+    } else {
+        playSound('wrong');
+        btnEl.classList.add('wrong');
+        fb.className = 'feedback-box error';
+        fb.innerHTML = '💡 <strong>Gợi ý:</strong> Hãy quan sát lại các mặt xung quanh kim tự tháp. Chúng ta không tính mặt đáy nhé!';
+    }
+}
+
+/* ----------------------------------------------------------------------------
+   5. CHẶNG 2: TRẢI PHẲNG MẶT BÊN & XÂY DỰNG CÔNG THỨC TỪNG BƯỚC
+   ---------------------------------------------------------------------------- */
+const canvas2 = document.getElementById('canvas-stage2');
+const ctx2 = canvas2.getContext('2d');
+
+const stage2Questions = [
+    {
+        stepLabel: "CÂU HỎI 1 / 3 • DIỆN TÍCH MỘT MẶT BÊN",
+        question: "Mỗi mặt bên của hình chóp tứ giác đều là một tam giác cân có cạnh đáy <strong style='color:#1e6091;'>a</strong> và chiều cao <strong style='color:#d9381e;'>d</strong> (trung đoạn). Diện tích của một mặt bên bằng bao nhiêu?",
+        options: [
+            { key: 'A', html: '<span class="math-formula">a × d</span>' },
+            { key: 'B', html: '<span class="math-formula"><span class="frac"><span class="frac-num">1</span><span class="frac-den">2</span></span> × a × d</span>' },
+            { key: 'C', html: '<span class="math-formula">2 × a × d</span>' }
+        ],
+        correct: 'B',
+        successMsg: '🎉 Tuyệt vời! Diện tích một mặt bên hình tam giác là: <span class="math-formula">S<span class="math-sub">1</span> = <span class="frac"><span class="frac-num">1</span><span class="frac-den">2</span></span> × a × d</span>.'
+    },
+    {
+        stepLabel: "CÂU HỎI 2 / 3 • TỔNG DIỆN TÍCH 4 MẶT BÊN",
+        question: "Hình chóp tứ giác đều có <strong>bốn mặt bên bằng nhau</strong>. Vậy diện tích xung quanh được tính như thế nào?",
+        options: [
+            { key: 'A', html: '<span class="math-formula">4 × <span class="frac"><span class="frac-num">1</span><span class="frac-den">2</span></span> × a × d</span>' },
+            { key: 'B', html: '<span class="math-formula">2 × <span class="frac"><span class="frac-num">1</span><span class="frac-den">2</span></span> × a × d</span>' },
+            { key: 'C', html: '<span class="math-formula">4 × a × d</span>' }
+        ],
+        correct: 'A',
+        successMsg: '✨ Chính xác! Ta có: <span class="math-formula">S<span class="math-sub">xq</span> = 4 × <span class="frac"><span class="frac-num">1</span><span class="frac-den">2</span></span> × a × d = <span class="frac"><span class="frac-num">4a</span><span class="frac-den">2</span></span> × d</span>.'
+    },
+    {
+        stepLabel: "CÂU HỎI 3 / 3 • LIÊN HỆ VỚI MẶT ĐÁY HÌNH VUÔNG",
+        question: "Biểu thức <span class='math-formula'><span class='frac'><span class='frac-num'>4a</span><span class='frac-den'>2</span></span></span> biểu thị đại lượng nào của mặt đáy hình vuông cạnh <span class='math-formula'>a</span>?",
+        options: [
+            { key: 'A', html: 'Chu vi đáy.' },
+            { key: 'B', html: 'Diện tích đáy.' },
+            { key: 'C', html: 'Nửa chu vi đáy.' }
+        ],
+        correct: 'C',
+        successMsg: '🏆 Xuất sắc! Chu vi đáy hình vuông là <span class="math-formula">4a</span>, nên nửa chu vi đáy là <span class="math-formula">p = <span class="frac"><span class="frac-num">4a</span><span class="frac-den">2</span></span></span>. Bạn đã giải mã thành công công thức: <strong style="color:#b45309;"><span class="math-formula">S<span class="math-sub">xq</span> = p × d</span></strong>!'
+    }
+];
+
+function triggerUnfold() {
+    if (AppState.s2Unfolded) return;
+    playSound('unfold');
+    AppState.s2Unfolded = true;
+    const btn = document.getElementById('btn-unfold');
+    btn.disabled = true;
+    btn.innerHTML = '✅ ĐÃ TRẢI PHẲNG 4 MẶT BÊN';
+
+    // Cập nhật lời dẫn giải thích trung đoạn d
+    document.getElementById('s2-guide-text').innerHTML =
+        'Bốn tam giác cân bằng nhau đã được tách ra! Đường cao kẻ từ đỉnh xuống trung điểm cạnh đáy <strong style="color:#1e6091;">a</strong> được ký hiệu là <strong style="color:#d9381e;">d</strong> — gọi là <strong>trung đoạn</strong> của hình chóp (khác với chiều cao của hình chóp).';
+
+    document.getElementById('s2-formula-tracker').innerHTML =
+        '<span style="font-size: 13px; color: #4a3520; font-weight: 700;">📌 Lưu ý: <span style="color:#d9381e;">d</span> là trung đoạn (đường cao của mặt bên), không phải chiều cao hình chóp.</span>';
+
+    // Mở khóa câu hỏi 1 sau khi hiệu ứng trải phẳng hoàn tất (khoảng 1.1s)
+    setTimeout(() => {
+        AppState.s2Step = 1;
+        loadStage2Question(0);
+    }, 1100);
+}
+
+function loadStage2Question(qIndex) {
+    const container = document.getElementById('s2-quiz-container');
+    container.style.display = 'block';
+    const qData = stage2Questions[qIndex];
+
+    document.getElementById('s2-step-label').textContent = qData.stepLabel;
+    document.getElementById('s2-question-text').innerHTML = qData.question;
+
+    const optsDiv = document.getElementById('s2-options');
+    optsDiv.innerHTML = '';
+    qData.options.forEach(opt => {
+        const btn = document.createElement('button');
+        btn.className = 'option-btn';
+        btn.innerHTML = `<span class="option-letter">${opt.key}</span> <span>${opt.html}</span>`;
+        btn.onclick = () => checkStage2Answer(qIndex, opt.key, btn);
+        optsDiv.appendChild(btn);
+    });
+
+    const fb = document.getElementById('s2-feedback');
+    fb.className = 'feedback-box';
+    fb.innerHTML = '';
+
+    document.getElementById('btn-s2-next-q').style.display = 'none';
+}
+
+function checkStage2Answer(qIndex, choice, btnEl) {
+    const qData = stage2Questions[qIndex];
+    const fb = document.getElementById('s2-feedback');
+    const allBtns = document.querySelectorAll('#s2-options .option-btn');
+    allBtns.forEach(b => b.classList.remove('wrong'));
+
+    if (choice === qData.correct) {
+        playSound('correct');
+        btnEl.classList.add('correct');
+        allBtns.forEach(b => b.disabled = true);
+
+        fb.className = 'feedback-box success';
+        fb.innerHTML = qData.successMsg;
+
+        const tracker = document.getElementById('s2-formula-tracker');
+
+        if (qIndex === 0) {
+            AppState.s2Q1Solved = true;
+            tracker.innerHTML = `<div class="formula-pill">1 mặt bên: <span class="math-formula">S<span class="math-sub">1</span> = <span class="frac"><span class="frac-num">1</span><span class="frac-den">2</span></span> × a × d</span></div>`;
+            document.getElementById('btn-s2-next-q').style.display = 'inline-flex';
+        } else if (qIndex === 1) {
+            AppState.s2Q2Solved = true;
+            tracker.innerHTML = `
+                <div class="formula-pill"><span class="math-formula">S<span class="math-sub">xq</span> = 4 × <span class="frac"><span class="frac-num">1</span><span class="frac-den">2</span></span> × a × d</span></div>
+                <div class="formula-pill"><span class="math-formula">S<span class="math-sub">xq</span> = <span class="frac"><span class="frac-num">4a</span><span class="frac-den">2</span></span> × d</span></div>
+            `;
+            document.getElementById('btn-s2-next-q').style.display = 'inline-flex';
+        } else if (qIndex === 2) {
+            AppState.s2Q3Solved = true;
+            AppState.showSquareBase = true;
+            tracker.innerHTML = `
+                <div class="formula-pill"><span class="math-formula">p = <span class="frac"><span class="frac-num">4a</span><span class="frac-den">2</span></span></span></div>
+                <div class="formula-pill final-glow">✨ <span class="math-formula">S<span class="math-sub">xq</span> = p × d</span> ✨</div>
+            `;
+            document.getElementById('btn-s2-finish').style.display = 'inline-flex';
+            AppState.unlockedStage = Math.max(AppState.unlockedStage, 3);
+            document.getElementById('btn-next-stage').style.visibility = 'visible';
+        }
+    } else {
+        playSound('wrong');
+        btnEl.classList.add('wrong');
+        fb.className = 'feedback-box error';
+        if (qIndex === 0) {
+            fb.innerHTML = '💡 Hãy nhớ công thức tính diện tích tam giác: bằng một nửa tích của cạnh đáy và chiều cao tương ứng!';
+        } else if (qIndex === 1) {
+            fb.innerHTML = '💡 Có 4 mặt bên bằng nhau, ta lấy 4 nhân với diện tích của 1 mặt bên nhé!';
+        } else {
+            fb.innerHTML = '💡 Hình vuông cạnh <span class="math-formula">a</span> có chu vi là <span class="math-formula">4a</span>. Vậy chia đôi (<span class="math-formula">4a/2</span>) chính là đại lượng nào?';
+        }
+    }
+}
+
+function nextStage2Question() {
+    playSound('click');
+    AppState.s2Step++;
+    loadStage2Question(AppState.s2Step - 1);
+}
+
+/* Vẽ hoạt họa Chặng 2 */
+function renderStage2(time) {
+    if (AppState.currentStage !== 2) return;
+    const w = canvas2.width;
+    const h = canvas2.height;
+    if (w === 0 || h === 0) return;
+
+    ctx2.clearRect(0, 0, w, h);
+
+    // Cập nhật tiến trình chuyển động trải phẳng
+    if (AppState.s2Unfolded && AppState.unfoldProgress < 1) {
+        AppState.unfoldProgress = Math.min(1, AppState.unfoldProgress + 0.022);
+    }
+    if (AppState.showSquareBase && AppState.squareAnimProgress < 1) {
+        AppState.squareAnimProgress = Math.min(1, AppState.squareAnimProgress + 0.03);
+    }
+
+    const t = easeInOutCubic(AppState.unfoldProgress);
+
+    // Nếu chưa trải phẳng xong, vẽ chuyển tiếp từ hình chóp 3D sang 4 tam giác xếp ngang
+    const topOffset = AppState.showSquareBase ? h * 0.34 : h * 0.50;
+    const triBaseW = Math.min(w * 0.19, 115);
+    const triH = triBaseW * 1.18;
+    const gap = Math.min(w * 0.03, 18);
+    const totalRowW = 4 * triBaseW + 3 * gap;
+    const startX = (w - totalRowW) / 2;
+
+    // 1. Vẽ mặt đáy mờ dần khi t tăng từ 0 -> 1
+    if (t < 0.98) {
+        ctx2.save();
+        ctx2.globalAlpha = 1 - t;
+        const cx = w / 2;
+        const cy = h * 0.58;
+        ctx2.beginPath();
+        ctx2.moveTo(cx - 75, cy + 25);
+        ctx2.lineTo(cx + 55, cy + 35);
+        ctx2.lineTo(cx + 85, cy - 10);
+        ctx2.lineTo(cx - 45, cy - 20);
+        ctx2.closePath();
+        ctx2.fillStyle = 'rgba(32, 178, 170, 0.45)';
+        ctx2.fill();
+        ctx2.strokeStyle = '#005f5f';
+        ctx2.lineWidth = 2;
+        ctx2.stroke();
+        ctx2.restore();
+    }
+
+    // 2. Vẽ 4 tam giác cân (nội suy từ vị trí trên hình chóp sang hàng ngang 4 tam giác tách rời)
+    const apexStart = { x: w / 2, y: h * 0.24 };
+    const baseStarts = [
+        [{ x: w / 2 - 75, y: h * 0.58 + 25 }, { x: w / 2 + 55, y: h * 0.58 + 35 }],
+        [{ x: w / 2 + 55, y: h * 0.58 + 35 }, { x: w / 2 + 85, y: h * 0.58 - 10 }],
+        [{ x: w / 2 + 85, y: h * 0.58 - 10 }, { x: w / 2 - 45, y: h * 0.58 - 20 }],
+        [{ x: w / 2 - 45, y: h * 0.58 - 20 }, { x: w / 2 - 75, y: h * 0.58 + 25 }]
+    ];
+
+    for (let i = 0; i < 4; i++) {
+        // Vị trí đích khi xếp thành hàng ngang
+        const targetLeftX = startX + i * (triBaseW + gap);
+        const targetRightX = targetLeftX + triBaseW;
+        const targetBaseY = topOffset + triH * 0.45;
+        const targetApexX = (targetLeftX + targetRightX) / 2;
+        const targetApexY = targetBaseY - triH;
+
+        const ax = lerp(apexStart.x, targetApexX, t);
+        const ay = lerp(apexStart.y, targetApexY, t);
+        const lx = lerp(baseStarts[i][0].x, targetLeftX, t);
+        const ly = lerp(baseStarts[i][0].y, targetBaseY, t);
+        const rx = lerp(baseStarts[i][1].x, targetRightX, t);
+        const ry = lerp(baseStarts[i][1].y, targetBaseY, t);
+
+        // Tô màu tam giác
+        ctx2.beginPath();
+        ctx2.moveTo(ax, ay);
+        ctx2.lineTo(lx, ly);
+        ctx2.lineTo(rx, ry);
+        ctx2.closePath();
+
+        if (AppState.s2Q2Solved) {
+            const glow = 0.78 + 0.18 * Math.sin(time / 180);
+            ctx2.fillStyle = `rgba(255, 215, 0, ${glow})`;
+        } else {
+            ctx2.fillStyle = 'rgba(246, 211, 101, 0.78)';
+        }
+        ctx2.fill();
+        ctx2.strokeStyle = '#6e5032';
+        ctx2.lineWidth = 2;
+        ctx2.stroke();
+
+        // Khi đã trải phẳng gần xong (t > 0.85), vẽ ký hiệu cạnh đáy a (xanh dương) và trung đoạn d (đỏ)
+        if (t > 0.85) {
+            const alpha = (t - 0.85) / 0.15;
+            ctx2.save();
+            ctx2.globalAlpha = alpha;
+
+            // Cạnh đáy tô màu xanh dương
+            ctx2.beginPath();
+            ctx2.moveTo(lx, ly);
+            ctx2.lineTo(rx, ry);
+            ctx2.strokeStyle = '#1e6091';
+            ctx2.lineWidth = 4;
+            ctx2.stroke();
+
+            // Nhãn a
+            ctx2.fillStyle = '#1e6091';
+            ctx2.font = 'italic bold 16px Cambria Math, Times New Roman, serif';
+            ctx2.textAlign = 'center';
+            ctx2.fillText('a', (lx + rx) / 2, ly + 17);
+
+            // Đường cao (trung đoạn d) tô màu đỏ từ đỉnh xuống trung điểm đáy
+            const mx = (lx + rx) / 2;
+            const my = (ly + ry) / 2;
+            ctx2.beginPath();
+            ctx2.moveTo(ax, ay);
+            ctx2.lineTo(mx, my);
+            ctx2.strokeStyle = '#d9381e';
+            ctx2.lineWidth = 2.5;
+            ctx2.stroke();
+
+            // Dấu vuông góc tại chân trung đoạn
+            const sq = 8;
+            ctx2.beginPath();
+            ctx2.moveTo(mx, my - sq);
+            ctx2.lineTo(mx + sq, my - sq);
+            ctx2.lineTo(mx + sq, my);
+            ctx2.strokeStyle = '#d9381e';
+            ctx2.lineWidth = 1.5;
+            ctx2.stroke();
+
+            // Nhãn d
+            ctx2.fillStyle = '#d9381e';
+            ctx2.fillText('d', mx - 10, (ay + my) / 2 + 4);
+
+            // Nếu đã giải xong câu 1, hiển thị công thức S1 = 1/2 a.d bên trong tam giác đầu tiên
+            if (AppState.s2Q1Solved && i === 0) {
+                ctx2.fillStyle = '#4a3520';
+                ctx2.font = 'bold 12px Segoe UI, sans-serif';
+                ctx2.fillText('S₁ = ½ a·d', mx + 2, my - 22);
+            }
+
+            ctx2.restore();
+        }
+    }
+
+    // 3. Khi trả lời đúng câu 3: Hiển thị hình vuông ABCD có cạnh a ở phía dưới
+    if (AppState.showSquareBase) {
+        const pSq = easeInOutCubic(AppState.squareAnimProgress);
+        ctx2.save();
+        ctx2.globalAlpha = pSq;
+
+        const sqSize = Math.min(w * 0.16, 86);
+        const sqX = w * 0.28 - sqSize / 2;
+        const sqY = h * 0.56;
+
+        // Nền hình vuông
+        ctx2.fillStyle = 'rgba(32, 178, 170, 0.25)';
+        ctx2.fillRect(sqX, sqY, sqSize, sqSize);
+
+        // Làm nổi bật 4 cạnh màu xanh dương phát sáng
+        ctx2.strokeStyle = '#1e6091';
+        ctx2.lineWidth = 3.5;
+        ctx2.strokeRect(sqX, sqY, sqSize, sqSize);
+
+        // Nhãn đỉnh A, B, C, D & cạnh a
+        ctx2.fillStyle = '#4a3520';
+        ctx2.font = 'bold 13px Segoe UI, sans-serif';
+        ctx2.textAlign = 'center';
+        ctx2.fillText('A', sqX - 10, sqY - 4);
+        ctx2.fillText('B', sqX + sqSize + 10, sqY - 4);
+        ctx2.fillText('C', sqX + sqSize + 10, sqY + sqSize + 12);
+        ctx2.fillText('D', sqX - 10, sqY + sqSize + 12);
+
+        ctx2.fillStyle = '#1e6091';
+        ctx2.font = 'italic bold 15px Cambria Math, serif';
+        ctx2.fillText('a', sqX + sqSize / 2, sqY - 7);
+        ctx2.fillText('a', sqX + sqSize + 12, sqY + sqSize / 2 + 4);
+        ctx2.fillText('a', sqX + sqSize / 2, sqY + sqSize + 15);
+        ctx2.fillText('a', sqX - 12, sqY + sqSize / 2 + 4);
+
+        // Bảng biến đổi công thức bên cạnh hình vuông
+        const boxX = w * 0.44;
+        const boxY = sqY + 6;
+        ctx2.textAlign = 'left';
+        ctx2.fillStyle = '#1e6091';
+        ctx2.font = 'bold 14px Segoe UI, sans-serif';
+        ctx2.fillText('• Chu vi đáy hình vuông ABCD = 4a', boxX, boxY + 14);
+        ctx2.fillText('• Nửa chu vi đáy: p = 4a / 2', boxX, boxY + 38);
+
+        ctx2.fillStyle = '#b45309';
+        ctx2.font = 'bold 16px Segoe UI, sans-serif';
+        ctx2.fillText('➔ Thay 4a/2 bằng p ta được: Sxq = p × d', boxX, boxY + 66);
+
+        ctx2.restore();
+    }
+}
+
+/* ----------------------------------------------------------------------------
+   6. CHẶNG 3: MÔ HÌNH HÌNH CHÓP S.ABCD & KHÁM PHÁ TỪNG KÝ HIỆU (Sxq, p, d)
+   ---------------------------------------------------------------------------- */
+const canvas3 = document.getElementById('canvas-stage3');
+const ctx3 = canvas3.getContext('2d');
+
+function highlightSymbol(sym) {
+    playSound('click');
+    AppState.s3Highlight = sym;
+
+    // Cập nhật trạng thái active trên các thẻ ký hiệu
+    document.querySelectorAll('.interactive-symbol, .legend-item').forEach(el => {
+        el.classList.remove('active-sym');
+    });
+
+    const symEl = document.getElementById(`sym-${sym}`);
+    const legEl = document.getElementById(`leg-${sym}`);
+    if (symEl) symEl.classList.add('active-sym');
+    if (legEl) legEl.classList.add('active-sym');
+
+    const extraP = document.getElementById('p-extra-formula');
+    const caption = document.getElementById('s3-caption');
+
+    if (sym === 'Sxq') {
+        extraP.style.display = 'none';
+        caption.innerHTML = '🟨 <strong>Sₓq</strong>: Bốn mặt bên (SAB, SBC, SCD, SDA) phát sáng màu vàng!';
+    } else if (sym === 'p') {
+        extraP.style.display = 'inline';
+        caption.innerHTML = '🟦 <strong>p = (AB + BC + CD + DA)/2</strong>: Nửa chu vi mặt đáy hình vuông ABCD!';
+    } else if (sym === 'd') {
+        extraP.style.display = 'none';
+        caption.innerHTML = '🟥 <strong>d = SH</strong>: Trung đoạn (đường cao mặt bên SAB), phân biệt với đường cao <strong>SO</strong>!';
+    }
+}
+
+function getPyramid2DGeometry(w, h) {
+    const cx = w * 0.5;
+    const cy = h * 0.62;
+    const scale = Math.min(w, h) * 0.0026;
+
+    // Góc nhìn chuẩn hình học không gian SGK Toán 8 (nhìn từ trên chếch xuống)
+    const S = { x: cx, y: cy - 175 * scale };
+    const A = { x: cx - 125 * scale, y: cy + 55 * scale };
+    const B = { x: cx + 75 * scale, y: cy + 75 * scale };
+    const C = { x: cx + 135 * scale, y: cy - 15 * scale };
+    const D = { x: cx - 65 * scale, y: cy - 35 * scale };
+
+    // Tâm đáy O là giao điểm AC và BD
+    const O = {
+        x: (A.x + C.x) / 2,
+        y: (A.y + C.y) / 2
+    };
+
+    // Trung điểm H của cạnh AB
+    const H = {
+        x: (A.x + B.x) / 2,
+        y: (A.y + B.y) / 2
+    };
+
+    return { S, A, B, C, D, O, H };
+}
+
+function renderStage3(time) {
+    if (AppState.currentStage !== 3) return;
+    const w = canvas3.width;
+    const h = canvas3.height;
+    if (w === 0 || h === 0) return;
+
+    ctx3.clearRect(0, 0, w, h);
+    const { S, A, B, C, D, O, H } = getPyramid2DGeometry(w, h);
+    const mode = AppState.s3Highlight;
+    const pulse = 0.65 + 0.25 * Math.sin(time / 180);
+
+    // 1. Tô màu mặt đáy ABCD
+    ctx3.beginPath();
+    ctx3.moveTo(A.x, A.y);
+    ctx3.lineTo(B.x, B.y);
+    ctx3.lineTo(C.x, C.y);
+    ctx3.lineTo(D.x, D.y);
+    ctx3.closePath();
+    ctx3.fillStyle = mode === 'p' ? 'rgba(30, 96, 145, 0.28)' : 'rgba(32, 178, 170, 0.18)';
+    ctx3.fill();
+
+    // 2. Tô màu 4 mặt bên (phát sáng vàng rực khi chọn Sxq)
+    const sideFaces = [
+        [S, D, C],
+        [S, A, D],
+        [S, B, C],
+        [S, A, B]
+    ];
+    sideFaces.forEach(tri => {
+        ctx3.beginPath();
+        ctx3.moveTo(tri[0].x, tri[0].y);
+        ctx3.lineTo(tri[1].x, tri[1].y);
+        ctx3.lineTo(tri[2].x, tri[2].y);
+        ctx3.closePath();
+        if (mode === 'Sxq') {
+            ctx3.fillStyle = `rgba(255, 215, 0, ${pulse})`;
+        } else {
+            ctx3.fillStyle = 'rgba(246, 211, 101, 0.22)';
+        }
+        ctx3.fill();
+    });
+
+    // 3. Vẽ các nét khuất (DA, DC, SD, AC, BD, SO, OH) bằng nét đứt
+    ctx3.save();
+    ctx3.setLineDash([6, 5]);
+    ctx3.lineWidth = 2;
+
+    // Đường chéo đáy AC, BD và OH mờ
+    ctx3.strokeStyle = '#888';
+    drawLine(ctx3, A, C);
+    drawLine(ctx3, B, D);
+    drawLine(ctx3, O, H);
+
+    // Đường cao hình chóp SO (nét đứt đậm hơn để phân biệt với trung đoạn)
+    ctx3.strokeStyle = '#374151';
+    ctx3.lineWidth = 2.4;
+    drawLine(ctx3, S, O);
+
+    // Cạnh khuất DA, DC, SD
+    ctx3.strokeStyle = mode === 'p' ? '#1e6091' : '#4a3520';
+    ctx3.lineWidth = mode === 'p' ? 3.5 : 2;
+    drawLine(ctx3, D, A);
+    drawLine(ctx3, D, C);
+
+    ctx3.strokeStyle = '#4a3520';
+    ctx3.lineWidth = 2;
+    drawLine(ctx3, S, D);
+    ctx3.restore();
+
+    // 4. Vẽ các nét thấy (AB, BC, SA, SB, SC)
+    ctx3.strokeStyle = mode === 'p' ? '#1e6091' : '#4a3520';
+    ctx3.lineWidth = mode === 'p' ? 4.5 : 2.5;
+    drawLine(ctx3, A, B);
+    drawLine(ctx3, B, C);
+
+    ctx3.strokeStyle = '#4a3520';
+    ctx3.lineWidth = 2.5;
+    drawLine(ctx3, S, A);
+    drawLine(ctx3, S, B);
+    drawLine(ctx3, S, C);
+
+    // 5. Vẽ trung đoạn SH màu đỏ nổi bật
+    ctx3.save();
+    ctx3.strokeStyle = '#d9381e';
+    ctx3.lineWidth = mode === 'd' ? 5 : 3.2;
+    if (mode === 'd') {
+        ctx3.shadowColor = 'rgba(217, 56, 30, 0.7)';
+        ctx3.shadowBlur = 12;
+    }
+    drawLine(ctx3, S, H);
+    ctx3.restore();
+
+    // Ký hiệu góc vuông tại H (SH vuông góc AB) và tại O (SO vuông góc đáy)
+    drawRightAngleMark(ctx3, H, S, B, 9, '#d9381e');
+    drawRightAngleMark(ctx3, O, S, C, 8, '#374151');
+
+    // Nhãn chữ d đỏ bên cạnh SH
+    ctx3.fillStyle = '#d9381e';
+    ctx3.font = 'italic bold 18px Cambria Math, serif';
+    ctx3.fillText('d', (S.x + H.x) / 2 - 14, (S.y + H.y) / 2);
+
+    // Nhãn các điểm S, A, B, C, D, O, H
+    const pts = [
+        { name: 'S', p: S, dx: 0, dy: -14 },
+        { name: 'A', p: A, dx: -14, dy: 12 },
+        { name: 'B', p: B, dx: 12, dy: 14 },
+        { name: 'C', p: C, dx: 14, dy: 0 },
+        { name: 'D', p: D, dx: -14, dy: -4 },
+        { name: 'O', p: O, dx: -12, dy: -6 },
+        { name: 'H', p: H, dx: -4, dy: 16 }
+    ];
+    pts.forEach(item => {
+        ctx3.beginPath();
+        ctx3.arc(item.p.x, item.p.y, 3.5, 0, Math.PI * 2);
+        ctx3.fillStyle = item.name === 'H' ? '#d9381e' : '#4a3520';
+        ctx3.fill();
+
+        ctx3.font = 'bold 15px Segoe UI, sans-serif';
+        ctx3.fillStyle = item.name === 'H' ? '#d9381e' : '#1f2937';
+        ctx3.textAlign = 'center';
+        ctx3.fillText(item.name, item.p.x + item.dx, item.p.y + item.dy);
+    });
+}
+
+/* ----------------------------------------------------------------------------
+   7. CHẶNG 4: THỬ TÀI KIẾN TRÚC SƯ (2 CÂU HỎI ĐÁNH GIÁ & PHÁO HOA HOÀN THÀNH)
+   ---------------------------------------------------------------------------- */
+const canvas4 = document.getElementById('canvas-stage4');
+const ctx4 = canvas4.getContext('2d');
+
+function checkStage4Q1(choice, btnEl) {
+    const fb = document.getElementById('s4-q1-feedback');
+    const allBtns = document.querySelectorAll('#s4-q1-options .option-btn');
+    allBtns.forEach(b => b.classList.remove('wrong'));
+
+    if (choice === 'B') {
+        playSound('correct');
+        AppState.s4Q1Solved = true;
+        btnEl.classList.add('correct');
+        allBtns.forEach(b => b.disabled = true);
+
+        fb.className = 'feedback-box success';
+        fb.innerHTML = '✅ <strong>Chính xác!</strong> Công thức <span class="math-formula">S<span class="math-sub">xq</span> = p . d</span> cần biết <strong>nửa chu vi đáy (p)</strong> và <strong>trung đoạn (d)</strong>.';
+        checkAllStage4Complete();
+    } else {
+        playSound('wrong');
+        btnEl.classList.add('wrong');
+        fb.className = 'feedback-box error';
+        fb.innerHTML = '❌ Chưa chính xác! Hãy nhớ lại công thức <span class="math-formula">S<span class="math-sub">xq</span> = p . d</span> và thử chọn lại nhé.';
+    }
+}
+
+// Tính khoảng cách từ điểm P đến đoạn thẳng AB để nhận diện click trực tiếp trên Canvas
+function distToSegment(px, py, x1, y1, x2, y2) {
+    const l2 = (x2 - x1) ** 2 + (y2 - y1) ** 2;
+    if (l2 === 0) return Math.hypot(px - x1, py - y1);
+    let t = ((px - x1) * (x2 - x1) + (py - y1) * (y2 - y1)) / l2;
+    t = Math.max(0, Math.min(1, t));
+    return Math.hypot(px - (x1 + t * (x2 - x1)), py - (y1 + t * (y2 - y1)));
+}
+
+function setupStage4CanvasInteraction() {
+    const handlePointer = (clientX, clientY, isClick) => {
+        if (AppState.currentStage !== 4) return;
+        const rect = canvas4.getBoundingClientRect();
+        const scaleX = canvas4.width / rect.width;
+        const scaleY = canvas4.height / rect.height;
+        const mx = (clientX - rect.left) * scaleX;
+        const my = (clientY - rect.top) * scaleY;
+
+        const { S, A, B, O, H } = getPyramid2DGeometry(canvas4.width, canvas4.height);
+        const segments = [
+            { name: 'SH', p1: S, p2: H },
+            { name: 'SO', p1: S, p2: O },
+            { name: 'SA', p1: S, p2: A },
+            { name: 'AB', p1: A, p2: B }
+        ];
+
+        let closest = null;
+        let minDist = 18; // Ngưỡng bấm dễ chạm trên cả chuột và màn hình cảm ứng
+        segments.forEach(seg => {
+            const d = distToSegment(mx, my, seg.p1.x, seg.p1.y, seg.p2.x, seg.p2.y);
+            if (d < minDist) {
+                minDist = d;
+                closest = seg.name;
+            }
+        });
+
+        AppState.s4HoverSeg = closest;
+        if (isClick && closest) {
+            selectSegmentS4(closest);
+        }
+    };
+
+    canvas4.addEventListener('mousemove', e => handlePointer(e.clientX, e.clientY, false));
+    canvas4.addEventListener('click', e => handlePointer(e.clientX, e.clientY, true));
+    canvas4.addEventListener('touchstart', e => {
+        if (e.touches.length > 0) {
+            handlePointer(e.touches[0].clientX, e.touches[0].clientY, true);
+        }
+    }, { passive: true });
+}
+
+function selectSegmentS4(segName) {
+    if (AppState.s4Q2Solved) return;
+    AppState.s4SelectedSeg = segName;
+    const fb = document.getElementById('s4-q2-feedback');
+
+    if (segName === 'SH') {
+        playSound('correct');
+        AppState.s4Q2Solved = true;
+        fb.className = 'feedback-box success';
+        fb.innerHTML = '🎯 <strong>Chính xác!</strong> <strong>SH</strong> là đường cao của mặt bên SAB kẻ từ đỉnh S, vì vậy <strong>SH</strong> là một trung đoạn của hình chóp tứ giác đều.';
+
+        // Vô hiệu hóa các nút phụ
+        document.querySelectorAll('#s4-seg-btns button').forEach(b => {
+            if (b.textContent.includes('SH')) {
+                b.style.background = '#d1fae5';
+                b.style.borderColor = '#059669';
+            }
+            b.disabled = true;
+        });
+
+        checkAllStage4Complete();
+    } else if (segName === 'SO') {
+        playSound('wrong');
+        fb.className = 'feedback-box error';
+        fb.innerHTML = '⚠️ <strong>SO</strong> là đường cao của hình chóp, không phải trung đoạn. Hãy quan sát đường cao của mặt bên.';
+    } else if (segName === 'SA') {
+        playSound('wrong');
+        fb.className = 'feedback-box error';
+        fb.innerHTML = '⚠️ <strong>SA</strong> là cạnh bên của hình chóp, không vuông góc với cạnh đáy AB. Hãy tìm đường cao của mặt bên SAB!';
+    } else if (segName === 'AB') {
+        playSound('wrong');
+        fb.className = 'feedback-box error';
+        fb.innerHTML = '⚠️ <strong>AB</strong> là cạnh đáy của hình chóp. Trung đoạn phải xuất phát từ đỉnh S vuông góc xuống cạnh đáy!';
+    }
+}
+
+function renderStage4(time) {
+    if (AppState.currentStage !== 4) return;
+    const w = canvas4.width;
+    const h = canvas4.height;
+    if (w === 0 || h === 0) return;
+
+    ctx4.clearRect(0, 0, w, h);
+    const { S, A, B, C, D, O, H } = getPyramid2DGeometry(w, h);
+
+    // Tô nền nhẹ
+    ctx4.beginPath();
+    ctx4.moveTo(A.x, A.y); ctx4.lineTo(B.x, B.y); ctx4.lineTo(C.x, C.y); ctx4.lineTo(D.x, D.y);
+    ctx4.closePath();
+    ctx4.fillStyle = 'rgba(32, 178, 170, 0.15)';
+    ctx4.fill();
+
+    // Nét đứt
+    ctx4.save();
+    ctx4.setLineDash([5, 4]);
+    ctx4.strokeStyle = '#999';
+    ctx4.lineWidth = 1.5;
+    drawLine(ctx4, A, C);
+    drawLine(ctx4, B, D);
+    drawLine(ctx4, O, H);
+
+    ctx4.strokeStyle = '#4a3520';
+    ctx4.lineWidth = 2;
+    drawLine(ctx4, D, A);
+    drawLine(ctx4, D, C);
+    drawLine(ctx4, S, D);
+    ctx4.restore();
+
+    // Nét liền cơ bản
+    ctx4.strokeStyle = '#4a3520';
+    ctx4.lineWidth = 2.2;
+    drawLine(ctx4, A, B);
+    drawLine(ctx4, B, C);
+    drawLine(ctx4, S, A);
+    drawLine(ctx4, S, B);
+    drawLine(ctx4, S, C);
+
+    // Vẽ 4 đoạn có thể chọn (SA, SO, SH, AB) với hiệu ứng hover / selected
+    const interactiveSegs = [
+        { name: 'SA', p1: S, p2: A, dashed: false },
+        { name: 'AB', p1: A, p2: B, dashed: false },
+        { name: 'SO', p1: S, p2: O, dashed: true },
+        { name: 'SH', p1: S, p2: H, dashed: false }
+    ];
+
+    interactiveSegs.forEach(seg => {
+        const isHovered = (AppState.s4HoverSeg === seg.name);
+        const isSelected = (AppState.s4SelectedSeg === seg.name);
+
+        ctx4.save();
+        if (seg.dashed) ctx4.setLineDash([6, 4]);
+
+        if (seg.name === 'SH' && AppState.s4Q2Solved) {
+            ctx4.strokeStyle = '#d9381e';
+            ctx4.lineWidth = 5 + Math.sin(time / 150) * 1.2;
+            ctx4.shadowColor = 'rgba(217, 56, 30, 0.8)';
+            ctx4.shadowBlur = 12;
+        } else if (isSelected) {
+            ctx4.strokeStyle = '#d97706';
+            ctx4.lineWidth = 4.5;
+        } else if (isHovered) {
+            ctx4.strokeStyle = '#008b8b';
+            ctx4.lineWidth = 4.5;
+        } else {
+            ctx4.strokeStyle = seg.name === 'SH' ? '#6e5032' : '#4a3520';
+            ctx4.lineWidth = 2.4;
+        }
+
+        drawLine(ctx4, seg.p1, seg.p2);
+        ctx4.restore();
+    });
+
+    // Dấu vuông góc tại H và O
+    drawRightAngleMark(ctx4, H, S, B, 8, AppState.s4Q2Solved ? '#d9381e' : '#555');
+    drawRightAngleMark(ctx4, O, S, C, 7, '#555');
+
+    // Nhãn các điểm
+    const pts = [
+        { name: 'S', p: S, dx: 0, dy: -12 },
+        { name: 'A', p: A, dx: -13, dy: 10 },
+        { name: 'B', p: B, dx: 12, dy: 12 },
+        { name: 'C', p: C, dx: 13, dy: 0 },
+        { name: 'D', p: D, dx: -13, dy: -4 },
+        { name: 'O', p: O, dx: -12, dy: -5 },
+        { name: 'H', p: H, dx: -3, dy: 15 }
+    ];
+    pts.forEach(item => {
+        ctx4.beginPath();
+        ctx4.arc(item.p.x, item.p.y, 3.2, 0, Math.PI * 2);
+        ctx4.fillStyle = '#4a3520';
+        ctx4.fill();
+
+        ctx4.font = 'bold 14px Segoe UI, sans-serif';
+        ctx4.fillStyle = '#1f2937';
+        ctx4.textAlign = 'center';
+        ctx4.fillText(item.name, item.p.x + item.dx, item.p.y + item.dy);
+    });
+}
+
+function checkAllStage4Complete() {
+    if (AppState.s4Q1Solved && AppState.s4Q2Solved) {
+        setTimeout(() => {
+            playSound('victory');
+            document.getElementById('victory-modal').classList.add('show');
+            startFireworks();
+        }, 900);
+    }
+}
+
+function closeVictory() {
+    playSound('click');
+    document.getElementById('victory-modal').classList.remove('show');
+    stopFireworks();
+}
+
+/* ----------------------------------------------------------------------------
+   8. HIỆU ỨNG PHÁO HOA KHI HOÀN THÀNH NHIỆM VỤ
+   ---------------------------------------------------------------------------- */
+const fwCanvas = document.getElementById('fireworks-canvas');
+const fwCtx = fwCanvas.getContext('2d');
+let fwParticles = [];
+let fwInterval = null;
+
+function startFireworks() {
+    fwCanvas.width = fwCanvas.parentElement.clientWidth;
+    fwCanvas.height = fwCanvas.parentElement.clientHeight;
+    fwParticles = [];
+
+    const spawnBurst = () => {
+        const bx = Math.random() * fwCanvas.width * 0.8 + fwCanvas.width * 0.1;
+        const by = Math.random() * fwCanvas.height * 0.45 + fwCanvas.height * 0.1;
+        const colors = ['#ffd700', '#20b2aa', '#ff6b6b', '#f59e0b', '#ffffff'];
+        const color = colors[Math.floor(Math.random() * colors.length)];
+
+        for (let i = 0; i < 36; i++) {
+            const angle = (i / 36) * Math.PI * 2;
+            const speed = 1.5 + Math.random() * 3.5;
+            fwParticles.push({
+                x: bx, y: by,
+                vx: Math.cos(angle) * speed,
+                vy: Math.sin(angle) * speed,
+                alpha: 1,
+                color: color,
+                size: 2.5 + Math.random() * 2
+            });
+        }
+    };
+
+    spawnBurst();
+    fwInterval = setInterval(spawnBurst, 750);
+}
+
+function stopFireworks() {
+    if (fwInterval) {
+        clearInterval(fwInterval);
+        fwInterval = null;
+    }
+    fwParticles = [];
+}
+
+function renderFireworks() {
+    if (!fwInterval && fwParticles.length === 0) return;
+    fwCtx.clearRect(0, 0, fwCanvas.width, fwCanvas.height);
+
+    for (let i = fwParticles.length - 1; i >= 0; i--) {
+        const p = fwParticles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.04; // Trọng lực nhẹ
+        p.alpha -= 0.015;
+
+        if (p.alpha <= 0) {
+            fwParticles.splice(i, 1);
+            continue;
+        }
+
+        fwCtx.save();
+        fwCtx.globalAlpha = p.alpha;
+        fwCtx.fillStyle = p.color;
+        fwCtx.beginPath();
+        fwCtx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        fwCtx.fill();
+        fwCtx.restore();
+    }
+}
+
+/* ----------------------------------------------------------------------------
+   9. HÀM TIỆN ÍCH VẼ HÌNH HỌC & KHỞI TẠO LẠI TỪ ĐẦU
+   ---------------------------------------------------------------------------- */
+function drawLine(ctx, p1, p2) {
+    ctx.beginPath();
+    ctx.moveTo(p1.x, p1.y);
+    ctx.lineTo(p2.x, p2.y);
+    ctx.stroke();
+}
+
+function drawRightAngleMark(ctx, vertex, p1, p2, size, color) {
+    const v1x = p1.x - vertex.x, v1y = p1.y - vertex.y;
+    const len1 = Math.hypot(v1x, v1y) || 1;
+    const u1x = (v1x / len1) * size, u1y = (v1y / len1) * size;
+
+    const v2x = p2.x - vertex.x, v2y = p2.y - vertex.y;
+    const len2 = Math.hypot(v2x, v2y) || 1;
+    const u2x = (v2x / len2) * size, u2y = (v2y / len2) * size;
+
+    ctx.save();
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(vertex.x + u1x, vertex.y + u1y);
+    ctx.lineTo(vertex.x + u1x + u2x, vertex.y + u1y + u2y);
+    ctx.lineTo(vertex.x + u2x, vertex.y + u2y);
+    ctx.stroke();
+    ctx.restore();
+}
+
+function lerp(a, b, t) {
+    return a + (b - a) * t;
+}
+
+function easeInOutCubic(t) {
+    return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+}
+
+function resizeAllCanvases() {
+    const pairs = [
+        { c: canvas1, p: document.getElementById('stage1-visual') },
+        { c: canvas2, p: document.getElementById('stage2-visual') },
+        { c: canvas3, p: document.getElementById('stage3-visual') },
+        { c: canvas4, p: document.getElementById('stage4-visual') }
+    ];
+    pairs.forEach(item => {
+        if (item.c && item.p && item.p.clientWidth > 0 && item.p.clientHeight > 0) {
+            item.c.width = item.p.clientWidth;
+            item.c.height = item.p.clientHeight;
+        }
+    });
+}
+
+function resetApp() {
+    playSound('click');
+    stopFireworks();
+    document.getElementById('victory-modal').classList.remove('show');
+
+    // Reset state
+    AppState.currentStage = 0;
+    AppState.unlockedStage = 1;
+    AppState.s1Solved = false;
+    AppState.s2Unfolded = false;
+    AppState.unfoldProgress = 0;
+    AppState.s2Step = 0;
+    AppState.s2Q1Solved = false;
+    AppState.s2Q2Solved = false;
+    AppState.s2Q3Solved = false;
+    AppState.showSquareBase = false;
+    AppState.squareAnimProgress = 0;
+    AppState.s3Highlight = 'all';
+    AppState.s4Q1Solved = false;
+    AppState.s4Q2Solved = false;
+    AppState.s4SelectedSeg = null;
+    AppState.s4HoverSeg = null;
+
+    // Reset UI Chặng 1
+    document.querySelectorAll('#s1-options .option-btn').forEach(b => {
+        b.disabled = false;
+        b.classList.remove('correct', 'wrong');
+    });
+    document.getElementById('s1-feedback').className = 'feedback-box';
+    document.getElementById('btn-s1-next').disabled = true;
+
+    // Reset UI Chặng 2
+    const btnUnfold = document.getElementById('btn-unfold');
+    btnUnfold.disabled = false;
+    btnUnfold.innerHTML = '📐 TRẢI PHẲNG MẶT BÊN';
+    document.getElementById('s2-guide-text').innerHTML =
+        'Hãy bấm nút <strong>“TRẢI PHẲNG MẶT BÊN”</strong> bên trái để tách rời 4 mặt bên của kim tự tháp và quan sát kích thước của chúng!';
+    document.getElementById('s2-formula-tracker').innerHTML =
+        '<span style="font-size: 13px; color: #6e5032; font-weight: 600;">🔍 Bấm nút <strong>"TRẢI PHẲNG MẶT BÊN"</strong> ở trên để bắt đầu giải mã!</span>';
+    document.getElementById('s2-quiz-container').style.display = 'none';
+    document.getElementById('btn-s2-next-q').style.display = 'none';
+    document.getElementById('btn-s2-finish').style.display = 'none';
+
+    // Reset UI Chặng 3
+    document.querySelectorAll('.interactive-symbol, .legend-item').forEach(el => el.classList.remove('active-sym'));
+    document.getElementById('p-extra-formula').style.display = 'none';
+
+    // Reset UI Chặng 4
+    document.querySelectorAll('#s4-q1-options .option-btn').forEach(b => {
+        b.disabled = false;
+        b.classList.remove('correct', 'wrong');
+    });
+    document.getElementById('s4-q1-feedback').className = 'feedback-box';
+    document.getElementById('s4-q2-feedback').className = 'feedback-box';
+    document.querySelectorAll('#s4-seg-btns button').forEach(b => {
+        b.disabled = false;
+        b.style.background = '';
+        b.style.borderColor = '';
+    });
+
+    goToStage(0);
+}
+
+/* ----------------------------------------------------------------------------
+   10. VÒNG LẶP RENDER CHÍNH & KHỞI ĐỘNG ỨNG DỤNG
+   ---------------------------------------------------------------------------- */
+function mainLoop(timestamp) {
+    renderStage1(timestamp);
+    renderStage2(timestamp);
+    renderStage3(timestamp);
+    renderStage4(timestamp);
+    renderFireworks();
+    requestAnimationFrame(mainLoop);
+}
+
+window.addEventListener('resize', resizeAllCanvases);
+
+window.onload = function () {
+    setupStage1Controls();
+    setupStage4CanvasInteraction();
+    resizeAllCanvases();
+    requestAnimationFrame(mainLoop);
+};
+</script>
+</body>
+</html>

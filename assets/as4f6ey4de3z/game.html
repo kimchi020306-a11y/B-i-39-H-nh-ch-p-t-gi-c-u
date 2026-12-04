@@ -1,0 +1,3314 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head><script>/* BAL E-Learning – cầu nối điểm số */(function(){var P=function(m){try{parent.postMessage(m,'*')}catch(e){}};window.BAL={sendScore:function(s,m,c){P({type:'BAL_GAME_SCORE',score:Number(s)||0,maxScore:Number(m)||100,completed:!!c})},complete:function(s,m){P({type:'BAL_GAME_COMPLETE',score:s,maxScore:m})}};})();</script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>PYRAMID ESCAPE - Giải Mã 5 Ổ Khóa Cổ Đại</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,500&family=Cinzel:wght@600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-navy: #070d19;
+            --bg-slate: #111c33;
+            --bg-stone: #1c1815;
+            --gold-bright: #ffd700;
+            --gold-amber: #f59e0b;
+            --gold-dark: #92400e;
+            --sand: #f3e5ab;
+            --turquoise: #00f5d4;
+            --turquoise-dark: #009688;
+            --crimson: #ef4444;
+            --emerald: #10b981;
+            --text-light: #f8fafc;
+            --text-muted: #cbd5e1;
+            --font-main: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
+            --font-display: 'Cinzel', 'Be Vietnam Pro', serif;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background-color: #03060c;
+            font-family: var(--font-main);
+            color: var(--text-light);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* 16:9 Responsive Stage Container */
+        #game-stage {
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+            max-width: 177.78vh;
+            max-height: 56.25vw;
+            background: radial-gradient(circle at 50% 35%, #162647 0%, #091122 55%, #040811 100%);
+            border: 3px solid #78552b;
+            box-shadow: 0 0 60px rgba(0, 0, 0, 0.95), inset 0 0 80px rgba(245, 158, 11, 0.12);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Egyptian Hieroglyph & Geometric Border Frame */
+        .egypt-frame {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            z-index: 40;
+            border: 8px solid transparent;
+            border-image: repeating-linear-gradient(45deg, #92400e 0, #92400e 10px, #d97706 10px, #d97706 20px, #1e293b 20px, #1e293b 30px) 8;
+        }
+
+        .corner-ornament {
+            position: absolute;
+            width: 48px;
+            height: 48px;
+            z-index: 41;
+            pointer-events: none;
+            filter: drop-shadow(0 0 6px rgba(245, 158, 11, 0.6));
+        }
+        .corner-tl { top: 6px; left: 6px; }
+        .corner-tr { top: 6px; right: 6px; transform: scaleX(-1); }
+        .corner-bl { bottom: 6px; left: 6px; transform: scaleY(-1); }
+        .corner-br { bottom: 6px; right: 6px; transform: scale(-1, -1); }
+
+        /* Ambient Gold Dust & Pyramid Silhouette Layer */
+        #ambient-canvas {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .bg-pyramid-layer {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+            opacity: 0.28;
+            background-image: 
+                radial-gradient(circle at 50% 25%, rgba(255, 215, 0, 0.25) 0%, transparent 55%),
+                repeating-linear-gradient(0deg, rgba(245, 158, 11, 0.04) 0px, rgba(245, 158, 11, 0.04) 1px, transparent 1px, transparent 40px),
+                repeating-linear-gradient(90deg, rgba(245, 158, 11, 0.04) 0px, rgba(245, 158, 11, 0.04) 1px, transparent 1px, transparent 40px);
+        }
+
+        /* Screens Management */
+        .screen {
+            position: absolute;
+            inset: 0;
+            z-index: 10;
+            display: none;
+            flex-direction: column;
+            padding: 1.4% 2%;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+
+        .screen.active {
+            display: flex;
+            opacity: 1;
+        }
+
+        /* ================= HOME SCREEN ================= */
+        #screen-home {
+            justify-content: space-between;
+            align-items: center;
+            text-align: center;
+        }
+
+        .home-top-bar {
+            width: 100%;
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+            z-index: 20;
+        }
+
+        .home-header {
+            margin-top: 0.5%;
+            z-index: 15;
+        }
+
+        .badge-lesson {
+            display: inline-block;
+            background: rgba(0, 245, 212, 0.14);
+            border: 1px solid var(--turquoise);
+            color: var(--turquoise);
+            padding: 4px 16px;
+            border-radius: 999px;
+            font-size: clamp(0.75rem, 1.05vw, 1rem);
+            font-weight: 700;
+            letter-spacing: 1px;
+            margin-bottom: 6px;
+            box-shadow: 0 0 15px rgba(0, 245, 212, 0.25);
+        }
+
+        .main-title {
+            font-family: var(--font-display);
+            font-size: clamp(2.1rem, 4.4vw, 4.2rem);
+            font-weight: 900;
+            letter-spacing: 4px;
+            background: linear-gradient(180deg, #fff7cc 0%, #ffd700 45%, #d97706 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 4px 14px rgba(245, 158, 11, 0.55));
+            line-height: 1.1;
+        }
+
+        .sub-title {
+            font-size: clamp(1.1rem, 2vw, 1.9rem);
+            font-weight: 800;
+            color: var(--sand);
+            letter-spacing: 2px;
+            margin-top: 4px;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.8);
+        }
+
+        .tagline {
+            font-size: clamp(0.85rem, 1.2vw, 1.15rem);
+            color: var(--turquoise);
+            font-weight: 600;
+            margin-top: 6px;
+        }
+
+        /* Giant Ancient Stone Door Centerpiece */
+        .home-center-stage {
+            position: relative;
+            width: 84%;
+            flex: 1;
+            max-height: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 8px 0;
+        }
+
+        .stone-door-wrapper {
+            position: relative;
+            width: 58%;
+            height: 100%;
+            background: linear-gradient(180deg, #2d2620 0%, #1a1612 100%);
+            border: 4px solid #8c6239;
+            border-radius: 18px 18px 4px 4px;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.85), inset 0 0 30px rgba(0,0,0,0.9);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            padding: 14px 20px;
+            overflow: hidden;
+        }
+
+        .door-seam {
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            left: 50%;
+            width: 4px;
+            background: #0b0908;
+            box-shadow: -1px 0 0 #4a3c31, 1px 0 0 #4a3c31;
+            transform: translateX(-50%);
+        }
+
+        .door-emblem {
+            position: relative;
+            z-index: 2;
+            background: radial-gradient(circle, #3d2e1e 0%, #1c150e 100%);
+            border: 3px solid #d97706;
+            border-radius: 50%;
+            width: clamp(64px, 7vw, 96px);
+            height: clamp(64px, 7vw, 96px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 0 25px rgba(245, 158, 11, 0.4);
+        }
+
+        .home-locks-row {
+            position: relative;
+            z-index: 2;
+            width: 94%;
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            background: rgba(10, 15, 28, 0.78);
+            border: 1.5px solid rgba(217, 119, 6, 0.5);
+            border-radius: 14px;
+            padding: 10px 8px;
+        }
+
+        .home-lock-slot {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .dormant-gem {
+            width: clamp(22px, 2.2vw, 32px);
+            height: clamp(22px, 2.2vw, 32px);
+            border-radius: 50%;
+            background: radial-gradient(circle at 35% 35%, #475569, #1e293b);
+            border: 2px solid #64748b;
+            box-shadow: inset 0 2px 5px rgba(0,0,0,0.8);
+        }
+
+        .home-lock-badge {
+            font-size: clamp(0.75rem, 1vw, 0.95rem);
+            font-weight: 800;
+            color: #d97706;
+            background: #1c1917;
+            border: 1px solid #78350f;
+            padding: 2px 10px;
+            border-radius: 8px;
+        }
+
+        /* Animated Torches */
+        .torch-container {
+            position: relative;
+            width: 14%;
+            height: 85%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .flame-glow {
+            width: 70px;
+            height: 90px;
+            background: radial-gradient(ellipse at bottom, #fff7ed 0%, #fbbf24 35%, #ea580c 70%, transparent 100%);
+            border-radius: 50% 50% 35% 35%;
+            filter: blur(1px);
+            animation: flicker 0.18s infinite alternate ease-in-out;
+            box-shadow: 0 -10px 45px rgba(245, 158, 11, 0.75);
+        }
+
+        @keyframes flicker {
+            0% { transform: scale(0.96, 1.02) skewX(-2deg); opacity: 0.92; }
+            50% { transform: scale(1.03, 0.97) skewX(2deg); opacity: 1; }
+            100% { transform: scale(0.98, 1.05) skewX(-1deg); opacity: 0.95; }
+        }
+
+        /* Guide Character & Dialogue on Home */
+        .home-bottom-area {
+            width: 92%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            z-index: 20;
+            margin-bottom: 0.5%;
+        }
+
+        .guide-dialogue-box {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            background: linear-gradient(135deg, rgba(17, 28, 51, 0.94), rgba(11, 19, 36, 0.96));
+            border: 2px solid var(--gold-amber);
+            border-radius: 18px;
+            padding: 12px 20px;
+            text-align: left;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.6), inset 0 0 15px rgba(245, 158, 11, 0.15);
+        }
+
+        .guide-avatar {
+            width: clamp(64px, 6.2vw, 88px);
+            height: clamp(64px, 6.2vw, 88px);
+            flex-shrink: 0;
+        }
+
+        .dialogue-text {
+            font-size: clamp(0.9rem, 1.25vw, 1.18rem);
+            line-height: 1.45;
+            color: var(--text-light);
+            font-weight: 500;
+        }
+
+        .dialogue-speaker {
+            color: var(--gold-bright);
+            font-weight: 800;
+            font-size: clamp(0.8rem, 1.05vw, 0.98rem);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 3px;
+        }
+
+        .home-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            min-width: 26%;
+        }
+
+        /* ================= BUTTON STYLES ================= */
+        .btn {
+            cursor: pointer;
+            border: none;
+            border-radius: 14px;
+            font-family: var(--font-main);
+            font-weight: 800;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            transition: all 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn:active {
+            transform: scale(0.96);
+        }
+
+        .btn-primary-gold {
+            background: linear-gradient(135deg, #fde047 0%, #f59e0b 50%, #d97706 100%);
+            color: #1c1004;
+            padding: 14px 28px;
+            font-size: clamp(1.05rem, 1.55vw, 1.45rem);
+            box-shadow: 0 0 25px rgba(245, 158, 11, 0.55), inset 0 2px 2px rgba(255, 255, 255, 0.6);
+            border: 2px solid #fef08a;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-primary-gold:hover {
+            transform: translateY(-2px) scale(1.02);
+            box-shadow: 0 0 38px rgba(255, 215, 0, 0.85), inset 0 2px 4px rgba(255, 255, 255, 0.8);
+        }
+
+        .btn-turquoise {
+            background: linear-gradient(135deg, #2dd4bf 0%, #0d9488 100%);
+            color: #042f2e;
+            padding: 12px 24px;
+            font-size: clamp(0.95rem, 1.3vw, 1.2rem);
+            box-shadow: 0 0 20px rgba(0, 245, 212, 0.4);
+            border: 2px solid #99f6e4;
+        }
+
+        .btn-turquoise:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 0 30px rgba(0, 245, 212, 0.75);
+        }
+
+        .btn-secondary {
+            background: rgba(30, 41, 59, 0.88);
+            color: var(--sand);
+            border: 1.5px solid rgba(245, 158, 11, 0.55);
+            padding: 10px 18px;
+            font-size: clamp(0.85rem, 1.15vw, 1.05rem);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(51, 65, 85, 0.95);
+            border-color: var(--gold-bright);
+            box-shadow: 0 0 18px rgba(245, 158, 11, 0.35);
+            transform: translateY(-1px);
+        }
+
+        .btn-icon-sm {
+            background: rgba(15, 23, 42, 0.85);
+            color: var(--sand);
+            border: 1.5px solid rgba(217, 119, 6, 0.5);
+            padding: 8px 14px;
+            border-radius: 12px;
+            font-size: clamp(0.8rem, 1vw, 0.95rem);
+            font-weight: 700;
+        }
+
+        .btn-icon-sm:hover {
+            border-color: var(--turquoise);
+            color: var(--turquoise);
+            box-shadow: 0 0 12px rgba(0, 245, 212, 0.3);
+        }
+
+        /* ================= GAMEPLAY SCREEN ================= */
+        #screen-game {
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        /* Top HUD */
+        .hud-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: rgba(10, 17, 34, 0.9);
+            border: 1.5px solid rgba(217, 119, 6, 0.5);
+            border-radius: 16px;
+            padding: 8px 18px;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5);
+            z-index: 25;
+        }
+
+        .hud-brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .hud-title {
+            font-family: var(--font-display);
+            font-weight: 800;
+            font-size: clamp(0.95rem, 1.35vw, 1.3rem);
+            color: var(--gold-bright);
+            letter-spacing: 1px;
+        }
+
+        .hud-q-badge {
+            background: rgba(0, 245, 212, 0.15);
+            border: 1px solid var(--turquoise);
+            color: var(--turquoise);
+            padding: 4px 12px;
+            border-radius: 10px;
+            font-weight: 800;
+            font-size: clamp(0.85rem, 1.15vw, 1.1rem);
+        }
+
+        /* Progress Bar */
+        .hud-progress-wrap {
+            flex: 1;
+            max-width: 28%;
+            margin: 0 14px;
+        }
+
+        .progress-labels {
+            display: flex;
+            justify-content: space-between;
+            font-size: clamp(0.72rem, 0.9vw, 0.85rem);
+            color: var(--sand);
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .progress-track {
+            width: 100%;
+            height: 12px;
+            background: #0f172a;
+            border-radius: 999px;
+            border: 1px solid #475569;
+            overflow: hidden;
+            padding: 1px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #009688, #00f5d4, #ffd700);
+            border-radius: 999px;
+            transition: width 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+            box-shadow: 0 0 12px rgba(0, 245, 212, 0.7);
+        }
+
+        /* Score & Circular Timer */
+        .hud-metrics {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .score-box {
+            background: linear-gradient(135deg, rgba(146, 64, 14, 0.4), rgba(30, 41, 59, 0.8));
+            border: 1.5px solid var(--gold-amber);
+            border-radius: 12px;
+            padding: 5px 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .score-val {
+            font-size: clamp(1rem, 1.45vw, 1.35rem);
+            font-weight: 900;
+            color: var(--gold-bright);
+        }
+
+        .timer-widget {
+            position: relative;
+            width: clamp(46px, 4.2vw, 58px);
+            height: clamp(46px, 4.2vw, 58px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .timer-svg {
+            width: 100%;
+            height: 100%;
+            transform: rotate(-90deg);
+        }
+
+        .timer-bg {
+            fill: rgba(15, 23, 42, 0.9);
+            stroke: #334155;
+            stroke-width: 5;
+        }
+
+        .timer-ring {
+            fill: none;
+            stroke: var(--turquoise);
+            stroke-width: 5;
+            stroke-linecap: round;
+            stroke-dasharray: 138.23;
+            stroke-dashoffset: 0;
+            transition: stroke-dashoffset 0.3s linear, stroke 0.3s ease;
+        }
+
+        .timer-text {
+            position: absolute;
+            font-weight: 900;
+            font-size: clamp(0.85rem, 1.15vw, 1.1rem);
+            color: var(--text-light);
+        }
+
+        .timer-warning .timer-ring { stroke: #f97316; }
+        .timer-warning .timer-text { color: #fdba74; }
+
+        .timer-danger .timer-ring { stroke: #ef4444; }
+        .timer-danger { animation: pulseDanger 0.5s infinite alternate; }
+        .timer-danger .timer-text { color: #fca5a5; }
+
+        @keyframes pulseDanger {
+            from { transform: scale(1); filter: drop-shadow(0 0 4px rgba(239,68,68,0.5)); }
+            to { transform: scale(1.08); filter: drop-shadow(0 0 14px rgba(239,68,68,0.95)); }
+        }
+
+        .hud-controls {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* Volume Slider Popover / Inline */
+        .volume-control {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(15, 23, 42, 0.85);
+            border: 1.5px solid rgba(217, 119, 6, 0.5);
+            padding: 6px 10px;
+            border-radius: 12px;
+        }
+
+        .volume-control input[type="range"] {
+            width: 65px;
+            accent-color: var(--gold-bright);
+            cursor: pointer;
+        }
+
+        /* Central Arena */
+        .game-main-arena {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background: linear-gradient(180deg, rgba(17, 28, 51, 0.82) 0%, rgba(10, 17, 34, 0.9) 100%);
+            border: 2px solid rgba(217, 119, 6, 0.45);
+            border-radius: 20px;
+            padding: 14px 22px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: inset 0 0 30px rgba(0, 0, 0, 0.6);
+        }
+
+        /* Final Challenge Special Banner */
+        .final-challenge-banner {
+            display: none;
+            background: linear-gradient(90deg, transparent, rgba(220, 38, 38, 0.25), rgba(245, 158, 11, 0.35), rgba(220, 38, 38, 0.25), transparent);
+            border-top: 1px solid #f59e0b;
+            border-bottom: 1px solid #f59e0b;
+            text-align: center;
+            padding: 4px 12px;
+            margin-bottom: 6px;
+            font-weight: 900;
+            letter-spacing: 2px;
+            color: #fde047;
+            font-size: clamp(0.8rem, 1.1vw, 1rem);
+            text-shadow: 0 0 12px rgba(245, 158, 11, 0.8);
+            animation: glowPulse 1.5s infinite alternate;
+        }
+
+        @keyframes glowPulse {
+            from { opacity: 0.85; }
+            to { opacity: 1; transform: scale(1.01); }
+        }
+
+        .question-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 10px;
+        }
+
+        .challenge-tag {
+            background: linear-gradient(135deg, #92400e, #b45309);
+            color: #fef3c7;
+            padding: 5px 14px;
+            border-radius: 10px;
+            font-weight: 800;
+            font-size: clamp(0.82rem, 1.05vw, 1rem);
+            border: 1px solid #fbbf24;
+            white-space: nowrap;
+        }
+
+        .question-prompt {
+            flex: 1;
+            font-size: clamp(1.05rem, 1.55vw, 1.45rem);
+            font-weight: 700;
+            color: #ffffff;
+            line-height: 1.35;
+        }
+
+        .timeout-pill {
+            display: none;
+            background: rgba(249, 115, 22, 0.22);
+            border: 1px solid #fb923c;
+            color: #fed7aa;
+            padding: 5px 12px;
+            border-radius: 10px;
+            font-weight: 700;
+            font-size: clamp(0.78rem, 0.98vw, 0.92rem);
+            white-space: nowrap;
+            animation: bounceSubtle 1s infinite alternate;
+        }
+
+        @keyframes bounceSubtle {
+            from { transform: translateY(0); }
+            to { transform: translateY(-2px); }
+        }
+
+        /* Question Content Layouts */
+        .question-body {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 22px;
+            min-height: 0;
+        }
+
+        /* Layout for Q1: 4 visual cards 2x2 */
+        .grid-4-visuals {
+            width: 100%;
+            height: 100%;
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            grid-template-rows: repeat(2, 1fr);
+            gap: 14px;
+        }
+
+        /* Layout for Q2, Q3, Q4: Left Diagram + Right 2x2 Options */
+        .split-diagram-mcq {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            gap: 22px;
+        }
+
+        .diagram-stage {
+            width: 38%;
+            height: 100%;
+            background: radial-gradient(circle at center, rgba(30, 41, 59, 0.85) 0%, rgba(15, 23, 42, 0.95) 100%);
+            border: 2px solid rgba(0, 245, 212, 0.35);
+            border-radius: 18px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 10px;
+            position: relative;
+        }
+
+        .diagram-caption {
+            margin-top: 6px;
+            font-size: clamp(0.8rem, 1vw, 0.95rem);
+            color: var(--turquoise);
+            font-weight: 700;
+            text-align: center;
+        }
+
+        .options-2x2 {
+            flex: 1;
+            height: 100%;
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            grid-template-rows: repeat(2, 1fr);
+            gap: 14px;
+        }
+
+        /* Option Cards */
+        .option-card {
+            background: linear-gradient(145deg, rgba(30, 41, 59, 0.92), rgba(15, 23, 42, 0.96));
+            border: 2px solid rgba(148, 163, 184, 0.35);
+            border-radius: 16px;
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            position: relative;
+            text-align: left;
+            color: var(--text-light);
+        }
+
+        .option-card:hover:not(.disabled) {
+            border-color: var(--gold-bright);
+            background: linear-gradient(145deg, rgba(45, 58, 82, 0.95), rgba(22, 33, 56, 0.98));
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(245, 158, 11, 0.25);
+        }
+
+        .option-card.visual-card {
+            flex-direction: column;
+            justify-content: center;
+            padding: 8px;
+            gap: 4px;
+        }
+
+        .option-letter {
+            width: clamp(34px, 3vw, 44px);
+            height: clamp(34px, 3vw, 44px);
+            border-radius: 12px;
+            background: rgba(245, 158, 11, 0.18);
+            border: 1.5px solid var(--gold-amber);
+            color: var(--gold-bright);
+            font-weight: 900;
+            font-size: clamp(1rem, 1.35vw, 1.3rem);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .visual-card .option-letter {
+            position: absolute;
+            top: 10px;
+            left: 12px;
+        }
+
+        .option-text {
+            font-size: clamp(0.95rem, 1.3vw, 1.22rem);
+            font-weight: 600;
+            line-height: 1.3;
+        }
+
+        .visual-reveal-label {
+            font-size: clamp(0.82rem, 1.05vw, 0.98rem);
+            font-weight: 800;
+            color: var(--turquoise);
+            background: rgba(0, 0, 0, 0.65);
+            padding: 2px 10px;
+            border-radius: 8px;
+            opacity: 0;
+            transition: opacity 0.35s ease;
+        }
+
+        .visual-reveal-label.shown {
+            opacity: 1;
+        }
+
+        /* Correct & Wrong States */
+        .option-card.correct {
+            border-color: var(--turquoise) !important;
+            background: linear-gradient(145deg, rgba(6, 78, 59, 0.85), rgba(4, 47, 46, 0.95)) !important;
+            box-shadow: 0 0 28px rgba(0, 245, 212, 0.65) !important;
+        }
+
+        .option-card.correct .option-letter {
+            background: var(--turquoise);
+            color: #042f2e;
+            border-color: #ffffff;
+        }
+
+        .option-card.wrong {
+            border-color: var(--crimson) !important;
+            background: linear-gradient(145deg, rgba(127, 29, 29, 0.8), rgba(69, 10, 10, 0.92)) !important;
+            animation: shakeCard 0.45s ease;
+        }
+
+        .option-card.wrong .option-letter {
+            background: var(--crimson);
+            color: #ffffff;
+            border-color: #fecaca;
+        }
+
+        @keyframes shakeCard {
+            0%, 100% { transform: translateX(0); }
+            20% { transform: translateX(-8px); }
+            40% { transform: translateX(8px); }
+            60% { transform: translateX(-6px); }
+            80% { transform: translateX(6px); }
+        }
+
+        .status-stamp {
+            position: absolute;
+            right: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 1.7rem;
+            font-weight: 900;
+        }
+
+        .visual-card .status-stamp {
+            top: 12px;
+            transform: none;
+        }
+
+        /* Layout for Q5: True/False Matrix */
+        .split-tf-layout {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: stretch;
+            gap: 20px;
+        }
+
+        .tf-diagram-col {
+            width: 36%;
+            background: radial-gradient(circle at center, rgba(30, 41, 59, 0.85) 0%, rgba(15, 23, 42, 0.95) 100%);
+            border: 2px solid rgba(245, 158, 11, 0.45);
+            border-radius: 18px;
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .tf-legend {
+            display: flex;
+            gap: 14px;
+            margin-top: 6px;
+            font-size: clamp(0.75rem, 0.95vw, 0.9rem);
+            font-weight: 700;
+        }
+
+        .tf-statements-col {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .tf-row {
+            flex: 1;
+            background: rgba(30, 41, 59, 0.88);
+            border: 1.5px solid rgba(148, 163, 184, 0.35);
+            border-radius: 14px;
+            padding: 8px 14px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            transition: all 0.25s ease;
+        }
+
+        .tf-row.row-correct {
+            border-color: var(--turquoise);
+            background: rgba(6, 78, 59, 0.55);
+        }
+
+        .tf-row.row-wrong {
+            border-color: var(--crimson);
+            background: rgba(127, 29, 29, 0.55);
+            animation: shakeCard 0.4s ease;
+        }
+
+        .tf-statement-text {
+            font-size: clamp(0.9rem, 1.18vw, 1.12rem);
+            font-weight: 600;
+            color: #f8fafc;
+        }
+
+        .tf-controls {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+
+        .tf-btn {
+            padding: 7px 16px;
+            border-radius: 10px;
+            font-weight: 800;
+            font-size: clamp(0.82rem, 1vw, 0.96rem);
+            cursor: pointer;
+            border: 2px solid #475569;
+            background: #0f172a;
+            color: #cbd5e1;
+            transition: all 0.18s ease;
+        }
+
+        .tf-btn:hover:not(:disabled) {
+            border-color: var(--gold-bright);
+            color: #ffffff;
+        }
+
+        .tf-btn.selected-true {
+            background: #0d9488;
+            border-color: #5eead4;
+            color: #ffffff;
+            box-shadow: 0 0 12px rgba(45, 212, 191, 0.5);
+        }
+
+        .tf-btn.selected-false {
+            background: #d97706;
+            border-color: #fde047;
+            color: #ffffff;
+            box-shadow: 0 0 12px rgba(245, 158, 11, 0.5);
+        }
+
+        .tf-mark {
+            width: 28px;
+            text-align: center;
+            font-size: 1.25rem;
+            font-weight: 900;
+        }
+
+        /* Bottom Dock: 5 Locks/Gems + Guide + Feedback & Action */
+        .bottom-dock {
+            display: flex;
+            align-items: stretch;
+            justify-content: space-between;
+            gap: 14px;
+            min-height: 17%;
+            max-height: 21%;
+            z-index: 25;
+        }
+
+        /* 5 Locks Vault Panel */
+        .vault-panel {
+            width: 31%;
+            background: rgba(15, 23, 42, 0.92);
+            border: 1.5px solid rgba(217, 119, 6, 0.55);
+            border-radius: 16px;
+            padding: 8px 12px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .vault-title {
+            font-size: clamp(0.75rem, 0.95vw, 0.9rem);
+            font-weight: 800;
+            color: var(--gold-bright);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .locks-grid {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 6px;
+            flex: 1;
+            margin-top: 4px;
+        }
+
+        .lock-node {
+            flex: 1;
+            height: 100%;
+            background: rgba(30, 41, 59, 0.75);
+            border: 1.5px solid #475569;
+            border-radius: 12px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 3px;
+            position: relative;
+            transition: all 0.4s ease;
+        }
+
+        .lock-node.active-lock {
+            border-color: var(--gold-amber);
+            box-shadow: 0 0 12px rgba(245, 158, 11, 0.3);
+        }
+
+        .lock-node.unlocked {
+            border-color: var(--turquoise);
+            background: linear-gradient(180deg, rgba(13, 148, 136, 0.35), rgba(15, 23, 42, 0.9));
+            box-shadow: 0 0 18px rgba(0, 245, 212, 0.45);
+        }
+
+        .energy-gem {
+            width: clamp(20px, 2vw, 28px);
+            height: clamp(20px, 2vw, 28px);
+            border-radius: 50%;
+            background: #1e293b;
+            border: 1.5px solid #64748b;
+            transition: all 0.4s ease;
+        }
+
+        .lock-node.unlocked .energy-gem {
+            background: radial-gradient(circle at 30% 30%, #ffffff, #00f5d4 45%, #0284c7 100%);
+            border-color: #ffffff;
+            box-shadow: 0 0 16px #00f5d4, 0 0 28px #38bdf8;
+        }
+
+        .lock-num {
+            font-size: 0.75rem;
+            font-weight: 800;
+            color: #94a3b8;
+        }
+
+        .lock-node.unlocked .lock-num {
+            color: var(--gold-bright);
+        }
+
+        /* Guide & Feedback Panel */
+        .feedback-panel {
+            flex: 1;
+            background: rgba(15, 23, 42, 0.94);
+            border: 1.5px solid rgba(0, 245, 212, 0.4);
+            border-radius: 16px;
+            padding: 8px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+        }
+
+        .feedback-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex: 1;
+            min-width: 0;
+        }
+
+        .mini-guide {
+            width: clamp(54px, 5vw, 72px);
+            height: clamp(54px, 5vw, 72px);
+            flex-shrink: 0;
+        }
+
+        .feedback-content {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .feedback-heading {
+            font-weight: 800;
+            font-size: clamp(0.88rem, 1.15vw, 1.08rem);
+            color: var(--gold-bright);
+            margin-bottom: 2px;
+        }
+
+        .feedback-detail {
+            font-size: clamp(0.82rem, 1.05vw, 0.98rem);
+            color: #e2e8f0;
+            line-height: 1.35;
+        }
+
+        .feedback-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-shrink: 0;
+        }
+
+        /* Flying Energy Stone Particle */
+        #flying-gem {
+            position: fixed;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 30% 30%, #ffffff, #00f5d4 45%, #f59e0b 100%);
+            box-shadow: 0 0 25px #00f5d4, 0 0 45px #ffd700;
+            z-index: 100;
+            pointer-events: none;
+            display: none;
+            transition: all 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        /* ================= VICTORY SCREEN ================= */
+        #screen-victory {
+            align-items: center;
+            justify-content: space-between;
+            text-align: center;
+        }
+
+        .victory-door-anim {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            z-index: 2;
+            overflow: hidden;
+        }
+
+        .door-half {
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            width: 50%;
+            background: linear-gradient(180deg, #29221c, #171310);
+            border: 3px solid #92400e;
+            transition: transform 1.4s cubic-bezier(0.25, 1, 0.5, 1);
+            z-index: 5;
+        }
+
+        .door-half.left { left: 0; transform: translateX(0); }
+        .door-half.right { right: 0; transform: translateX(0); }
+        .door-half.left.open { transform: translateX(-102%); }
+        .door-half.right.open { transform: translateX(102%); }
+
+        .golden-radiance {
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(circle at 50% 45%, rgba(255, 223, 70, 0.42) 0%, rgba(245, 158, 11, 0.12) 45%, transparent 75%);
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        .victory-header {
+            z-index: 10;
+            margin-top: 0.5%;
+        }
+
+        .victory-title {
+            font-family: var(--font-display);
+            font-size: clamp(2rem, 3.8vw, 3.6rem);
+            font-weight: 900;
+            background: linear-gradient(180deg, #ffffff 0%, #fde047 50%, #d97706 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 4px 18px rgba(255, 215, 0, 0.7));
+        }
+
+        .victory-sub {
+            font-size: clamp(1.1rem, 1.8vw, 1.65rem);
+            font-weight: 800;
+            color: var(--turquoise);
+            letter-spacing: 2px;
+        }
+
+        .victory-content {
+            z-index: 10;
+            width: 90%;
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 32px;
+            margin: 10px 0;
+        }
+
+        .pyramid-showcase {
+            width: 34%;
+            height: 92%;
+            background: radial-gradient(circle, rgba(245, 158, 11, 0.2) 0%, rgba(15, 23, 42, 0.85) 75%);
+            border: 2px solid var(--gold-bright);
+            border-radius: 22px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 14px;
+            box-shadow: 0 0 35px rgba(245, 158, 11, 0.35);
+        }
+
+        .stats-board {
+            flex: 1;
+            background: rgba(15, 23, 42, 0.92);
+            border: 2px solid rgba(245, 158, 11, 0.65);
+            border-radius: 22px;
+            padding: 18px 26px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            box-shadow: 0 12px 35px rgba(0, 0, 0, 0.7);
+        }
+
+        .rank-banner {
+            background: linear-gradient(135deg, rgba(245, 158, 11, 0.25), rgba(0, 245, 212, 0.2));
+            border: 1.5px solid var(--gold-bright);
+            border-radius: 14px;
+            padding: 10px 16px;
+            font-size: clamp(1.1rem, 1.6vw, 1.5rem);
+            font-weight: 900;
+            color: var(--gold-bright);
+            letter-spacing: 1px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+
+        .stat-item {
+            background: rgba(30, 41, 59, 0.85);
+            border: 1px solid rgba(148, 163, 184, 0.3);
+            border-radius: 14px;
+            padding: 10px 14px;
+            text-align: left;
+        }
+
+        .stat-label {
+            font-size: clamp(0.78rem, 0.95vw, 0.9rem);
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        .stat-value {
+            font-size: clamp(1.15rem, 1.65vw, 1.55rem);
+            font-weight: 900;
+            color: var(--turquoise);
+            margin-top: 2px;
+        }
+
+        .victory-actions {
+            z-index: 10;
+            display: flex;
+            gap: 20px;
+            margin-bottom: 1%;
+        }
+
+        /* ================= DISCOVERY / LESSON LEAD-IN SCREEN ================= */
+        #screen-discovery {
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .discovery-header {
+            text-align: center;
+            z-index: 15;
+        }
+
+        .lesson-number-tag {
+            display: inline-block;
+            background: linear-gradient(90deg, #d97706, #f59e0b);
+            color: #1c1004;
+            font-weight: 900;
+            padding: 4px 18px;
+            border-radius: 999px;
+            font-size: clamp(0.85rem, 1.15vw, 1.05rem);
+            letter-spacing: 1.5px;
+            margin-bottom: 4px;
+        }
+
+        .lesson-main-title {
+            font-size: clamp(1.6rem, 3vw, 2.8rem);
+            font-weight: 900;
+            color: var(--gold-bright);
+            text-shadow: 0 0 25px rgba(245, 158, 11, 0.55);
+        }
+
+        .lesson-sub-tag {
+            font-size: clamp(0.95rem, 1.3vw, 1.2rem);
+            color: var(--turquoise);
+            font-weight: 800;
+            letter-spacing: 2px;
+        }
+
+        .comparison-stage {
+            width: 92%;
+            flex: 1;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+            margin: 10px 0;
+            min-height: 0;
+        }
+
+        .model-card {
+            background: radial-gradient(circle at center, rgba(30, 41, 59, 0.9), rgba(10, 17, 34, 0.96));
+            border: 2px solid rgba(217, 119, 6, 0.55);
+            border-radius: 20px;
+            padding: 12px 18px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            position: relative;
+        }
+
+        .model-card.new-model {
+            border-color: var(--turquoise);
+            box-shadow: 0 0 30px rgba(0, 245, 212, 0.25);
+        }
+
+        .model-card-header {
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .model-badge {
+            font-size: clamp(0.85rem, 1.1vw, 1.05rem);
+            font-weight: 800;
+            padding: 4px 12px;
+            border-radius: 10px;
+            background: rgba(245, 158, 11, 0.2);
+            color: var(--gold-bright);
+            border: 1px solid var(--gold-amber);
+        }
+
+        .new-model .model-badge {
+            background: rgba(0, 245, 212, 0.2);
+            color: var(--turquoise);
+            border-color: var(--turquoise);
+        }
+
+        .discovery-questions-box {
+            width: 92%;
+            background: linear-gradient(135deg, rgba(17, 28, 51, 0.95), rgba(11, 19, 36, 0.98));
+            border: 2px solid var(--gold-amber);
+            border-radius: 18px;
+            padding: 12px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 18px;
+        }
+
+        .inquiry-list {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .inquiry-item {
+            font-size: clamp(0.88rem, 1.15vw, 1.08rem);
+            color: #f8fafc;
+            line-height: 1.35;
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+        }
+
+        .inquiry-bullet {
+            color: var(--gold-bright);
+            font-weight: 900;
+        }
+
+        /* ================= MODALS & OVERLAYS ================= */
+        .modal-backdrop {
+            position: absolute;
+            inset: 0;
+            background: rgba(3, 7, 18, 0.85);
+            backdrop-filter: blur(6px);
+            z-index: 80;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+        }
+
+        .modal-backdrop.active {
+            display: flex;
+        }
+
+        .modal-card {
+            background: linear-gradient(180deg, #162238 0%, #0b1324 100%);
+            border: 2.5px solid var(--gold-amber);
+            border-radius: 22px;
+            max-width: 680px;
+            width: 100%;
+            padding: 24px 30px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.9), 0 0 30px rgba(245, 158, 11, 0.25);
+            text-align: center;
+        }
+
+        .modal-title {
+            font-size: clamp(1.3rem, 2vw, 1.85rem);
+            font-weight: 900;
+            color: var(--gold-bright);
+            margin-bottom: 14px;
+        }
+
+        .modal-body {
+            font-size: clamp(0.95rem, 1.2vw, 1.12rem);
+            color: #e2e8f0;
+            line-height: 1.6;
+            text-align: left;
+            margin-bottom: 20px;
+        }
+
+        .modal-body ul {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .modal-body li {
+            background: rgba(30, 41, 59, 0.65);
+            padding: 10px 14px;
+            border-radius: 12px;
+            border-left: 4px solid var(--turquoise);
+        }
+
+        .modal-footer {
+            display: flex;
+            justify-content: center;
+            gap: 16px;
+        }
+
+        /* Responsive Adjustments for Portrait / Smaller Screens */
+        @media (max-aspect-ratio: 13/9) {
+            #game-stage {
+                max-width: 100vw;
+                max-height: 100vh;
+            }
+            .home-center-stage { width: 95%; }
+            .stone-door-wrapper { width: 70%; }
+            .home-bottom-area { flex-direction: column; }
+            .home-actions { flex-direction: row; width: 100%; justify-content: center; }
+            .split-diagram-mcq, .split-tf-layout, .victory-content, .comparison-stage {
+                flex-direction: column;
+                grid-template-columns: 1fr;
+            }
+            .diagram-stage, .tf-diagram-col, .pyramid-showcase {
+                width: 100%;
+                height: 35%;
+            }
+            .bottom-dock {
+                flex-direction: column;
+                max-height: none;
+            }
+            .vault-panel { width: 100%; }
+        }
+    </style>
+</head>
+<body>
+
+<div id="game-stage">
+    <!-- Background Layers -->
+    <div class="bg-pyramid-layer"></div>
+    <canvas id="ambient-canvas"></canvas>
+    <div class="egypt-frame"></div>
+
+    <!-- Corner Ornaments -->
+    <svg class="corner-ornament corner-tl" viewBox="0 0 60 60">
+        <path d="M4,56 L4,4 L56,4 L56,14 L14,14 L14,56 Z" fill="#d97706" stroke="#fde047" stroke-width="1.5"/>
+        <polygon points="22,22 44,22 22,44" fill="#00f5d4" opacity="0.7"/>
+    </svg>
+    <svg class="corner-ornament corner-tr" viewBox="0 0 60 60">
+        <path d="M4,56 L4,4 L56,4 L56,14 L14,14 L14,56 Z" fill="#d97706" stroke="#fde047" stroke-width="1.5"/>
+        <polygon points="22,22 44,22 22,44" fill="#00f5d4" opacity="0.7"/>
+    </svg>
+    <svg class="corner-ornament corner-bl" viewBox="0 0 60 60">
+        <path d="M4,56 L4,4 L56,4 L56,14 L14,14 L14,56 Z" fill="#d97706" stroke="#fde047" stroke-width="1.5"/>
+        <polygon points="22,22 44,22 22,44" fill="#00f5d4" opacity="0.7"/>
+    </svg>
+    <svg class="corner-ornament corner-br" viewBox="0 0 60 60">
+        <path d="M4,56 L4,4 L56,4 L56,14 L14,14 L14,56 Z" fill="#d97706" stroke="#fde047" stroke-width="1.5"/>
+        <polygon points="22,22 44,22 22,44" fill="#00f5d4" opacity="0.7"/>
+    </svg>
+
+    <!-- Flying Energy Gem Element -->
+    <div id="flying-gem"></div>
+
+    <!-- ==================== 1. HOME SCREEN ==================== -->
+    <section id="screen-home" class="screen active">
+        <div class="home-top-bar">
+            <button class="btn btn-icon-sm" id="home-btn-sound" onclick="toggleAudio()">🔊 Âm thanh: BẬT</button>
+            <button class="btn btn-icon-sm" onclick="toggleFullscreen()">⛶ Toàn màn hình</button>
+        </div>
+
+        <header class="home-header">
+            <div class="badge-lesson">TOÁN 8 • KHỞI ĐỘNG BÀI 39: HÌNH CHÓP TỨ GIÁC ĐỀU</div>
+            <h1 class="main-title">PYRAMID ESCAPE</h1>
+            <h2 class="sub-title">GIẢI MÃ 5 Ổ KHÓA CỔ ĐẠI</h2>
+            <p class="tagline">✨ Năm mật mã – Năm viên đá năng lượng – Một bí mật đang chờ khám phá! ✨</p>
+        </header>
+
+        <div class="home-center-stage">
+            <!-- Left Torch -->
+            <div class="torch-container">
+                <div class="flame-glow"></div>
+                <svg width="46" height="95" viewBox="0 0 46 95">
+                    <polygon points="10,10 36,10 29,28 17,28" fill="#92400e" stroke="#fbbf24" stroke-width="1.5"/>
+                    <rect x="19" y="28" width="8" height="60" rx="3" fill="#451a03" stroke="#b45309" stroke-width="1.5"/>
+                </svg>
+            </div>
+
+            <!-- Giant Stone Door -->
+            <div class="stone-door-wrapper">
+                <div class="door-seam"></div>
+                <!-- Pyramid Emblem on Door -->
+                <div class="door-emblem">
+                    <svg width="56" height="56" viewBox="0 0 64 64">
+                        <polygon points="32,8 56,50 8,50" fill="none" stroke="#ffd700" stroke-width="3"/>
+                        <line x1="32" y1="8" x2="32" y2="50" stroke="#00f5d4" stroke-width="2" stroke-dasharray="3,2"/>
+                        <circle cx="32" cy="34" r="5" fill="#ffd700"/>
+                    </svg>
+                </div>
+
+                <!-- 5 Dormant Locks & Gems -->
+                <div class="home-locks-row">
+                    <div class="home-lock-slot">
+                        <div class="dormant-gem"></div>
+                        <span class="home-lock-badge">🔒 Ổ 1</span>
+                    </div>
+                    <div class="home-lock-slot">
+                        <div class="dormant-gem"></div>
+                        <span class="home-lock-badge">🔒 Ổ 2</span>
+                    </div>
+                    <div class="home-lock-slot">
+                        <div class="dormant-gem"></div>
+                        <span class="home-lock-badge">🔒 Ổ 3</span>
+                    </div>
+                    <div class="home-lock-slot">
+                        <div class="dormant-gem"></div>
+                        <span class="home-lock-badge">🔒 Ổ 4</span>
+                    </div>
+                    <div class="home-lock-slot">
+                        <div class="dormant-gem"></div>
+                        <span class="home-lock-badge">🔒 Ổ 5</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Torch -->
+            <div class="torch-container">
+                <div class="flame-glow" style="animation-delay: 0.09s;"></div>
+                <svg width="46" height="95" viewBox="0 0 46 95">
+                    <polygon points="10,10 36,10 29,28 17,28" fill="#92400e" stroke="#fbbf24" stroke-width="1.5"/>
+                    <rect x="19" y="28" width="8" height="60" rx="3" fill="#451a03" stroke="#b45309" stroke-width="1.5"/>
+                </svg>
+            </div>
+        </div>
+
+        <div class="home-bottom-area">
+            <div class="guide-dialogue-box">
+                <div class="guide-avatar" id="home-guide-avatar"></div>
+                <div>
+                    <div class="dialogue-speaker">🤖 Robot Khảo Cổ K-08</div>
+                    <p class="dialogue-text">“Chào mừng các kiến trúc sư trẻ! Một bí mật đang được cất giấu sau cánh cửa cổ đại. Hãy vận dụng kiến thức hình học để giải mã 5 ổ khóa và khám phá công trình bí ẩn!”</p>
+                </div>
+            </div>
+
+            <div class="home-actions">
+                <button class="btn btn-primary-gold" onclick="startGame()">
+                    <span>🚀 BẮT ĐẦU NHIỆM VỤ</span>
+                </button>
+                <button class="btn btn-secondary" onclick="openInstructions()">
+                    <span>📜 HƯỚNG DẪN CHƠI</span>
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== 2. GAMEPLAY SCREEN ==================== -->
+    <section id="screen-game" class="screen">
+        <!-- Top HUD -->
+        <header class="hud-header">
+            <div class="hud-brand">
+                <span class="hud-title">PYRAMID ESCAPE</span>
+                <span class="hud-q-badge" id="hud-q-counter">MẬT MÃ 1 / 5</span>
+            </div>
+
+            <div class="hud-progress-wrap">
+                <div class="progress-labels">
+                    <span>TIẾN TRÌNH GIẢI MÃ</span>
+                    <span id="hud-progress-pct">0%</span>
+                </div>
+                <div class="progress-track">
+                    <div class="progress-fill" id="hud-progress-bar"></div>
+                </div>
+            </div>
+
+            <div class="hud-metrics">
+                <div class="score-box">
+                    <span>💎 ĐIỂM:</span>
+                    <span class="score-val" id="hud-score">0</span>
+                </div>
+
+                <div class="timer-widget" id="timer-widget" title="Đồng hồ đếm ngược">
+                    <svg class="timer-svg" viewBox="0 0 50 50">
+                        <circle class="timer-bg" cx="25" cy="25" r="22"></circle>
+                        <circle class="timer-ring" id="timer-ring" cx="25" cy="25" r="22"></circle>
+                    </svg>
+                    <span class="timer-text" id="timer-text">25</span>
+                </div>
+            </div>
+
+            <div class="hud-controls">
+                <button class="btn btn-icon-sm" id="btn-pause" onclick="togglePause()" title="Tạm dừng / Tiếp tục">⏸ Tạm dừng</button>
+                <button class="btn btn-icon-sm" id="btn-timer-toggle" onclick="toggleTimerEnabled()" title="Bật/Tắt đồng hồ">⏱ Bật</button>
+                <div class="volume-control">
+                    <button class="btn" style="background:none;color:var(--gold-bright);padding:0;font-size:1.1rem;" id="hud-btn-mute" onclick="toggleAudio()">🔊</button>
+                    <input type="range" id="volume-slider" min="0" max="100" value="70" oninput="changeVolume(this.value)">
+                </div>
+                <button class="btn btn-icon-sm" onclick="openInstructions()" title="Hướng dẫn">❓</button>
+                <button class="btn btn-icon-sm" onclick="confirmAction('restart')" title="Chơi lại">🔄</button>
+                <button class="btn btn-icon-sm" onclick="confirmAction('home')" title="Trang chủ">🏠</button>
+                <button class="btn btn-icon-sm" onclick="toggleFullscreen()" title="Toàn màn hình">⛶</button>
+            </div>
+        </header>
+
+        <!-- Central Question Arena -->
+        <main class="game-main-arena" id="game-arena">
+            <div class="final-challenge-banner" id="final-banner">
+                ⚡ FINAL CHALLENGE – THỬ THÁCH CUỐI CÙNG ⚡
+            </div>
+
+            <div class="question-header">
+                <span class="challenge-tag" id="q-title-tag">CÂU 1. TRUY TÌM HÌNH KHỐI</span>
+                <div class="question-prompt" id="q-prompt-text">Hình nào dưới đây là hình chóp tam giác đều?</div>
+                <div class="timeout-pill" id="timeout-notice">⏳ Hãy suy nghĩ thêm một chút!</div>
+            </div>
+
+            <div class="question-body" id="q-body-container">
+                <!-- Dynamic Question Content Injected Here -->
+            </div>
+        </main>
+
+        <!-- Bottom Dock -->
+        <footer class="bottom-dock">
+            <!-- 5 Locks & Energy Stones -->
+            <div class="vault-panel">
+                <div class="vault-title">
+                    <span>🔐 HỆ THỐNG 5 Ổ KHÓA</span>
+                    <span id="locks-opened-count">0 / 5</span>
+                </div>
+                <div class="locks-grid" id="locks-grid">
+                    <div class="lock-node active-lock" id="lock-node-0">
+                        <div class="energy-gem" id="gem-0"></div>
+                        <span class="lock-num" id="lock-icon-0">🔒 1</span>
+                    </div>
+                    <div class="lock-node" id="lock-node-1">
+                        <div class="energy-gem" id="gem-1"></div>
+                        <span class="lock-num" id="lock-icon-1">🔒 2</span>
+                    </div>
+                    <div class="lock-node" id="lock-node-2">
+                        <div class="energy-gem" id="gem-2"></div>
+                        <span class="lock-num" id="lock-icon-2">🔒 3</span>
+                    </div>
+                    <div class="lock-node" id="lock-node-3">
+                        <div class="energy-gem" id="gem-3"></div>
+                        <span class="lock-num" id="lock-icon-3">🔒 4</span>
+                    </div>
+                    <div class="lock-node" id="lock-node-4">
+                        <div class="energy-gem" id="gem-4"></div>
+                        <span class="lock-num" id="lock-icon-4">🔒 5</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Guide & Dynamic Feedback -->
+            <div class="feedback-panel">
+                <div class="feedback-left">
+                    <div class="mini-guide" id="game-guide-avatar"></div>
+                    <div class="feedback-content">
+                        <div class="feedback-heading" id="feedback-heading">Robot K-08 đang đồng hành cùng bạn!</div>
+                        <div class="feedback-detail" id="feedback-detail">Chọn đáp án đúng hoặc nhấn phím A, B, C, D trên bàn phím để giải mã ổ khóa.</div>
+                    </div>
+                </div>
+                <div class="feedback-actions" id="feedback-actions">
+                    <!-- Dynamic Action Buttons: Kiểm tra đáp án / Xác nhận mật mã / Thử lại / Tiếp tục -->
+                </div>
+            </div>
+        </footer>
+    </section>
+
+    <!-- ==================== 3. VICTORY SCREEN ==================== -->
+    <section id="screen-victory" class="screen">
+        <div class="golden-radiance"></div>
+        <div class="victory-door-anim">
+            <div class="door-half left" id="vic-door-left"></div>
+            <div class="door-half right" id="vic-door-right"></div>
+        </div>
+
+        <header class="victory-header">
+            <h1 class="victory-title">🏆 MISSION COMPLETE! 🏆</h1>
+            <h2 class="victory-sub">GIẢI MÃ THÀNH CÔNG!</h2>
+        </header>
+
+        <div class="victory-content">
+            <div class="pyramid-showcase">
+                <svg id="victory-pyramid-svg" width="220" height="220" viewBox="0 0 240 240"></svg>
+                <div style="color: var(--gold-bright); font-weight: 800; font-size: 1rem; margin-top: 6px;">
+                    ✨ CÔNG TRÌNH BÍ ẨN ĐÃ HIỆN LỘ ✨
+                </div>
+            </div>
+
+            <div class="stats-board">
+                <div class="rank-banner" id="victory-rank">DANH HIỆU: KIẾN TRÚC SƯ HUYỀN THOẠI</div>
+                <div class="stats-grid">
+                    <div class="stat-item">
+                        <div class="stat-label">TỔNG ĐIỂM ĐẠT ĐƯỢC</div>
+                        <div class="stat-value" id="vic-score">1.000 / 1.000</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-label">SỐ Ổ KHÓA ĐÃ MỞ</div>
+                        <div class="stat-value">5 / 5 🔓</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-label">THỜI GIAN HOÀN THÀNH</div>
+                        <div class="stat-value" id="vic-time">01:45</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-label">CÂU ĐÚNG NGAY LẦN ĐẦU</div>
+                        <div class="stat-value" id="vic-first-try">5 / 5</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="victory-actions">
+            <button class="btn btn-secondary" onclick="restartDirect()">🔄 CHƠI LẠI</button>
+            <button class="btn btn-primary-gold" onclick="goToDiscovery()">✨ KHÁM PHÁ BÍ MẬT ✨</button>
+        </div>
+    </section>
+
+    <!-- ==================== 4. LESSON LEAD-IN (DISCOVERY) SCREEN ==================== -->
+    <section id="screen-discovery" class="screen">
+        <header class="discovery-header">
+            <div class="lesson-number-tag">BÀI 39</div>
+            <h1 class="lesson-main-title">HÌNH CHÓP TỨ GIÁC ĐỀU</h1>
+            <div class="lesson-sub-tag">KHÁM PHÁ KIẾN THỨC MỚI</div>
+        </header>
+
+        <div class="comparison-stage">
+            <!-- Left: Known Model -->
+            <div class="model-card">
+                <div class="model-card-header">
+                    <span class="model-badge">ĐÃ HỌC: HÌNH CHÓP TAM GIÁC ĐỀU</span>
+                    <button class="btn btn-icon-sm" onclick="toggleModelSpin('tri')">🔄 Xoay mô hình</button>
+                </div>
+                <svg id="disc-tri-svg" width="240" height="220" viewBox="0 0 260 240"></svg>
+                <div style="color: var(--sand); font-weight: 600; font-size: 0.95rem;">Mặt đáy: Tam giác đều (3 cạnh đáy)</div>
+            </div>
+
+            <!-- Right: New Mystery Pyramid -->
+            <div class="model-card new-model">
+                <div class="model-card-header">
+                    <span class="model-badge">BÍ ẨN MỚI: HÌNH CHÓP TỨ GIÁC ĐỀU</span>
+                    <button class="btn btn-icon-sm" onclick="toggleModelSpin('quad')">🔄 Xoay mô hình</button>
+                </div>
+                <svg id="disc-quad-svg" width="240" height="220" viewBox="0 0 260 240"></svg>
+                <div style="color: var(--turquoise); font-weight: 700; font-size: 0.95rem;">Mặt đáy: Hình vuông (4 cạnh đáy)</div>
+            </div>
+        </div>
+
+        <div class="discovery-questions-box">
+            <div class="guide-avatar" id="disc-guide-avatar"></div>
+            <div class="inquiry-list">
+                <div class="inquiry-item">
+                    <span class="inquiry-bullet">1.</span>
+                    <span>“Các kiến trúc sư trẻ đã mở được cánh cửa bí mật! Nhưng công trình trước mắt có gì khác với hình chóp tam giác đều mà chúng ta đã học?”</span>
+                </div>
+                <div class="inquiry-item">
+                    <span class="inquiry-bullet">2.</span>
+                    <span>“Nếu thay mặt đáy tam giác bằng một hình vuông thì hình chóp sẽ thay đổi như thế nào?”</span>
+                </div>
+                <div class="inquiry-item">
+                    <span class="inquiry-bullet">3.</span>
+                    <span>“Chúng ta có thể tính diện tích xung quanh và thể tích của công trình này không?”</span>
+                </div>
+            </div>
+            <div style="display:flex; flex-direction:column; gap:8px;">
+                <button class="btn btn-secondary" onclick="restartDirect()">🔄 Chơi lại từ đầu</button>
+                <button class="btn btn-turquoise" onclick="goHomeDirect()">🏠 Về trang chủ</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== MODALS ==================== -->
+    <!-- Instructions Modal -->
+    <div class="modal-backdrop" id="modal-instructions">
+        <div class="modal-card">
+            <h3 class="modal-title">📜 HƯỚNG DẪN NHIỆM VỤ GIẢI MÃ</h3>
+            <div class="modal-body">
+                <ul>
+                    <li><strong>Mục tiêu:</strong> Giải mã lần lượt <strong>5 ổ khóa năng lượng</strong> bằng cách trả lời chính xác 5 thử thách ôn tập về <em>Hình chóp tam giác đều</em>.</li>
+                    <li><strong>Cách tính điểm (Tối đa 1.000 điểm):</strong>
+                        <br>• Câu 1 – 4: Đúng ngay lần đầu đạt <strong>200 điểm</strong>; đúng sau khi thử lại đạt <strong>100 điểm</strong>.
+                        <br>• Câu 5 (Đúng/Sai 4 ý): Mỗi ý đúng ngay lần đầu đạt <strong>50 điểm</strong>; đúng sau khi thử lại đạt <strong>25 điểm</strong>.</li>
+                    <li><strong>Thời gian:</strong> Câu 1–4 có 25 giây/câu; Câu 5 có 50 giây. Hết giờ vẫn có thể tiếp tục suy nghĩ và trả lời.</li>
+                    <li><strong>Điều khiển nhanh:</strong> Có thể chạm trực tiếp vào màn hình, dùng chuột hoặc nhấn phím <strong>A, B, C, D</strong> trên bàn phím.</li>
+                </ul>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-primary-gold" onclick="closeInstructions()">ĐÃ HIỂU, TIẾP TỤC!</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Pause Overlay Modal -->
+    <div class="modal-backdrop" id="modal-pause">
+        <div class="modal-card" style="max-width: 480px;">
+            <h3 class="modal-title">⏸ TRÒ CHƠI ĐANG TẠM DỪNG</h3>
+            <div class="modal-body" style="text-align: center;">
+                Đồng hồ đếm ngược đã tạm dừng. Nhấn nút bên dưới để tiếp tục hành trình giải mã kim tự tháp!
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-primary-gold" onclick="togglePause()">▶ TIẾP TỤC CHƠI</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Confirmation Modal (Home / Restart) -->
+    <div class="modal-backdrop" id="modal-confirm">
+        <div class="modal-card" style="max-width: 480px;">
+            <h3 class="modal-title" id="confirm-title">XÁC NHẬN THAO TÁC</h3>
+            <div class="modal-body" style="text-align: center;" id="confirm-message">
+                Bạn có chắc chắn muốn quay lại? Tiến trình giải mã hiện tại sẽ được đặt lại từ đầu.
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeConfirm()">HỦY BỎ</button>
+                <button class="btn btn-primary-gold" id="confirm-ok-btn">ĐỒNG Ý</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+/**
+ * ============================================================================
+ * 1. WEB AUDIO API SOUND ENGINE (Synthesized Egyptian Adventure Audio & SFX)
+ * ============================================================================
+ */
+class SoundEngine {
+    constructor() {
+        this.ctx = null;
+        this.enabled = true;
+        this.volume = 0.7;
+        this.bgmTimer = null;
+        this.bgmStep = 0;
+        this.isPlayingBgm = false;
+        this.tensionMode = false;
+    }
+
+    init() {
+        if (!this.ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            this.ctx = new AudioCtx();
+        }
+        if (this.ctx.state === 'suspended') {
+            this.ctx.resume();
+        }
+    }
+
+    setVolume(val) {
+        this.volume = Math.max(0, Math.min(1, val / 100));
+    }
+
+    toggle() {
+        this.enabled = !this.enabled;
+        if (!this.enabled) {
+            this.stopBgm();
+        } else if (gameState.screen === 'game' && !gameState.paused) {
+            this.startBgm(gameState.currentQ === 4);
+        }
+        return this.enabled;
+    }
+
+    playTone(freq, type, duration, gainScale = 0.25, delay = 0) {
+        if (!this.enabled) return;
+        this.init();
+        const now = this.ctx.currentTime + delay;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+
+        const peakGain = this.volume * gainScale;
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.exponentialRampToValueAtTime(Math.max(0.001, peakGain), now + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + duration + 0.03);
+    }
+
+    playClick() {
+        this.playTone(580, 'sine', 0.09, 0.18);
+    }
+
+    playTick() {
+        this.playTone(950, 'triangle', 0.06, 0.22);
+    }
+
+    playWrong() {
+        this.playTone(230, 'sawtooth', 0.18, 0.16, 0);
+        this.playTone(185, 'sawtooth', 0.24, 0.16, 0.14);
+    }
+
+    playCorrect() {
+        // Cheerful harmonic arpeggio + gem chime + lock click
+        const notes = [523.25, 659.25, 783.99, 1046.50]; // C5, E5, G5, C6
+        notes.forEach((n, idx) => {
+            this.playTone(n, 'triangle', 0.28, 0.26, idx * 0.08);
+        });
+        // Gem shimmer
+        this.playTone(1567.98, 'sine', 0.45, 0.18, 0.35);
+        // Lock mechanical clunk
+        this.playTone(160, 'square', 0.12, 0.15, 0.55);
+        this.playTone(440, 'sine', 0.2, 0.2, 0.62);
+    }
+
+    playDoorAndVictory() {
+        this.stopBgm();
+        if (!this.enabled) return;
+        this.init();
+        // Low stone rumble
+        this.playTone(75, 'sawtooth', 1.2, 0.22, 0);
+        this.playTone(62, 'triangle', 1.3, 0.25, 0.2);
+
+        // Heroic Victory Fanfare
+        const fanfare = [
+            { f: 523.25, d: 0.22, t: 0.4 },
+            { f: 659.25, d: 0.22, t: 0.62 },
+            { f: 783.99, d: 0.22, t: 0.84 },
+            { f: 1046.50, d: 0.45, t: 1.06 },
+            { f: 880.00, d: 0.22, t: 1.54 },
+            { f: 1046.50, d: 0.75, t: 1.78 }
+        ];
+        fanfare.forEach(n => this.playTone(n.f, 'triangle', n.d, 0.3, n.t));
+    }
+
+    startBgm(tension = false) {
+        this.stopBgm();
+        if (!this.enabled) return;
+        this.init();
+        this.tensionMode = tension;
+        this.isPlayingBgm = true;
+        this.bgmStep = 0;
+
+        // Hijaz / Phrygian Dominant Egyptian Scale in D: D4, Eb4, F#4, G4, A4, Bb4, C5, D5
+        const scale = [293.66, 311.13, 369.99, 392.00, 440.00, 466.16, 523.25, 587.33];
+        const patternNormal = [0, 3, 2, 1, 0, 4, 3, 2, 1, 2, 3, 4, 2, 1, 0, -1];
+        const patternTension = [0, 0, 4, 3, 0, 0, 5, 4, 1, 2, 3, 4, 5, 4, 2, 1];
+        const intervalMs = tension ? 340 : 480;
+
+        this.bgmTimer = setInterval(() => {
+            if (!this.enabled || !this.isPlayingBgm) return;
+            const pat = this.tensionMode ? patternTension : patternNormal;
+            const idx = pat[this.bgmStep % pat.length];
+            if (idx >= 0) {
+                // Soft background volume (much lower than SFX)
+                this.playTone(scale[idx], 'sine', 0.36, 0.045);
+                if (this.bgmStep % 4 === 0) {
+                    this.playTone(146.83, 'triangle', 0.45, 0.04); // D3 bass pulse
+                }
+            }
+            this.bgmStep++;
+        }, intervalMs);
+    }
+
+    stopBgm() {
+        this.isPlayingBgm = false;
+        if (this.bgmTimer) {
+            clearInterval(this.bgmTimer);
+            this.bgmTimer = null;
+        }
+    }
+}
+
+const sound = new SoundEngine();
+
+/**
+ * ============================================================================
+ * 2. AMBIENT GOLD DUST & FIREWORKS PARTICLE CANVAS
+ * ============================================================================
+ */
+const ambientCanvas = document.getElementById('ambient-canvas');
+const actx = ambientCanvas.getContext('2d');
+let particles = [];
+let fireworks = [];
+
+function resizeCanvas() {
+    const stage = document.getElementById('game-stage');
+    ambientCanvas.width = stage.clientWidth;
+    ambientCanvas.height = stage.clientHeight;
+}
+
+function initDustParticles() {
+    particles = [];
+    for (let i = 0; i < 48; i++) {
+        particles.push({
+            x: Math.random() * ambientCanvas.width,
+            y: Math.random() * ambientCanvas.height,
+            r: Math.random() * 2.2 + 0.8,
+            vx: (Math.random() - 0.5) * 0.35,
+            vy: -Math.random() * 0.45 - 0.15,
+            alpha: Math.random() * 0.6 + 0.2
+        });
+    }
+}
+
+function launchFirework() {
+    const cx = ambientCanvas.width * (0.2 + Math.random() * 0.6);
+    const cy = ambientCanvas.height * (0.18 + Math.random() * 0.42);
+    const colors = ['#ffd700', '#00f5d4', '#ff6b6b', '#fde047', '#38bdf8'];
+    const color = colors[Math.floor(Math.random() * colors.length)];
+    for (let i = 0; i < 32; i++) {
+        const angle = (Math.PI * 2 * i) / 32;
+        const speed = 1.5 + Math.random() * 3.2;
+        fireworks.push({
+            x: cx,
+            y: cy,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed,
+            life: 1.0,
+            color: color
+        });
+    }
+}
+
+function animateAmbient() {
+    actx.clearRect(0, 0, ambientCanvas.width, ambientCanvas.height);
+
+    // Subtle Pyramid Silhouette in background
+    const w = ambientCanvas.width;
+    const h = ambientCanvas.height;
+    actx.save();
+    actx.fillStyle = 'rgba(15, 23, 42, 0.35)';
+    actx.beginPath();
+    actx.moveTo(w * 0.5, h * 0.16);
+    actx.lineTo(w * 0.82, h * 0.88);
+    actx.lineTo(w * 0.18, h * 0.88);
+    actx.closePath();
+    actx.fill();
+    actx.restore();
+
+    // Floating Gold Dust
+    particles.forEach(p => {
+        p.x += p.vx;
+        p.y += p.vy;
+        if (p.y < 0) p.y = h;
+        if (p.x < 0) p.x = w;
+        if (p.x > w) p.x = 0;
+
+        actx.beginPath();
+        actx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        actx.fillStyle = `rgba(255, 215, 0, ${p.alpha})`;
+        actx.fill();
+    });
+
+    // Fireworks on Victory Screen
+    for (let i = fireworks.length - 1; i >= 0; i--) {
+        const fw = fireworks[i];
+        fw.x += fw.vx;
+        fw.y += fw.vy;
+        fw.vy += 0.04; // gravity
+        fw.life -= 0.018;
+        if (fw.life <= 0) {
+            fireworks.splice(i, 1);
+            continue;
+        }
+        actx.beginPath();
+        actx.arc(fw.x, fw.y, 2.5, 0, Math.PI * 2);
+        actx.fillStyle = fw.color;
+        actx.globalAlpha = fw.life;
+        actx.fill();
+        actx.globalAlpha = 1;
+    }
+
+    requestAnimationFrame(animateAmbient);
+}
+
+/**
+ * ============================================================================
+ * 3. ROBOT GUIDE CHARACTER SVG GENERATOR (Expressions: neutral, happy, encourage)
+ * ============================================================================
+ */
+function renderGuideAvatar(containerId, mood = 'neutral') {
+    const el = document.getElementById(containerId);
+    if (!el) return;
+
+    let eyeSVG = '';
+    let mouthSVG = '';
+    let antennaGlow = '#00f5d4';
+
+    if (mood === 'happy') {
+        antennaGlow = '#ffd700';
+        eyeSVG = `
+            <path d="M27,44 Q33,36 39,44" fill="none" stroke="#00f5d4" stroke-width="3.5" stroke-linecap="round"/>
+            <path d="M51,44 Q57,36 63,44" fill="none" stroke="#00f5d4" stroke-width="3.5" stroke-linecap="round"/>
+        `;
+        mouthSVG = `<path d="M35,54 Q45,65 55,54 Z" fill="#ffd700"/>`;
+    } else if (mood === 'encourage') {
+        antennaGlow = '#fb923c';
+        eyeSVG = `
+            <circle cx="33" cy="43" r="4.5" fill="#fbbf24"/>
+            <circle cx="57" cy="43" r="4.5" fill="#fbbf24"/>
+            <path d="M27,36 L38,38" stroke="#fbbf24" stroke-width="2" stroke-linecap="round"/>
+            <path d="M63,36 L52,38" stroke="#fbbf24" stroke-width="2" stroke-linecap="round"/>
+        `;
+        mouthSVG = `<path d="M37,56 Q45,60 53,56" fill="none" stroke="#fbbf24" stroke-width="3" stroke-linecap="round"/>`;
+    } else {
+        eyeSVG = `
+            <circle cx="33" cy="43" r="4.5" fill="#00f5d4"/>
+            <circle cx="57" cy="43" r="4.5" fill="#00f5d4"/>
+        `;
+        mouthSVG = `<path d="M36,55 Q45,61 54,55" fill="none" stroke="#00f5d4" stroke-width="3" stroke-linecap="round"/>`;
+    }
+
+    el.innerHTML = `
+        <svg viewBox="0 0 90 90" width="100%" height="100%">
+            <!-- Antenna -->
+            <line x1="45" y1="18" x2="45" y2="8" stroke="#d97706" stroke-width="3"/>
+            <circle cx="45" cy="7" r="4.5" fill="${antennaGlow}"/>
+            <!-- Explorer Hat -->
+            <ellipse cx="45" cy="23" rx="34" ry="7" fill="#b45309" stroke="#fde047" stroke-width="1.5"/>
+            <path d="M23,23 Q45,8 67,23 Z" fill="#d97706" stroke="#fde047" stroke-width="1.5"/>
+            <!-- Robot Head -->
+            <rect x="18" y="25" width="54" height="44" rx="14" fill="#1e293b" stroke="#f59e0b" stroke-width="2.5"/>
+            <!-- Visor -->
+            <rect x="23" y="31" width="44" height="32" rx="9" fill="#091122"/>
+            ${eyeSVG}
+            ${mouthSVG}
+            <!-- Ears -->
+            <rect x="11" y="38" width="6" height="16" rx="3" fill="#d97706"/>
+            <rect x="73" y="38" width="6" height="16" rx="3" fill="#d97706"/>
+            <!-- Body Collar -->
+            <path d="M28,72 L62,72 L68,84 L22,84 Z" fill="#0d9488" stroke="#5eead4" stroke-width="1.5"/>
+        </svg>
+    `;
+}
+
+/**
+ * ============================================================================
+ * 4. MATHEMATICAL 3D & VECTOR SVG GEOMETRY RENDERERS
+ * ============================================================================
+ */
+function getQ1ShapeSVG(type) {
+    if (type === 'cube') {
+        // A. Hình lập phương
+        return `
+        <svg viewBox="0 0 180 140" width="150" height="115">
+            <!-- Back hidden edges -->
+            <line x1="65" y1="25" x2="65" y2="95" stroke="#64748b" stroke-width="2" stroke-dasharray="5,4"/>
+            <line x1="65" y1="95" x2="40" y2="120" stroke="#64748b" stroke-width="2" stroke-dasharray="5,4"/>
+            <line x1="65" y1="95" x2="135" y2="95" stroke="#64748b" stroke-width="2" stroke-dasharray="5,4"/>
+            <!-- Visible faces -->
+            <polygon points="40,50 110,50 135,25 65,25" fill="rgba(56, 189, 248, 0.22)" stroke="#38bdf8" stroke-width="2.5" stroke-linejoin="round"/>
+            <polygon points="40,50 110,50 110,120 40,120" fill="rgba(56, 189, 248, 0.14)" stroke="#38bdf8" stroke-width="2.5" stroke-linejoin="round"/>
+            <polygon points="110,50 135,25 135,95 110,120" fill="rgba(56, 189, 248, 0.3)" stroke="#38bdf8" stroke-width="2.5" stroke-linejoin="round"/>
+        </svg>`;
+    } else if (type === 'tri-pyramid') {
+        // B. Hình chóp tam giác đều
+        return `
+        <svg viewBox="0 0 180 140" width="150" height="115">
+            <!-- Faces fill -->
+            <polygon points="90,16 35,106 105,124" fill="rgba(255, 215, 0, 0.22)"/>
+            <polygon points="90,16 105,124 148,96" fill="rgba(245, 158, 11, 0.34)"/>
+            <!-- Hidden base edge -->
+            <line x1="35" y1="106" x2="148" y2="96" stroke="#94a3b8" stroke-width="2" stroke-dasharray="5,4"/>
+            <!-- Visible edges -->
+            <polygon points="90,16 35,106 105,124" fill="none" stroke="#ffd700" stroke-width="2.5" stroke-linejoin="round"/>
+            <line x1="90" y1="16" x2="148" y2="96" stroke="#ffd700" stroke-width="2.5"/>
+            <line x1="105" y1="124" x2="148" y2="96" stroke="#ffd700" stroke-width="2.5"/>
+        </svg>`;
+    } else if (type === 'tri-prism') {
+        // C. Hình lăng trụ tam giác
+        return `
+        <svg viewBox="0 0 180 140" width="150" height="115">
+            <!-- Hidden back edges -->
+            <line x1="85" y1="22" x2="85" y2="92" stroke="#64748b" stroke-width="2" stroke-dasharray="5,4"/>
+            <line x1="42" y1="112" x2="85" y2="92" stroke="#64748b" stroke-width="2" stroke-dasharray="5,4"/>
+            <line x1="138" y1="112" x2="85" y2="92" stroke="#64748b" stroke-width="2" stroke-dasharray="5,4"/>
+            <!-- Front & Top -->
+            <polygon points="42,42 138,42 85,22" fill="rgba(168, 85, 247, 0.28)" stroke="#c084fc" stroke-width="2.5" stroke-linejoin="round"/>
+            <polygon points="42,42 138,42 138,112 42,112" fill="rgba(168, 85, 247, 0.16)" stroke="#c084fc" stroke-width="2.5" stroke-linejoin="round"/>
+        </svg>`;
+    } else {
+        // D. Hình chóp tứ giác đều
+        return `
+        <svg viewBox="0 0 180 140" width="150" height="115">
+            <!-- Hidden back edges -->
+            <line x1="90" y1="16" x2="65" y2="92" stroke="#64748b" stroke-width="2" stroke-dasharray="5,4"/>
+            <line x1="34" y1="114" x2="65" y2="92" stroke="#64748b" stroke-width="2" stroke-dasharray="5,4"/>
+            <line x1="146" y1="92" x2="65" y2="92" stroke="#64748b" stroke-width="2" stroke-dasharray="5,4"/>
+            <!-- Visible faces -->
+            <polygon points="90,16 34,114 114,114" fill="rgba(45, 212, 191, 0.18)" stroke="#2dd4bf" stroke-width="2.5" stroke-linejoin="round"/>
+            <polygon points="90,16 114,114 146,92" fill="rgba(45, 212, 191, 0.32)" stroke="#2dd4bf" stroke-width="2.5" stroke-linejoin="round"/>
+        </svg>`;
+    }
+}
+
+function getQ2DiagramSVG(highlightFace = -1) {
+    // Vertices: S(120, 22), A(42, 148), B(135, 174), C(202, 134)
+    const f1 = highlightFace === 0 ? 'rgba(0, 245, 212, 0.55)' : 'rgba(245, 158, 11, 0.18)';
+    const f2 = highlightFace === 1 ? 'rgba(255, 215, 0, 0.55)' : 'rgba(245, 158, 11, 0.28)';
+    const f3 = highlightFace === 2 ? 'rgba(244, 114, 182, 0.45)' : 'rgba(245, 158, 11, 0.08)';
+
+    return `
+    <svg viewBox="0 0 240 200" width="220" height="180">
+        <!-- Back face SAC -->
+        <polygon points="120,22 42,148 202,134" fill="${f3}"/>
+        <!-- Front Left Face SAB -->
+        <polygon points="120,22 42,148 135,174" fill="${f1}" stroke="#ffd700" stroke-width="2.5" stroke-linejoin="round"/>
+        <!-- Front Right Face SBC -->
+        <polygon points="120,22 135,174 202,134" fill="${f2}" stroke="#ffd700" stroke-width="2.5" stroke-linejoin="round"/>
+        <!-- Hidden AC -->
+        <line x1="42" y1="148" x2="202" y2="134" stroke="#94a3b8" stroke-width="2" stroke-dasharray="6,4"/>
+        <!-- Labels -->
+        <text x="115" y="16" fill="#ffd700" font-weight="900" font-size="15">S</text>
+        <text x="25" y="155" fill="#f8fafc" font-weight="800" font-size="14">A</text>
+        <text x="131" y="191" fill="#f8fafc" font-weight="800" font-size="14">B</text>
+        <text x="208" y="140" fill="#f8fafc" font-weight="800" font-size="14">C</text>
+    </svg>`;
+}
+
+function getQ3DiagramSVG(stage = 'none') {
+    // stage: 'none', 'vertices', 'edges', 'faces'
+    const vGlow = stage === 'vertices';
+    const eGlow = stage === 'edges';
+    const fGlow = stage === 'faces';
+
+    const faceFill1 = fGlow ? 'rgba(0, 245, 212, 0.45)' : 'rgba(245, 158, 11, 0.16)';
+    const faceFill2 = fGlow ? 'rgba(255, 215, 0, 0.45)' : 'rgba(245, 158, 11, 0.26)';
+    const edgeColor = eGlow ? '#00f5d4' : '#ffd700';
+    const edgeW = eGlow ? 4 : 2.5;
+
+    return `
+    <svg viewBox="0 0 240 200" width="220" height="180">
+        <!-- Faces -->
+        <polygon points="120,24 44,148 134,172" fill="${faceFill1}"/>
+        <polygon points="120,24 134,172 200,132" fill="${faceFill2}"/>
+        <!-- Hidden edge AC -->
+        <line x1="44" y1="148" x2="200" y2="132" stroke="${eGlow ? '#38bdf8' : '#94a3b8'}" stroke-width="${eGlow ? 3.5 : 2}" stroke-dasharray="6,4"/>
+        <!-- Visible Edges -->
+        <line x1="120" y1="24" x2="44" y2="148" stroke="${edgeColor}" stroke-width="${edgeW}"/>
+        <line x1="120" y1="24" x2="134" y2="172" stroke="${edgeColor}" stroke-width="${edgeW}"/>
+        <line x1="120" y1="24" x2="200" y2="132" stroke="${edgeColor}" stroke-width="${edgeW}"/>
+        <line x1="44" y1="148" x2="134" y2="172" stroke="${edgeColor}" stroke-width="${edgeW}"/>
+        <line x1="134" y1="172" x2="200" y2="132" stroke="${edgeColor}" stroke-width="${edgeW}"/>
+        <!-- 4 Vertices -->
+        ${[[120,24], [44,148], [134,172], [200,132]].map(([cx, cy]) => `
+            <circle cx="${cx}" cy="${cy}" r="${vGlow ? 8 : 4}" fill="${vGlow ? '#00f5d4' : '#ffd700'}" stroke="#ffffff" stroke-width="${vGlow ? 2 : 0}"/>
+        `).join('')}
+        <!-- Labels -->
+        <text x="115" y="16" fill="#ffd700" font-weight="900" font-size="15">S</text>
+        <text x="26" y="154" fill="#f8fafc" font-weight="800" font-size="14">A</text>
+        <text x="130" y="190" fill="#f8fafc" font-weight="800" font-size="14">B</text>
+        <text x="206" y="138" fill="#f8fafc" font-weight="800" font-size="14">C</text>
+    </svg>`;
+}
+
+function getQ4DiagramSVG() {
+    // S(120, 20), A(42, 146), B(130, 174), C(204, 132)
+    // Midpoint M of BC: ((130+204)/2, (174+132)/2) = (167, 153)
+    return `
+    <svg viewBox="0 0 250 205" width="230" height="185">
+        <polygon points="120,20 42,146 130,174" fill="rgba(245, 158, 11, 0.16)" stroke="#ffd700" stroke-width="2.5" stroke-linejoin="round"/>
+        <polygon points="120,20 130,174 204,132" fill="rgba(245, 158, 11, 0.26)" stroke="#ffd700" stroke-width="2.5" stroke-linejoin="round"/>
+        <line x1="42" y1="146" x2="204" y2="132" stroke="#94a3b8" stroke-width="2" stroke-dasharray="6,4"/>
+        
+        <!-- Slant height (Trung đoạn) SM on face SBC -->
+        <line x1="120" y1="20" x2="167" y2="153" stroke="#00f5d4" stroke-width="3"/>
+        <circle cx="167" cy="153" r="3.5" fill="#00f5d4"/>
+        <!-- Right angle symbol at M -->
+        <polyline points="163,142 172,138 175,148" fill="none" stroke="#00f5d4" stroke-width="1.8"/>
+
+        <!-- Dimension Labels -->
+        <rect x="148" y="68" width="48" height="22" rx="6" fill="#042f2e" stroke="#00f5d4" stroke-width="1.2"/>
+        <text x="172" y="83" text-anchor="middle" fill="#00f5d4" font-weight="900" font-size="13">5 cm</text>
+
+        <rect x="52" y="164" width="48" height="22" rx="6" fill="#451a03" stroke="#ffd700" stroke-width="1.2"/>
+        <text x="76" y="179" text-anchor="middle" fill="#ffd700" font-weight="900" font-size="13">6 cm</text>
+
+        <text x="115" y="15" fill="#ffd700" font-weight="900" font-size="14">S</text>
+        <text x="26" y="152" fill="#f8fafc" font-weight="800" font-size="14">A</text>
+        <text x="125" y="192" fill="#f8fafc" font-weight="800" font-size="14">B</text>
+        <text x="210" y="138" fill="#f8fafc" font-weight="800" font-size="14">C</text>
+    </svg>`;
+}
+
+function getQ5DiagramSVG(showNames = false) {
+    // S(125, 22), A(40, 152), B(132, 182), C(212, 140)
+    // Midpoint M of BC: ((132+212)/2, (182+140)/2) = (172, 161)
+    // Centroid O of ABC: ((40+132+212)/3, (152+182+140)/3) = (128, 158)
+    return `
+    <svg viewBox="0 0 255 215" width="235" height="195">
+        <!-- Faces -->
+        <polygon points="125,22 40,152 132,182" fill="rgba(245, 158, 11, 0.14)" stroke="#ffd700" stroke-width="2.4" stroke-linejoin="round"/>
+        <polygon points="125,22 132,182 212,140" fill="rgba(245, 158, 11, 0.24)" stroke="#ffd700" stroke-width="2.4" stroke-linejoin="round"/>
+        
+        <!-- Hidden base edge AC -->
+        <line x1="40" y1="152" x2="212" y2="140" stroke="#94a3b8" stroke-width="2" stroke-dasharray="5,4"/>
+        <!-- Hidden median AM passing through O -->
+        <line x1="40" y1="152" x2="172" y2="161" stroke="#94a3b8" stroke-width="1.8" stroke-dasharray="4,4"/>
+
+        <!-- Altitude SO (Hidden inside pyramid, color: #f43f5e Rose/Red) -->
+        <line x1="125" y1="22" x2="128" y2="158" stroke="#f43f5e" stroke-width="3" stroke-dasharray="5,3"/>
+        <circle cx="128" cy="158" r="3.5" fill="#f43f5e"/>
+
+        <!-- Slant height SM (On visible face SBC, color: #00f5d4 Turquoise) -->
+        <line x1="125" y1="22" x2="172" y2="161" stroke="#00f5d4" stroke-width="3"/>
+        <circle cx="172" cy="161" r="3.5" fill="#00f5d4"/>
+
+        <!-- Right angle symbol at M -->
+        <polyline points="168,150 177,146 180,156" fill="none" stroke="#00f5d4" stroke-width="1.6"/>
+        <!-- Right angle symbol at O -->
+        <polyline points="128,148 137,149 137,158" fill="none" stroke="#f43f5e" stroke-width="1.6"/>
+
+        <!-- Non-overlapping Vertex Labels -->
+        <text x="120" y="16" fill="#ffd700" font-weight="900" font-size="15">S</text>
+        <text x="23" y="157" fill="#f8fafc" font-weight="800" font-size="14">A</text>
+        <text x="126" y="200" fill="#f8fafc" font-weight="800" font-size="14">B</text>
+        <text x="218" y="145" fill="#f8fafc" font-weight="800" font-size="14">C</text>
+        <text x="114" y="172" fill="#fda4af" font-weight="900" font-size="13">O</text>
+        <text x="178" y="175" fill="#5eead4" font-weight="900" font-size="13">M</text>
+
+        ${showNames ? `
+            <rect x="6" y="34" width="96" height="20" rx="5" fill="rgba(244,63,94,0.25)" stroke="#f43f5e"/>
+            <text x="54" y="48" text-anchor="middle" fill="#fda4af" font-size="10.5" font-weight="800">SO: Đường cao</text>
+            <rect x="150" y="34" width="102" height="20" rx="5" fill="rgba(0,245,212,0.2)" stroke="#00f5d4"/>
+            <text x="201" y="48" text-anchor="middle" fill="#5eead4" font-size="10.5" font-weight="800">SM: Trung đoạn</text>
+        ` : ''}
+    </svg>`;
+}
+
+/**
+ * Interactive 3D Rotating Wireframe + Shaded Pyramid Renderer (for Victory & Discovery)
+ */
+function renderRotatingPyramid(svgEl, sides = 4, angleRad = 0.5) {
+    if (!svgEl) return;
+    const cx = 130, cy = 130;
+    const apex = { x: cx, y: 34 };
+    const rx = 74, ry = 28;
+    const baseY = 178;
+
+    const pts = [];
+    for (let i = 0; i < sides; i++) {
+        const theta = angleRad + (i * 2 * Math.PI) / sides;
+        pts.push({
+            x: cx + rx * Math.cos(theta),
+            y: baseY + ry * Math.sin(theta),
+            z: Math.sin(theta) // positive z is front
+        });
+    }
+
+    let svgHTML = '';
+    // Draw back edges first (dashed)
+    for (let i = 0; i < sides; i++) {
+        const p1 = pts[i];
+        const p2 = pts[(i + 1) % sides];
+        const isBack = (p1.z < -0.15 && p2.z < -0.15);
+        if (p1.z < -0.25) {
+            svgHTML += `<line x1="${apex.x}" y1="${apex.y}" x2="${p1.x.toFixed(1)}" y2="${p1.y.toFixed(1)}" stroke="#64748b" stroke-width="2" stroke-dasharray="5,4"/>`;
+        }
+        if (isBack) {
+            svgHTML += `<line x1="${p1.x.toFixed(1)}" y1="${p1.y.toFixed(1)}" x2="${p2.x.toFixed(1)}" y2="${p2.y.toFixed(1)}" stroke="#64748b" stroke-width="2" stroke-dasharray="5,4"/>`;
+        }
+    }
+
+    // Draw front faces & edges
+    const strokeCol = sides === 4 ? '#00f5d4' : '#ffd700';
+    for (let i = 0; i < sides; i++) {
+        const p1 = pts[i];
+        const p2 = pts[(i + 1) % sides];
+        if (p1.z >= -0.25 || p2.z >= -0.25) {
+            const shade = (p1.z + p2.z > 0) ? (sides === 4 ? 'rgba(0, 245, 212, 0.25)' : 'rgba(255, 215, 0, 0.25)') : 'rgba(245, 158, 11, 0.1)';
+            svgHTML += `<polygon points="${apex.x},${apex.y} ${p1.x.toFixed(1)},${p1.y.toFixed(1)} ${p2.x.toFixed(1)},${p2.y.toFixed(1)}" fill="${shade}" stroke="${strokeCol}" stroke-width="2.4" stroke-linejoin="round"/>`;
+        }
+    }
+
+    // Apex dot
+    svgHTML += `<circle cx="${apex.x}" cy="${apex.y}" r="4.5" fill="#ffffff"/>`;
+    svgEl.innerHTML = svgHTML;
+}
+
+/**
+ * ============================================================================
+ * 5. QUESTION DATA & STRICT CURRICULUM CONTENT
+ * ============================================================================
+ */
+const QUESTIONS = [
+    {
+        id: 1,
+        type: 'mcq-visual',
+        title: 'CÂU 1. TRUY TÌM HÌNH KHỐI',
+        prompt: 'Hình nào dưới đây là hình chóp tam giác đều?',
+        timeLimit: 25,
+        options: [
+            { key: 'A', shape: 'cube', name: 'Hình lập phương' },
+            { key: 'B', shape: 'tri-pyramid', name: 'Hình chóp tam giác đều' },
+            { key: 'C', shape: 'tri-prism', name: 'Hình lăng trụ tam giác' },
+            { key: 'D', shape: 'quad-pyramid', name: 'Hình chóp tứ giác đều' }
+        ],
+        correctKey: 'B',
+        explanation: 'Hình chóp tam giác đều có mặt đáy là tam giác đều và ba mặt bên là các tam giác cân bằng nhau, có chung đỉnh.',
+        hint: 'Hãy quan sát hình dạng mặt đáy và các mặt bên.'
+    },
+    {
+        id: 2,
+        type: 'mcq',
+        title: 'CÂU 2. BÍ MẬT CỦA NHỮNG MẶT BÊN',
+        prompt: 'Các mặt bên của hình chóp tam giác đều là những hình gì?',
+        timeLimit: 25,
+        options: [
+            { key: 'A', text: 'Ba tam giác vuông bằng nhau.' },
+            { key: 'B', text: 'Ba hình chữ nhật bằng nhau.' },
+            { key: 'C', text: 'Ba tam giác cân bằng nhau, có chung đỉnh.' },
+            { key: 'D', text: 'Ba tam giác đều bất kì.' }
+        ],
+        correctKey: 'C',
+        explanation: 'Ba mặt bên của hình chóp tam giác đều là ba tam giác cân bằng nhau, có chung đỉnh.',
+        hint: 'Hãy chú ý đến các cạnh bên và đỉnh chung của hình chóp.'
+    },
+    {
+        id: 3,
+        type: 'mcq',
+        title: 'CÂU 3. MẬT MÃ CẤU TRÚC',
+        prompt: 'Hình chóp tam giác đều có bao nhiêu đỉnh, bao nhiêu cạnh và bao nhiêu mặt?',
+        timeLimit: 25,
+        options: [
+            { key: 'A', text: '3 đỉnh, 6 cạnh, 4 mặt.' },
+            { key: 'B', text: '4 đỉnh, 4 cạnh, 6 mặt.' },
+            { key: 'C', text: '4 đỉnh, 8 cạnh, 5 mặt.' },
+            { key: 'D', text: '4 đỉnh, 6 cạnh, 4 mặt.' }
+        ],
+        correctKey: 'D',
+        explanation: 'Hình chóp tam giác đều gồm 4 đỉnh (1 đỉnh chóp, 3 đỉnh đáy), 6 cạnh (3 cạnh đáy, 3 cạnh bên) và 4 mặt (1 mặt đáy, 3 mặt bên).',
+        hint: 'Hãy đếm riêng các đỉnh, cạnh đáy, cạnh bên và các mặt của hình chóp.'
+    },
+    {
+        id: 4,
+        type: 'mcq',
+        title: 'CÂU 4. NĂNG LƯỢNG HÌNH HỌC',
+        prompt: 'Một hình chóp tam giác đều có cạnh đáy dài 6 cm và trung đoạn dài 5 cm. Diện tích xung quanh của hình chóp bằng bao nhiêu?',
+        timeLimit: 25,
+        options: [
+            { key: 'A', text: '45 cm².' },
+            { key: 'B', text: '90 cm².' },
+            { key: 'C', text: '30 cm².' },
+            { key: 'D', text: '15 cm².' }
+        ],
+        correctKey: 'A',
+        explanation: 'Nửa chu vi đáy: p = (3 × 6) : 2 = 9 cm. Diện tích xung quanh: Sₓq = p × d = 9 × 5 = 45 cm².',
+        hint: 'Hãy lấy nửa chu vi đáy nhân với trung đoạn.'
+    },
+    {
+        id: 5,
+        type: 'tf',
+        title: 'CÂU 5. MẬT MÃ TỐI THƯỢNG',
+        prompt: 'Cho hình chóp tam giác đều S.ABC có O là tâm của tam giác đều ABC, M là trung điểm của BC. Quan sát hình vẽ và xác định các khẳng định sau đúng hay sai.',
+        timeLimit: 50,
+        statements: [
+            { id: 'a', text: 'a) Mặt đáy ABC là tam giác đều.', answer: true },
+            { id: 'b', text: 'b) SA, SB, SC là các cạnh bên bằng nhau.', answer: true },
+            { id: 'c', text: 'c) SO là trung đoạn của hình chóp.', answer: false },
+            { id: 'd', text: 'd) SM là trung đoạn của hình chóp.', answer: true }
+        ],
+        explanation: 'SO là đường cao của hình chóp, SM là trung đoạn của hình chóp vì M là trung điểm của BC và SM vuông góc với BC trong mặt bên SBC.',
+        hint: 'Quan sát đoạn thẳng từ đỉnh S vuông góc xuống tâm đáy O và đoạn thẳng từ S vuông góc xuống trung điểm M của cạnh đáy BC.'
+    }
+];
+
+const PRAISE_MESSAGES = [
+    '“Chính xác! Mật mã đã được giải!”',
+    '“Tuyệt vời! Năng lượng đã được kích hoạt!”',
+    '“Xuất sắc! Bạn đang tiến gần kho báu!”',
+    '“Kiến trúc sư tài ba, hãy tiếp tục!”'
+];
+
+const ENCOURAGE_MESSAGES = [
+    '“Suýt đúng rồi! Hãy quan sát lại nhé!”',
+    '“Mật mã chưa chính xác. Bạn vẫn còn cơ hội!”',
+    '“Đừng bỏ cuộc! Hãy sử dụng gợi ý!”'
+];
+
+/**
+ * ============================================================================
+ * 6. GAME STATE & CORE CONTROLLER
+ * ============================================================================
+ */
+let gameState = {
+    screen: 'home',
+    currentQ: 0,
+    score: 0,
+    locksUnlocked: [false, false, false, false, false],
+    firstTryCorrectCount: 0,
+    totalElapsedSeconds: 0,
+    elapsedInterval: null,
+
+    // Per-question state
+    attemptsOnCurrentQ: 0,
+    qCompleted: false,
+    selectedMcqKey: null,
+
+    // Q5 True/False specific state
+    tfChoices: [null, null, null, null],
+    tfLockedCorrect: [false, false, false, false],
+    tfAttemptedRows: [false, false, false, false],
+
+    // Timer state
+    timeLeft: 25,
+    maxTime: 25,
+    timerInterval: null,
+    timerEnabled: true,
+    paused: false,
+    feedbackActive: false,
+
+    // Animations
+    q2HighlightInterval: null,
+    q3HighlightInterval: null,
+    rotationAngle: 0.5,
+    spinTri: true,
+    spinQuad: true
+};
+
+let pendingConfirmType = null;
+
+// Screen Switcher
+function switchScreen(target) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById(`screen-${target}`).classList.add('active');
+    gameState.screen = target;
+}
+
+function toggleFullscreen() {
+    sound.playClick();
+    if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(() => {});
+    } else {
+        document.exitFullscreen().catch(() => {});
+    }
+}
+
+function toggleAudio() {
+    const isOn = sound.toggle();
+    sound.playClick();
+    document.getElementById('home-btn-sound').textContent = isOn ? '🔊 Âm thanh: BẬT' : '🔇 Âm thanh: TẮT';
+    document.getElementById('hud-btn-mute').textContent = isOn ? '🔊' : '🔇';
+}
+
+function changeVolume(val) {
+    sound.setVolume(Number(val));
+}
+
+function openInstructions() {
+    sound.playClick();
+    document.getElementById('modal-instructions').classList.add('active');
+}
+
+function closeInstructions() {
+    sound.playClick();
+    document.getElementById('modal-instructions').classList.remove('active');
+}
+
+function confirmAction(type) {
+    sound.playClick();
+    pendingConfirmType = type;
+    const titleEl = document.getElementById('confirm-title');
+    const msgEl = document.getElementById('confirm-message');
+    if (type === 'home') {
+        titleEl.textContent = 'QUAY VỀ TRANG CHỦ?';
+        msgEl.textContent = 'Bạn có chắc chắn muốn thoát về trang chủ? Điểm số và các ổ khóa đã mở sẽ không được lưu.';
+    } else {
+        titleEl.textContent = 'CHƠI LẠI TỪ ĐẦU?';
+        msgEl.textContent = 'Bạn có chắc chắn muốn đặt lại toàn bộ điểm số, thời gian và 5 ổ khóa để chơi lại từ đầu?';
+    }
+    document.getElementById('modal-confirm').classList.add('active');
+}
+
+function closeConfirm() {
+    sound.playClick();
+    document.getElementById('modal-confirm').classList.remove('active');
+    pendingConfirmType = null;
+}
+
+document.getElementById('confirm-ok-btn').addEventListener('click', () => {
+    const action = pendingConfirmType;
+    closeConfirm();
+    if (action === 'home') {
+        goHomeDirect();
+    } else if (action === 'restart') {
+        restartDirect();
+    }
+});
+
+function goHomeDirect() {
+    stopAllTimers();
+    sound.stopBgm();
+    switchScreen('home');
+}
+
+function restartDirect() {
+    startGame();
+}
+
+function startGame() {
+    sound.init();
+    sound.playClick();
+    stopAllTimers();
+
+    gameState = {
+        ...gameState,
+        screen: 'game',
+        currentQ: 0,
+        score: 0,
+        locksUnlocked: [false, false, false, false, false],
+        firstTryCorrectCount: 0,
+        totalElapsedSeconds: 0,
+        attemptsOnCurrentQ: 0,
+        qCompleted: false,
+        selectedMcqKey: null,
+        tfChoices: [null, null, null, null],
+        tfLockedCorrect: [false, false, false, false],
+        tfAttemptedRows: [false, false, false, false],
+        paused: false,
+        feedbackActive: false
+    };
+
+    // Reset HUD & Vault UI
+    document.getElementById('hud-score').textContent = '0';
+    document.getElementById('hud-progress-bar').style.width = '0%';
+    document.getElementById('hud-progress-pct').textContent = '0%';
+    document.getElementById('locks-opened-count').textContent = '0 / 5';
+    document.getElementById('btn-pause').textContent = '⏸ Tạm dừng';
+    document.getElementById('modal-pause').classList.remove('active');
+
+    for (let i = 0; i < 5; i++) {
+        const node = document.getElementById(`lock-node-${i}`);
+        node.className = i === 0 ? 'lock-node active-lock' : 'lock-node';
+        document.getElementById(`lock-icon-${i}`).textContent = `🔒 ${i + 1}`;
+    }
+
+    switchScreen('game');
+    sound.startBgm(false);
+
+    // Track total play duration
+    gameState.elapsedInterval = setInterval(() => {
+        if (!gameState.paused && gameState.screen === 'game') {
+            gameState.totalElapsedSeconds++;
+        }
+    }, 1000);
+
+    loadQuestion(0);
+}
+
+function stopAllTimers() {
+    if (gameState.timerInterval) clearInterval(gameState.timerInterval);
+    if (gameState.elapsedInterval) clearInterval(gameState.elapsedInterval);
+    if (gameState.q2HighlightInterval) clearInterval(gameState.q2HighlightInterval);
+    if (gameState.q3HighlightInterval) clearInterval(gameState.q3HighlightInterval);
+}
+
+/**
+ * ============================================================================
+ * 7. QUESTION RENDERING & INTERACTION LOGIC
+ * ============================================================================
+ */
+function loadQuestion(index) {
+    if (gameState.q2HighlightInterval) clearInterval(gameState.q2HighlightInterval);
+    if (gameState.q3HighlightInterval) clearInterval(gameState.q3HighlightInterval);
+
+    gameState.currentQ = index;
+    gameState.attemptsOnCurrentQ = 0;
+    gameState.qCompleted = false;
+    gameState.selectedMcqKey = null;
+    gameState.feedbackActive = false;
+
+    const q = QUESTIONS[index];
+
+    // Special effect for Question 5
+    const finalBanner = document.getElementById('final-banner');
+    if (q.id === 5) {
+        finalBanner.style.display = 'block';
+        sound.startBgm(true);
+    } else {
+        finalBanner.style.display = 'none';
+    }
+
+    // Highlight active lock
+    for (let i = 0; i < 5; i++) {
+        const node = document.getElementById(`lock-node-${i}`);
+        if (!gameState.locksUnlocked[i]) {
+            node.classList.toggle('active-lock', i === index);
+        }
+    }
+
+    document.getElementById('hud-q-counter').textContent = `MẬT MÃ ${q.id} / 5`;
+    document.getElementById('q-title-tag').textContent = q.title;
+    document.getElementById('q-prompt-text').textContent = q.prompt;
+    document.getElementById('timeout-notice').style.display = 'none';
+
+    renderGuideAvatar('game-guide-avatar', 'neutral');
+    document.getElementById('feedback-heading').textContent = `Thử thách Ổ khóa số ${q.id}`;
+    document.getElementById('feedback-heading').style.color = 'var(--gold-bright)';
+
+    const body = document.getElementById('q-body-container');
+    const actions = document.getElementById('feedback-actions');
+    actions.innerHTML = '';
+
+    if (q.type === 'mcq-visual') {
+        document.getElementById('feedback-detail').textContent = 'Quan sát kỹ 4 mô hình hình học và chọn đáp án đúng (A, B, C hoặc D).';
+        body.innerHTML = `
+            <div class="grid-4-visuals">
+                ${q.options.map(opt => `
+                    <div class="option-card visual-card" id="opt-${opt.key}" onclick="selectMcqOption('${opt.key}')">
+                        <span class="option-letter">${opt.key}</span>
+                        ${getQ1ShapeSVG(opt.shape)}
+                        <span class="visual-reveal-label" id="reveal-${opt.key}">${opt.name}</span>
+                        <span class="status-stamp" id="stamp-${opt.key}"></span>
+                    </div>
+                `).join('')}
+            </div>
+        `;
+        actions.innerHTML = `<button class="btn btn-primary-gold" id="btn-check-mcq" onclick="submitMcq()" disabled style="opacity:0.5;">🔍 KIỂM TRA ĐÁP ÁN</button>`;
+    } else if (q.type === 'mcq') {
+        document.getElementById('feedback-detail').textContent = 'Chọn một phương án trả lời rồi nhấn Kiểm tra đáp án.';
+        let diagramHTML = '';
+        let captionText = 'Hình chóp tam giác đều S.ABC';
+        if (q.id === 2) diagramHTML = getQ2DiagramSVG(-1);
+        if (q.id === 3) diagramHTML = getQ3DiagramSVG('none');
+        if (q.id === 4) {
+            diagramHTML = getQ4DiagramSVG();
+            captionText = 'Cạnh đáy = 6 cm | Trung đoạn = 5 cm';
+        }
+
+        body.innerHTML = `
+            <div class="split-diagram-mcq">
+                <div class="diagram-stage" id="mcq-diagram-box">
+                    ${diagramHTML}
+                    <div class="diagram-caption" id="mcq-diagram-caption">${captionText}</div>
+                </div>
+                <div class="options-2x2">
+                    ${q.options.map(opt => `
+                        <div class="option-card" id="opt-${opt.key}" onclick="selectMcqOption('${opt.key}')">
+                            <span class="option-letter">${opt.key}</span>
+                            <span class="option-text">${opt.text}</span>
+                            <span class="status-stamp" id="stamp-${opt.key}"></span>
+                        </div>
+                    `).join('')}
+                </div>
+            </div>
+        `;
+        actions.innerHTML = `<button class="btn btn-primary-gold" id="btn-check-mcq" onclick="submitMcq()" disabled style="opacity:0.5;">🔍 KIỂM TRA ĐÁP ÁN</button>`;
+    } else if (q.type === 'tf') {
+        gameState.tfChoices = [null, null, null, null];
+        gameState.tfLockedCorrect = [false, false, false, false];
+        gameState.tfAttemptedRows = [false, false, false, false];
+
+        document.getElementById('feedback-detail').textContent = 'Chọn ĐÚNG hoặc SAI cho cả 4 khẳng định (a, b, c, d), sau đó nhấn Xác nhận mật mã.';
+        body.innerHTML = `
+            <div class="split-tf-layout">
+                <div class="tf-diagram-col" id="tf-diagram-box">
+                    ${getQ5DiagramSVG(false)}
+                    <div class="tf-legend">
+                        <span style="color:#fda4af;">--- Đoạn SO</span>
+                        <span style="color:#5eead4;">— Đoạn SM</span>
+                    </div>
+                </div>
+                <div class="tf-statements-col">
+                    ${q.statements.map((st, idx) => `
+                        <div class="tf-row" id="tf-row-${idx}">
+                            <span class="tf-statement-text">${st.text}</span>
+                            <div class="tf-controls">
+                                <button class="tf-btn" id="tf-btn-${idx}-true" onclick="selectTf(${idx}, true)">ĐÚNG</button>
+                                <button class="tf-btn" id="tf-btn-${idx}-false" onclick="selectTf(${idx}, false)">SAI</button>
+                                <span class="tf-mark" id="tf-mark-${idx}"></span>
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+            </div>
+        `;
+        actions.innerHTML = `<button class="btn btn-primary-gold" id="btn-confirm-tf" onclick="submitTf()" disabled style="opacity:0.5;">🔐 XÁC NHẬN MẬT MÃ</button>`;
+    }
+
+    startQuestionTimer(q.timeLimit);
+}
+
+// MCQ Selection (Click or Keyboard A, B, C, D)
+function selectMcqOption(key) {
+    if (gameState.qCompleted || gameState.paused) return;
+    const card = document.getElementById(`opt-${key}`);
+    if (!card || card.classList.contains('disabled')) return;
+
+    sound.playClick();
+    gameState.selectedMcqKey = key;
+
+    document.querySelectorAll('.option-card').forEach(c => {
+        if (!c.classList.contains('wrong')) {
+            c.style.borderColor = 'rgba(148, 163, 184, 0.35)';
+            c.style.boxShadow = 'none';
+        }
+    });
+
+    card.style.borderColor = '#ffd700';
+    card.style.boxShadow = '0 0 22px rgba(255, 215, 0, 0.45)';
+
+    const checkBtn = document.getElementById('btn-check-mcq');
+    if (checkBtn) {
+        checkBtn.disabled = false;
+        checkBtn.style.opacity = '1';
+    }
+}
+
+function submitMcq() {
+    if (gameState.qCompleted || !gameState.selectedMcqKey) return;
+    const q = QUESTIONS[gameState.currentQ];
+    const chosen = gameState.selectedMcqKey;
+    const card = document.getElementById(`opt-${chosen}`);
+    const stamp = document.getElementById(`stamp-${chosen}`);
+
+    gameState.attemptsOnCurrentQ++;
+    gameState.feedbackActive = true; // Pause countdown during feedback
+
+    if (chosen === q.correctKey) {
+        // CORRECT!
+        gameState.qCompleted = true;
+        card.classList.add('correct', 'disabled');
+        stamp.textContent = '✅';
+
+        const earned = gameState.attemptsOnCurrentQ === 1 ? 200 : 100;
+        if (gameState.attemptsOnCurrentQ === 1) gameState.firstTryCorrectCount++;
+        addScore(earned);
+
+        sound.playCorrect();
+        renderGuideAvatar('game-guide-avatar', 'happy');
+
+        const praise = PRAISE_MESSAGES[gameState.currentQ % PRAISE_MESSAGES.length];
+        document.getElementById('feedback-heading').textContent = `${praise} (+${earned} điểm)`;
+        document.getElementById('feedback-heading').style.color = 'var(--turquoise)';
+        document.getElementById('feedback-detail').textContent = q.explanation;
+
+        // Post-correct visual animations per question
+        if (q.id === 1) {
+            q.options.forEach(o => document.getElementById(`reveal-${o.key}`).classList.add('shown'));
+        } else if (q.id === 2) {
+            let faceIdx = 0;
+            const box = document.getElementById('mcq-diagram-box');
+            const cap = document.getElementById('mcq-diagram-caption');
+            gameState.q2HighlightInterval = setInterval(() => {
+                box.innerHTML = `${getQ2DiagramSVG(faceIdx)}<div class="diagram-caption">Mặt bên thứ ${faceIdx + 1}: Tam giác cân</div>`;
+                faceIdx = (faceIdx + 1) % 3;
+            }, 900);
+        } else if (q.id === 3) {
+            const stages = [
+                { key: 'vertices', text: '✨ 4 ĐỈNH: S, A, B, C' },
+                { key: 'edges', text: '✨ 6 CẠNH: SA, SB, SC, AB, BC, CA' },
+                { key: 'faces', text: '✨ 4 MẶT: Đáy ABC và 3 mặt bên' }
+            ];
+            let sIdx = 0;
+            const box = document.getElementById('mcq-diagram-box');
+            gameState.q3HighlightInterval = setInterval(() => {
+                const st = stages[sIdx];
+                box.innerHTML = `${getQ3DiagramSVG(st.key)}<div class="diagram-caption">${st.text}</div>`;
+                sIdx = (sIdx + 1) % stages.length;
+            }, 1100);
+        }
+
+        triggerGemFlightAndUnlock(gameState.currentQ);
+
+        document.getElementById('feedback-actions').innerHTML = `
+            <button class="btn btn-primary-gold" onclick="nextQuestion()">TIẾP TỤC ➔</button>
+        `;
+    } else {
+        // WRONG!
+        sound.playWrong();
+        card.classList.add('wrong', 'disabled');
+        stamp.textContent = '❌';
+        gameState.selectedMcqKey = null;
+
+        renderGuideAvatar('game-guide-avatar', 'encourage');
+        const enc = ENCOURAGE_MESSAGES[(gameState.attemptsOnCurrentQ - 1) % ENCOURAGE_MESSAGES.length];
+        document.getElementById('feedback-heading').textContent = enc;
+        document.getElementById('feedback-heading').style.color = '#fca5a5';
+        document.getElementById('feedback-detail').textContent = `💡 Gợi ý: ${q.hint}`;
+
+        document.getElementById('feedback-actions').innerHTML = `
+            <button class="btn btn-turquoise" onclick="retryMcq()">🔄 THỬ LẠI</button>
+        `;
+    }
+}
+
+function retryMcq() {
+    sound.playClick();
+    gameState.feedbackActive = false; // Resume timer
+    renderGuideAvatar('game-guide-avatar', 'neutral');
+    document.getElementById('feedback-heading').textContent = 'Hãy chọn lại phương án chính xác!';
+    document.getElementById('feedback-heading').style.color = 'var(--gold-bright)';
+    document.getElementById('feedback-actions').innerHTML = `
+        <button class="btn btn-primary-gold" id="btn-check-mcq" onclick="submitMcq()" disabled style="opacity:0.5;">🔍 KIỂM TRA ĐÁP ÁN</button>
+    `;
+}
+
+// Q5 True/False Logic
+function selectTf(rowIdx, val) {
+    if (gameState.qCompleted || gameState.paused || gameState.tfLockedCorrect[rowIdx]) return;
+    sound.playClick();
+    gameState.tfChoices[rowIdx] = val;
+
+    const btnT = document.getElementById(`tf-btn-${rowIdx}-true`);
+    const btnF = document.getElementById(`tf-btn-${rowIdx}-false`);
+    btnT.classList.toggle('selected-true', val === true);
+    btnF.classList.toggle('selected-false', val === false);
+
+    // Enable Confirm button only when all 4 rows have selections
+    const allChosen = gameState.tfChoices.every(c => c !== null);
+    const confirmBtn = document.getElementById('btn-confirm-tf');
+    if (confirmBtn) {
+        confirmBtn.disabled = !allChosen;
+        confirmBtn.style.opacity = allChosen ? '1' : '0.5';
+    }
+}
+
+function submitTf() {
+    const q = QUESTIONS[4];
+    if (gameState.tfChoices.some(c => c === null)) return;
+
+    gameState.feedbackActive = true;
+    let newlyEarned = 0;
+    let correctCount = 0;
+
+    q.statements.forEach((st, idx) => {
+        const rowEl = document.getElementById(`tf-row-${idx}`);
+        const markEl = document.getElementById(`tf-mark-${idx}`);
+        const btnT = document.getElementById(`tf-btn-${idx}-true`);
+        const btnF = document.getElementById(`tf-btn-${idx}-false`);
+
+        if (gameState.tfLockedCorrect[idx]) {
+            correctCount++;
+            return;
+        }
+
+        const isRight = gameState.tfChoices[idx] === st.answer;
+        if (isRight) {
+            correctCount++;
+            gameState.tfLockedCorrect[idx] = true;
+            rowEl.classList.remove('row-wrong');
+            rowEl.classList.add('row-correct');
+            markEl.textContent = '✅';
+            btnT.disabled = true;
+            btnF.disabled = true;
+
+            // 50 pts if right on first attempt for this statement, 25 pts if after retry
+            newlyEarned += !gameState.tfAttemptedRows[idx] ? 50 : 25;
+        } else {
+            gameState.tfAttemptedRows[idx] = true;
+            rowEl.classList.remove('row-wrong');
+            void rowEl.offsetWidth; // trigger reflow for animation
+            rowEl.classList.add('row-wrong');
+            markEl.textContent = '❌';
+        }
+    });
+
+    if (newlyEarned > 0) {
+        addScore(newlyEarned);
+    }
+
+    if (correctCount === 4) {
+        // All 4 statements solved!
+        gameState.qCompleted = true;
+        if (gameState.tfAttemptedRows.every(a => !a)) {
+            gameState.firstTryCorrectCount++;
+        }
+        sound.playCorrect();
+        renderGuideAvatar('game-guide-avatar', 'happy');
+
+        // Reveal labels on Q5 diagram
+        document.getElementById('tf-diagram-box').innerHTML = `
+            ${getQ5DiagramSVG(true)}
+            <div class="tf-legend">
+                <span style="color:#fda4af;">--- Đường cao SO</span>
+                <span style="color:#5eead4;">— Trung đoạn SM</span>
+            </div>
+        `;
+
+        document.getElementById('feedback-heading').textContent = `🎉 Xuất sắc! Bạn đã trả lời chính xác 4/4 ý! (+${newlyEarned} điểm)`;
+        document.getElementById('feedback-heading').style.color = 'var(--turquoise)';
+        document.getElementById('feedback-detail').textContent = q.explanation;
+
+        triggerGemFlightAndUnlock(4);
+
+        document.getElementById('feedback-actions').innerHTML = `
+            <button class="btn btn-primary-gold" onclick="nextQuestion()">MỞ CÁNH CỬA BÍ MẬT ➔</button>
+        `;
+    } else {
+        // Partial match: keep correct ones locked, allow retrying wrong ones
+        sound.playWrong();
+        renderGuideAvatar('game-guide-avatar', 'encourage');
+        document.getElementById('feedback-heading').textContent = `Đã chính xác ${correctCount}/4 ý! Hãy thử lại các ý chưa đúng.`;
+        document.getElementById('feedback-heading').style.color = '#fca5a5';
+        document.getElementById('feedback-detail').textContent = `💡 Gợi ý: ${q.hint}`;
+
+        document.getElementById('feedback-actions').innerHTML = `
+            <button class="btn btn-turquoise" onclick="retryTf()">🔄 THỬ LẠI Ý CHƯA ĐÚNG</button>
+        `;
+    }
+}
+
+function retryTf() {
+    sound.playClick();
+    gameState.feedbackActive = false;
+    const q = QUESTIONS[4];
+    q.statements.forEach((_, idx) => {
+        if (!gameState.tfLockedCorrect[idx]) {
+            gameState.tfChoices[idx] = null;
+            document.getElementById(`tf-row-${idx}`).classList.remove('row-wrong');
+            document.getElementById(`tf-mark-${idx}`).textContent = '';
+            document.getElementById(`tf-btn-${idx}-true`).classList.remove('selected-true');
+            document.getElementById(`tf-btn-${idx}-false`).classList.remove('selected-false');
+        }
+    });
+
+    renderGuideAvatar('game-guide-avatar', 'neutral');
+    document.getElementById('feedback-heading').textContent = 'Các ý đúng đã được giữ nguyên. Hãy chọn lại ý chưa đúng!';
+    document.getElementById('feedback-heading').style.color = 'var(--gold-bright)';
+    document.getElementById('feedback-actions').innerHTML = `
+        <button class="btn btn-primary-gold" id="btn-confirm-tf" onclick="submitTf()" disabled style="opacity:0.5;">🔐 XÁC NHẬN MẬT MÃ</button>
+    `;
+}
+
+function addScore(pts) {
+    gameState.score += pts;
+    document.getElementById('hud-score').textContent = gameState.score.toLocaleString('vi-VN');
+}
+
+function triggerGemFlightAndUnlock(lockIndex) {
+    gameState.locksUnlocked[lockIndex] = true;
+    const unlockedTotal = gameState.locksUnlocked.filter(Boolean).length;
+    const pct = unlockedTotal * 20;
+
+    document.getElementById('hud-progress-bar').style.width = `${pct}%`;
+    document.getElementById('hud-progress-pct').textContent = `${pct}%`;
+    document.getElementById('locks-opened-count').textContent = `${unlockedTotal} / 5`;
+
+    const arenaRect = document.getElementById('game-arena').getBoundingClientRect();
+    const targetGem = document.getElementById(`gem-${lockIndex}`);
+    const targetRect = targetGem.getBoundingClientRect();
+
+    const flyer = document.getElementById('flying-gem');
+    flyer.style.transition = 'none';
+    flyer.style.left = `${arenaRect.left + arenaRect.width / 2 - 18}px`;
+    flyer.style.top = `${arenaRect.top + arenaRect.height / 2 - 18}px`;
+    flyer.style.display = 'block';
+    flyer.style.transform = 'scale(1.4)';
+
+    requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+            flyer.style.transition = 'all 0.7s cubic-bezier(0.22, 1, 0.36, 1)';
+            flyer.style.left = `${targetRect.left + targetRect.width / 2 - 18}px`;
+            flyer.style.top = `${targetRect.top + targetRect.height / 2 - 18}px`;
+            flyer.style.transform = 'scale(0.85)';
+        });
+    });
+
+    setTimeout(() => {
+        flyer.style.display = 'none';
+        const node = document.getElementById(`lock-node-${lockIndex}`);
+        node.classList.remove('active-lock');
+        node.classList.add('unlocked');
+        document.getElementById(`lock-icon-${lockIndex}`).textContent = `🔓 ${lockIndex + 1}`;
+    }, 720);
+}
+
+function nextQuestion() {
+    sound.playClick();
+    if (gameState.currentQ < QUESTIONS.length - 1) {
+        loadQuestion(gameState.currentQ + 1);
+    } else if (gameState.locksUnlocked.every(Boolean)) {
+        showVictoryScreen();
+    }
+}
+
+/**
+ * ============================================================================
+ * 8. COUNTDOWN TIMER SYSTEM (25s Q1-4, 50s Q5, Pause/Resume/Toggle)
+ * ============================================================================
+ */
+function startQuestionTimer(seconds) {
+    if (gameState.timerInterval) clearInterval(gameState.timerInterval);
+    gameState.maxTime = seconds;
+    gameState.timeLeft = seconds;
+    updateTimerUI();
+
+    gameState.timerInterval = setInterval(() => {
+        if (!gameState.timerEnabled || gameState.paused || gameState.feedbackActive || gameState.qCompleted || gameState.screen !== 'game') {
+            return;
+        }
+
+        if (gameState.timeLeft > 0) {
+            gameState.timeLeft--;
+            updateTimerUI();
+
+            if (gameState.timeLeft <= 5 && gameState.timeLeft > 0) {
+                sound.playTick();
+            }
+
+            if (gameState.timeLeft === 0) {
+                document.getElementById('timeout-notice').style.display = 'inline-block';
+            }
+        }
+    }, 1000);
+}
+
+function updateTimerUI() {
+    const widget = document.getElementById('timer-widget');
+    const ring = document.getElementById('timer-ring');
+    const text = document.getElementById('timer-text');
+
+    if (!gameState.timerEnabled) {
+        text.textContent = '∞';
+        ring.style.strokeDashoffset = 0;
+        widget.classList.remove('timer-warning', 'timer-danger');
+        return;
+    }
+
+    text.textContent = gameState.timeLeft;
+    const circumference = 138.23;
+    const offset = circumference * (1 - gameState.timeLeft / gameState.maxTime);
+    ring.style.strokeDashoffset = offset;
+
+    widget.classList.remove('timer-warning', 'timer-danger');
+    if (gameState.timeLeft <= 5) {
+        widget.classList.add('timer-danger');
+    } else if (gameState.timeLeft <= 10) {
+        widget.classList.add('timer-warning');
+    }
+}
+
+function toggleTimerEnabled() {
+    sound.playClick();
+    gameState.timerEnabled = !gameState.timerEnabled;
+    document.getElementById('btn-timer-toggle').textContent = gameState.timerEnabled ? '⏱ Bật' : '⏱ Tắt';
+    updateTimerUI();
+}
+
+function togglePause() {
+    sound.playClick();
+    gameState.paused = !gameState.paused;
+    const modal = document.getElementById('modal-pause');
+    const btn = document.getElementById('btn-pause');
+
+    if (gameState.paused) {
+        modal.classList.add('active');
+        btn.textContent = '▶ Tiếp tục';
+    } else {
+        modal.classList.remove('active');
+        btn.textContent = '⏸ Tạm dừng';
+    }
+}
+
+/**
+ * ============================================================================
+ * 9. VICTORY & LESSON DISCOVERY SCREENS
+ * ============================================================================
+ */
+function showVictoryScreen() {
+    stopAllTimers();
+    switchScreen('victory');
+    sound.playDoorAndVictory();
+
+    // Animate Stone Doors parting
+    const leftDoor = document.getElementById('vic-door-left');
+    const rightDoor = document.getElementById('vic-door-right');
+    leftDoor.classList.remove('open');
+    rightDoor.classList.remove('open');
+
+    setTimeout(() => {
+        leftDoor.classList.add('open');
+        rightDoor.classList.add('open');
+    }, 250);
+
+    // Populate Stats
+    document.getElementById('vic-score').textContent = `${gameState.score.toLocaleString('vi-VN')} / 1.000`;
+    const mins = String(Math.floor(gameState.totalElapsedSeconds / 60)).padStart(2, '0');
+    const secs = String(gameState.totalElapsedSeconds % 60).padStart(2, '0');
+    document.getElementById('vic-time').textContent = `${mins}:${secs}`;
+    document.getElementById('vic-first-try').textContent = `${gameState.firstTryCorrectCount} / 5`;
+
+    let rank = 'NHÀ THÁM HIỂM KIÊN TRÌ';
+    if (gameState.score >= 900) rank = '👑 KIẾN TRÚC SƯ HUYỀN THOẠI';
+    else if (gameState.score >= 700) rank = '🌟 BẬC THẦY GIẢI MÃ';
+    document.getElementById('victory-rank').textContent = `DANH HIỆU: ${rank}`;
+
+    // Launch celebratory fireworks
+    for (let i = 0; i < 6; i++) {
+        setTimeout(() => {
+            if (gameState.screen === 'victory') launchFirework();
+        }, i * 550);
+    }
+}
+
+function goToDiscovery() {
+    sound.playClick();
+    switchScreen('discovery');
+    renderGuideAvatar('disc-guide-avatar', 'happy');
+}
+
+function toggleModelSpin(type) {
+    sound.playClick();
+    if (type === 'tri') gameState.spinTri = !gameState.spinTri;
+    if (type === 'quad') gameState.spinQuad = !gameState.spinQuad;
+}
+
+// Continuous 3D Model Rotation Loop for Victory & Discovery Screens
+function animate3DModels() {
+    gameState.rotationAngle += 0.015;
+    if (gameState.screen === 'victory') {
+        renderRotatingPyramid(document.getElementById('victory-pyramid-svg'), 4, gameState.rotationAngle);
+    } else if (gameState.screen === 'discovery') {
+        renderRotatingPyramid(
+            document.getElementById('disc-tri-svg'),
+            3,
+            gameState.spinTri ? gameState.rotationAngle : 0.45
+        );
+        renderRotatingPyramid(
+            document.getElementById('disc-quad-svg'),
+            4,
+            gameState.spinQuad ? gameState.rotationAngle : 0.45
+        );
+    }
+    requestAnimationFrame(animate3DModels);
+}
+
+/**
+ * ============================================================================
+ * 10. KEYBOARD SHORTCUTS (A, B, C, D) & INITIALIZATION
+ * ============================================================================
+ */
+document.addEventListener('keydown', (e) => {
+    if (gameState.screen !== 'game' || gameState.paused || gameState.qCompleted) return;
+    if (document.querySelector('.modal-backdrop.active')) return;
+
+    const q = QUESTIONS[gameState.currentQ];
+    if (q.type === 'mcq' || q.type === 'mcq-visual') {
+        const key = e.key.toUpperCase();
+        if (['A', 'B', 'C', 'D'].includes(key)) {
+            selectMcqOption(key);
+        } else if (e.key === 'Enter' && gameState.selectedMcqKey) {
+            submitMcq();
+        }
+    }
+});
+
+window.addEventListener('resize', resizeCanvas);
+
+window.onload = function () {
+    resizeCanvas();
+    initDustParticles();
+    renderGuideAvatar('home-guide-avatar', 'neutral');
+    renderGuideAvatar('game-guide-avatar', 'neutral');
+    animateAmbient();
+    animate3DModels();
+};
+</script>
+</body>
+</html>

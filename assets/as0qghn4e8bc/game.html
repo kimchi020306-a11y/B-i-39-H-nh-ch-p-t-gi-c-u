@@ -1,0 +1,1363 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head><script>/* BAL E-Learning – cầu nối điểm số */(function(){var P=function(m){try{parent.postMessage(m,'*')}catch(e){}};window.BAL={sendScore:function(s,m,c){P({type:'BAL_GAME_SCORE',score:Number(s)||0,maxScore:Number(m)||100,completed:!!c})},complete:function(s,m){P({type:'BAL_GAME_COMPLETE',score:s,maxScore:m})}};})();</script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Xưởng Sơn Thông Minh – Thử Thách Kiến Trúc Sư</title>
+    <!-- Tải Tailwind CSS qua CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Tải Three.js để dựng mô hình 3D Hình chóp tứ giác đều -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <!-- Tải Google Font Be Vietnam Pro cho giao diện tiếng Việt hiện đại, dễ đọc -->
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Be Vietnam Pro', sans-serif;
+            background-color: #f0f4f8;
+            color: #1e293b;
+            overflow-x: hidden;
+        }
+
+        /* Nền xưởng mộc tinh tế */
+        .workshop-bg {
+            background: radial-gradient(circle at 10% 20%, rgb(254, 249, 235) 0%, rgb(238, 245, 255) 90%);
+        }
+
+        /* Hiệu ứng nút bấm nổi 3D */
+        .btn-3d {
+            transition: all 0.15s ease;
+            box-shadow: 0 4px 0 rgba(0, 0, 0, 0.18);
+        }
+        .btn-3d:active {
+            transform: translateY(3px);
+            box-shadow: 0 1px 0 rgba(0, 0, 0, 0.18);
+        }
+
+        /* Hiệu ứng rung nhẹ khi nhập sai */
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-6px); }
+            40%, 80% { transform: translateX(6px); }
+        }
+        .animate-shake {
+            animation: shake 0.4s ease-in-out;
+        }
+
+        /* Hiệu ứng nảy nhẹ khi hoàn thành */
+        @keyframes popIn {
+            0% { transform: scale(0.95); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .animate-pop {
+            animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+
+        /* Canvas 3D chiếm trọn khung chứa */
+        #pyramid-canvas-container {
+            width: 100%;
+            height: 100%;
+            min-height: 360px;
+            cursor: grab;
+            position: relative;
+        }
+        #pyramid-canvas-container:active {
+            cursor: grabbing;
+        }
+
+        /* Thanh cuộn mượt mà */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #e2e8f0;
+            border-radius: 8px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #94a3b8;
+            border-radius: 8px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #64748b;
+        }
+    </style>
+</head>
+<body class="workshop-bg min-h-screen flex flex-col">
+
+    <!-- Canvas hiệu ứng pháo giấy chúc mừng -->
+    <canvas id="confetti-canvas" class="fixed inset-0 pointer-events-none z-50"></canvas>
+
+    <!-- HEADER: Tiêu đề, Thanh tiến trình & Điều khiển âm thanh -->
+    <header class="bg-white/90 backdrop-blur-md border-b border-amber-200 sticky top-0 z-30 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-4">
+            <!-- Logo & Tên trò chơi -->
+            <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-amber-500 to-orange-600 flex items-center justify-center text-white shadow-md">
+                    <!-- Icon Hình chóp SVG -->
+                    <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polygon points="12 2 2 19 22 19 12 2" stroke-linejoin="round"/>
+                        <line x1="12" y1="2" x2="12" y2="19" stroke-dasharray="2 2"/>
+                        <line x1="2" y1="19" x2="12" y2="15" stroke-dasharray="2 2"/>
+                        <line x1="22" y1="19" x2="12" y2="15" stroke-dasharray="2 2"/>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-lg sm:text-xl font-extrabold text-slate-800 tracking-tight leading-tight">
+                        XƯỞNG SƠN THÔNG MINH
+                    </h1>
+                    <p class="text-xs sm:text-sm font-medium text-amber-700">
+                        Thử Thách Kiến Trúc Sư • Toán 8 (Kết nối tri thức)
+                    </p>
+                </div>
+            </div>
+
+            <!-- Thanh tiến trình 5 nhiệm vụ -->
+            <div class="flex-1 max-w-md mx-auto w-full order-3 md:order-2">
+                <div class="flex justify-between text-xs font-bold text-slate-600 mb-1">
+                    <span>Tiến độ xưởng mộc</span>
+                    <span id="progress-text" class="text-emerald-600">0 / 5 Nhiệm vụ</span>
+                </div>
+                <div class="w-full h-3 bg-slate-200 rounded-full overflow-hidden p-0.5 shadow-inner">
+                    <div id="progress-bar" class="h-full bg-gradient-to-r from-amber-500 via-emerald-500 to-teal-500 rounded-full transition-all duration-500" style="width: 0%"></div>
+                </div>
+            </div>
+
+            <!-- Nút bật/tắt âm thanh & Xem đề bài -->
+            <div class="flex items-center gap-2 order-2 md:order-3">
+                <button id="toggle-sound-btn" onclick="toggleSound()" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm flex items-center gap-1.5 transition" title="Bật/Tắt âm thanh">
+                    <span id="sound-icon">🔊</span>
+                    <span class="hidden sm:inline" id="sound-label">Âm thanh: Bật</span>
+                </button>
+                <button onclick="resetAllGame()" class="px-3 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-800 font-semibold text-sm transition" title="Làm lại từ đầu">
+                    🔄 Làm lại
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- NỘI DUNG CHÍNH: Bố cục 2 cột trên máy tính -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        
+        <!-- CỘT TRÁI (5/12): Đề bài, Nhân vật Bác Khôi & Mô hình 3D tương tác -->
+        <div class="lg:col-span-5 flex flex-col gap-5 lg:sticky lg:top-24">
+            
+            <!-- Thẻ Nhân vật Bác Khôi & Đề bài chuẩn -->
+            <div class="bg-white rounded-2xl p-5 shadow-md border-2 border-amber-200 relative overflow-hidden">
+                <div class="absolute top-0 right-0 bg-amber-500 text-white text-xs font-bold px-3 py-1 rounded-bl-xl">
+                    Luyện tập 1 – Bài 39
+                </div>
+                
+                <div class="flex items-start gap-3.5 mb-3">
+                    <!-- Avatar SVG Bác Khôi thợ mộc -->
+                    <div class="w-14 h-14 rounded-2xl bg-amber-100 border-2 border-amber-400 flex-shrink-0 flex items-center justify-center shadow-sm">
+                        <svg class="w-11 h-11" viewBox="0 0 64 64" fill="none">
+                            <!-- Mũ bảo hộ thợ mộc -->
+                            <path d="M14 26C14 16.0589 22.0589 8 32 8C41.9411 8 50 16.0589 50 26H14Z" fill="#F59E0B"/>
+                            <rect x="10" y="24" width="44" height="4" rx="2" fill="#D97706"/>
+                            <!-- Khuôn mặt -->
+                            <path d="M18 28H46V38C46 45.732 39.732 52 32 52C24.268 52 18 45.732 18 38V28Z" fill="#FDE68A"/>
+                            <!-- Mắt & Kính -->
+                            <circle cx="26" cy="35" r="2.2" fill="#1E293B"/>
+                            <circle cx="38" cy="35" r="2.2" fill="#1E293B"/>
+                            <!-- Nụ cười thân thiện -->
+                            <path d="M27 43C28.5 45 35.5 45 37 43" stroke="#92400E" stroke-width="2.5" stroke-linecap="round"/>
+                            <!-- Áo yếm thợ mộc -->
+                            <path d="M14 62C14 55 21 52 32 52C43 52 50 55 50 62" fill="#2563EB"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <span class="inline-block text-xs font-bold uppercase tracking-wider text-amber-700 bg-amber-100 px-2 py-0.5 rounded-md mb-1">
+                            Bác Khôi – Chủ Xưởng Gỗ
+                        </span>
+                        <p id="khoi-speech" class="text-xs sm:text-sm text-slate-600 italic">
+                            "Chào kiến trúc sư nhí! Hãy giúp bác tính toán chính xác để sơn chiếc hộp gỗ hình chóp tứ giác đều này nhé!"
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Khung Đề bài gốc -->
+                <div class="bg-amber-50/80 border border-amber-200 rounded-xl p-3.5 text-sm sm:text-base text-slate-800 leading-relaxed">
+                    <p class="font-bold text-amber-900 mb-1 flex items-center gap-1.5">
+                        <span>📋</span> Đề bài:
+                    </p>
+                    <p>
+                        Bác Khôi làm một chiếc hộp gỗ có dạng <strong>hình chóp tứ giác đều</strong> với độ dài <strong>cạnh đáy</strong> của hình chóp là <strong>2 m</strong>, <strong>trung đoạn</strong> của hình chóp là <strong>3 m</strong>. Bác Khôi muốn sơn <strong>bốn mặt xung quanh</strong> của hộp gỗ. Cứ mỗi mét vuông sơn cần trả <strong>30 000 đồng</strong> (tiền sơn và tiền công). Hỏi bác Khôi phải trả chi phí là bao nhiêu?
+                    </p>
+                </div>
+            </div>
+
+            <!-- Khu vực Mô hình 3D Hình chóp tứ giác đều -->
+            <div class="bg-white rounded-2xl shadow-md border border-slate-200 overflow-hidden flex flex-col">
+                <div class="bg-slate-800 text-white px-4 py-2.5 flex items-center justify-between">
+                    <div class="flex items-center gap-2">
+                        <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                        <h2 class="text-sm font-bold">Mô Hình 3D Hộp Gỗ Chóp Tứ Giác Đều</h2>
+                    </div>
+                    <span id="paint-status-badge" class="text-xs bg-slate-700 text-amber-300 px-2.5 py-0.5 rounded-full font-medium">
+                        Gỗ mộc (Chưa sơn)
+                    </span>
+                </div>
+
+                <!-- Khung chứa Canvas Three.js -->
+                <div class="relative bg-gradient-to-b from-slate-100 to-slate-200 h-80 sm:h-96">
+                    <div id="pyramid-canvas-container"></div>
+                    
+                    <!-- Hướng dẫn xoay góc nhìn -->
+                    <div class="absolute top-3 left-3 bg-white/85 backdrop-blur-sm px-2.5 py-1 rounded-lg text-xs text-slate-600 font-medium shadow-sm pointer-events-none">
+                        🖱️ Kéo chuột để xoay 360° • Cuộn để thu phóng
+                    </div>
+
+                    <!-- Chú thích thông số trên mô hình -->
+                    <div class="absolute bottom-3 left-3 right-3 flex flex-wrap justify-between gap-2 pointer-events-none">
+                        <span class="bg-blue-600/90 text-white text-xs font-semibold px-2.5 py-1 rounded-lg shadow">
+                            Đáy hình vuông: a = 2 m
+                        </span>
+                        <span class="bg-rose-600/90 text-white text-xs font-semibold px-2.5 py-1 rounded-lg shadow">
+                            Trung đoạn (đường đỏ): d = 3 m
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Thanh công cụ tương tác mô hình 3D -->
+                <div class="p-3 bg-slate-50 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex flex-wrap items-center gap-1.5">
+                        <span class="text-xs font-bold text-slate-600 mr-1">Soi mặt bên:</span>
+                        <button onclick="highlightFace(0)" class="face-btn px-2.5 py-1 text-xs font-bold rounded-lg bg-white border border-slate-300 hover:bg-amber-100 hover:border-amber-400 transition">Mặt 1</button>
+                        <button onclick="highlightFace(1)" class="face-btn px-2.5 py-1 text-xs font-bold rounded-lg bg-white border border-slate-300 hover:bg-amber-100 hover:border-amber-400 transition">Mặt 2</button>
+                        <button onclick="highlightFace(2)" class="face-btn px-2.5 py-1 text-xs font-bold rounded-lg bg-white border border-slate-300 hover:bg-amber-100 hover:border-amber-400 transition">Mặt 3</button>
+                        <button onclick="highlightFace(3)" class="face-btn px-2.5 py-1 text-xs font-bold rounded-lg bg-white border border-slate-300 hover:bg-amber-100 hover:border-amber-400 transition">Mặt 4</button>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <button id="auto-rotate-btn" onclick="toggleAutoRotate()" class="px-2.5 py-1 text-xs font-bold rounded-lg bg-indigo-100 text-indigo-700 hover:bg-indigo-200 transition">
+                            ⏸️ Dừng xoay
+                        </button>
+                        <button onclick="resetCameraView()" class="px-2.5 py-1 text-xs font-bold rounded-lg bg-slate-200 text-slate-700 hover:bg-slate-300 transition">
+                            🎯 Góc chuẩn
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- CỘT PHẢI (7/12): 5 Nhiệm vụ tương tác -->
+        <div class="lg:col-span-7 flex flex-col gap-5">
+            
+            <!-- Thanh điều hướng nhanh 5 nhiệm vụ -->
+            <div class="bg-white rounded-2xl p-2 shadow-sm border border-slate-200 grid grid-cols-5 gap-1.5">
+                <button onclick="scrollToMission(1)" id="nav-m1" class="py-2 px-1 rounded-xl text-xs sm:text-sm font-bold bg-amber-500 text-white shadow-sm transition text-center">
+                    NV 1 <span id="badge-m1" class="hidden sm:inline">• Dữ kiện</span>
+                </button>
+                <button onclick="scrollToMission(2)" id="nav-m2" class="py-2 px-1 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition text-center">
+                    NV 2 <span id="badge-m2" class="hidden sm:inline">• Nửa chu vi</span>
+                </button>
+                <button onclick="scrollToMission(3)" id="nav-m3" class="py-2 px-1 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition text-center">
+                    NV 3 <span id="badge-m3" class="hidden sm:inline">• Diện tích</span>
+                </button>
+                <button onclick="scrollToMission(4)" id="nav-m4" class="py-2 px-1 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition text-center">
+                    NV 4 <span id="badge-m4" class="hidden sm:inline">• Chi phí</span>
+                </button>
+                <button onclick="scrollToMission(5)" id="nav-m5" class="py-2 px-1 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition text-center">
+                    NV 5 <span id="badge-m5" class="hidden sm:inline">• Lời giải</span>
+                </button>
+            </div>
+
+            <!-- ==================== NHIỆM VỤ 1: TÌM DỮ KIỆN ==================== -->
+            <section id="mission-1" class="bg-white rounded-2xl p-5 sm:p-6 shadow-md border-2 border-slate-200 transition-all">
+                <div class="flex items-center justify-between gap-2 mb-3">
+                    <div class="flex items-center gap-2.5">
+                        <span id="icon-m1" class="w-8 h-8 rounded-full bg-amber-500 text-white font-extrabold flex items-center justify-center text-sm shadow">1</span>
+                        <h3 class="text-lg font-extrabold text-slate-800">Nhiệm vụ 1: Tìm dữ kiện bài toán</h3>
+                    </div>
+                    <span id="status-m1" class="text-xs font-bold px-3 py-1 rounded-full bg-amber-100 text-amber-800">Đang thực hiện</span>
+                </div>
+                <p class="text-sm text-slate-600 mb-4">
+                    Đọc kỹ đề bài của bác Khôi và điền các thông số kỹ thuật chính xác vào bảng bên dưới:
+                </p>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-4">
+                    <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+                        <label for="m1-base" class="block text-xs font-bold text-slate-700 mb-1.5">
+                            Độ dài cạnh đáy (a)
+                        </label>
+                        <div class="flex items-center gap-2">
+                            <input type="number" id="m1-base" placeholder="Nhập số..." class="w-full px-3 py-2 rounded-lg border border-slate-300 focus:border-amber-500 focus:ring-2 focus:ring-amber-200 outline-none font-bold text-slate-800">
+                            <span class="text-sm font-bold text-slate-500">m</span>
+                        </div>
+                    </div>
+
+                    <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+                        <label for="m1-apothem" class="block text-xs font-bold text-slate-700 mb-1.5">
+                            Độ dài trung đoạn (d)
+                        </label>
+                        <div class="flex items-center gap-2">
+                            <input type="number" id="m1-apothem" placeholder="Nhập số..." class="w-full px-3 py-2 rounded-lg border border-slate-300 focus:border-amber-500 focus:ring-2 focus:ring-amber-200 outline-none font-bold text-slate-800">
+                            <span class="text-sm font-bold text-slate-500">m</span>
+                        </div>
+                    </div>
+
+                    <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+                        <label for="m1-price" class="block text-xs font-bold text-slate-700 mb-1.5">
+                            Giá sơn 1 m²
+                        </label>
+                        <div class="flex items-center gap-2">
+                            <input type="text" id="m1-price" placeholder="Nhập số tiền..." class="w-full px-3 py-2 rounded-lg border border-slate-300 focus:border-amber-500 focus:ring-2 focus:ring-amber-200 outline-none font-bold text-slate-800">
+                            <span class="text-sm font-bold text-slate-500">đồng</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-3">
+                    <button onclick="checkMission1()" class="btn-3d px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-sm flex items-center gap-2">
+                        <span>✔️</span> Kiểm tra dữ kiện
+                    </button>
+                    <button onclick="toggleHint('hint-m1')" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm transition">
+                        💡 Gợi ý
+                    </button>
+                </div>
+
+                <div id="hint-m1" class="hidden mt-3 p-3 rounded-xl bg-blue-50 border border-blue-200 text-xs sm:text-sm text-blue-800">
+                    <strong>Gợi ý:</strong> Hãy tìm các con số gắn với "cạnh đáy", "trung đoạn" và "mỗi mét vuông sơn cần trả" trong đề bài nhé! (Lưu ý nhập số liền mạch hoặc có dấu cách đều được).
+                </div>
+                <div id="feedback-m1" class="hidden mt-3 p-3.5 rounded-xl text-sm font-medium"></div>
+            </section>
+
+            <!-- ==================== NHIỆM VỤ 2: TÍNH NỬA CHU VI ĐÁY ==================== -->
+            <section id="mission-2" class="bg-white rounded-2xl p-5 sm:p-6 shadow-md border-2 border-slate-200 transition-all">
+                <div class="flex items-center justify-between gap-2 mb-3">
+                    <div class="flex items-center gap-2.5">
+                        <span id="icon-m2" class="w-8 h-8 rounded-full bg-slate-600 text-white font-extrabold flex items-center justify-center text-sm shadow">2</span>
+                        <h3 class="text-lg font-extrabold text-slate-800">Nhiệm vụ 2: Tính nửa chu vi đáy (p)</h3>
+                    </div>
+                    <span id="status-m2" class="text-xs font-bold px-3 py-1 rounded-full bg-slate-100 text-slate-600">Chưa hoàn thành</span>
+                </div>
+                <p class="text-sm text-slate-600 mb-4">
+                    Đáy của hình chóp tứ giác đều là một <strong>hình vuông</strong> có cạnh bằng <strong>2 m</strong>. Hãy viết phép tính và kết quả tính nửa chu vi đáy <strong>p</strong>:
+                </p>
+
+                <div class="grid grid-cols-1 sm:grid-cols-12 gap-4 mb-4">
+                    <div class="sm:col-span-7 bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+                        <label for="m2-expr" class="block text-xs font-bold text-slate-700 mb-1.5">
+                            Phép tính nửa chu vi đáy (p)
+                        </label>
+                        <input type="text" id="m2-expr" placeholder="Ví dụ: (4 * 2) : 2 hoặc 2 * 4 / 2" class="w-full px-3 py-2 rounded-lg border border-slate-300 focus:border-amber-500 focus:ring-2 focus:ring-amber-200 outline-none font-semibold text-slate-800">
+                    </div>
+
+                    <div class="sm:col-span-5 bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+                        <label for="m2-result" class="block text-xs font-bold text-slate-700 mb-1.5">
+                            Kết quả (p)
+                        </label>
+                        <div class="flex items-center gap-2">
+                            <input type="number" id="m2-result" placeholder="Kết quả..." class="w-full px-3 py-2 rounded-lg border border-slate-300 focus:border-amber-500 focus:ring-2 focus:ring-amber-200 outline-none font-bold text-slate-800">
+                            <span class="text-sm font-bold text-slate-500">m</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-3">
+                    <button onclick="checkMission2()" class="btn-3d px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-sm flex items-center gap-2">
+                        <span>✔️</span> Kiểm tra nửa chu vi
+                    </button>
+                    <button onclick="toggleHint('hint-m2')" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm transition">
+                        💡 Gợi ý
+                    </button>
+                </div>
+
+                <div id="hint-m2" class="hidden mt-3 p-3 rounded-xl bg-blue-50 border border-blue-200 text-xs sm:text-sm text-blue-800">
+                    <strong>Gợi ý:</strong> Chu vi hình vuông cạnh <em>a</em> là <code>4 × a</code>. Nửa chu vi đáy <em>p</em> bằng chu vi chia cho 2: <code>p = (4 × cạnh đáy) : 2</code>.
+                </div>
+                <div id="feedback-m2" class="hidden mt-3 p-3.5 rounded-xl text-sm font-medium"></div>
+            </section>
+
+            <!-- ==================== NHIỆM VỤ 3: TÍNH DIỆN TÍCH XUNG QUANH ==================== -->
+            <section id="mission-3" class="bg-white rounded-2xl p-5 sm:p-6 shadow-md border-2 border-slate-200 transition-all">
+                <div class="flex items-center justify-between gap-2 mb-3">
+                    <div class="flex items-center gap-2.5">
+                        <span id="icon-m3" class="w-8 h-8 rounded-full bg-slate-600 text-white font-extrabold flex items-center justify-center text-sm shadow">3</span>
+                        <h3 class="text-lg font-extrabold text-slate-800">Nhiệm vụ 3: Tính diện tích xung quanh (S<sub>xq</sub>)</h3>
+                    </div>
+                    <span id="status-m3" class="text-xs font-bold px-3 py-1 rounded-full bg-slate-100 text-slate-600">Chưa hoàn thành</span>
+                </div>
+
+                <!-- Công thức nổi bật -->
+                <div class="bg-indigo-50 border border-indigo-200 rounded-xl p-3 mb-4 flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex items-center gap-2">
+                        <span class="text-lg">📐</span>
+                        <span class="text-sm font-semibold text-indigo-900">Công thức diện tích xung quanh hình chóp tứ giác đều:</span>
+                    </div>
+                    <span class="bg-indigo-600 text-white font-extrabold px-3.5 py-1 rounded-lg text-sm sm:text-base tracking-wide shadow-sm">
+                        S<sub>xq</sub> = p × d
+                    </span>
+                </div>
+
+                <p class="text-xs sm:text-sm text-slate-600 mb-3">
+                    <em>(Trong đó: <strong>p</strong> là nửa chu vi đáy, <strong>d</strong> là độ dài trung đoạn. Hoàn thành đúng bước này, máy phun sơn tự động sẽ sơn 4 mặt bên của mô hình!)</em>
+                </p>
+
+                <div class="grid grid-cols-1 sm:grid-cols-12 gap-4 mb-4">
+                    <div class="sm:col-span-7 bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+                        <label for="m3-expr" class="block text-xs font-bold text-slate-700 mb-1.5">
+                            Phép tính diện tích xung quanh
+                        </label>
+                        <input type="text" id="m3-expr" placeholder="Ví dụ: 4 * 3" class="w-full px-3 py-2 rounded-lg border border-slate-300 focus:border-amber-500 focus:ring-2 focus:ring-amber-200 outline-none font-semibold text-slate-800">
+                    </div>
+
+                    <div class="sm:col-span-5 bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+                        <label for="m3-result" class="block text-xs font-bold text-slate-700 mb-1.5">
+                            Kết quả (S<sub>xq</sub>)
+                        </label>
+                        <div class="flex items-center gap-2">
+                            <input type="number" id="m3-result" placeholder="Kết quả..." class="w-full px-3 py-2 rounded-lg border border-slate-300 focus:border-amber-500 focus:ring-2 focus:ring-amber-200 outline-none font-bold text-slate-800">
+                            <span class="text-sm font-bold text-slate-500">m²</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-3">
+                    <button onclick="checkMission3()" class="btn-3d px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-sm flex items-center gap-2">
+                        <span>🎨</span> Kiểm tra & Phun sơn 4 mặt
+                    </button>
+                    <button onclick="toggleHint('hint-m3')" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm transition">
+                        💡 Gợi ý
+                    </button>
+                </div>
+
+                <div id="hint-m3" class="hidden mt-3 p-3 rounded-xl bg-blue-50 border border-blue-200 text-xs sm:text-sm text-blue-800">
+                    <strong>Gợi ý:</strong> Thay nửa chu vi đáy <code>p = 4 m</code> (từ Nhiệm vụ 2) và trung đoạn <code>d = 3 m</code> vào công thức <code>S<sub>xq</sub> = p × d</code>.
+                </div>
+                <div id="feedback-m3" class="hidden mt-3 p-3.5 rounded-xl text-sm font-medium"></div>
+            </section>
+
+            <!-- ==================== NHIỆM VỤ 4: TÍNH CHI PHÍ SƠN ==================== -->
+            <section id="mission-4" class="bg-white rounded-2xl p-5 sm:p-6 shadow-md border-2 border-slate-200 transition-all">
+                <div class="flex items-center justify-between gap-2 mb-3">
+                    <div class="flex items-center gap-2.5">
+                        <span id="icon-m4" class="w-8 h-8 rounded-full bg-slate-600 text-white font-extrabold flex items-center justify-center text-sm shadow">4</span>
+                        <h3 class="text-lg font-extrabold text-slate-800">Nhiệm vụ 4: Tính chi phí sơn hộp gỗ</h3>
+                    </div>
+                    <span id="status-m4" class="text-xs font-bold px-3 py-1 rounded-full bg-slate-100 text-slate-600">Chưa hoàn thành</span>
+                </div>
+                <p class="text-sm text-slate-600 mb-4">
+                    Biết mỗi mét vuông sơn hết <strong>30 000 đồng</strong>. Hãy tính tổng chi phí bác Khôi phải trả để sơn hết 4 mặt xung quanh của chiếc hộp:
+                </p>
+
+                <div class="grid grid-cols-1 sm:grid-cols-12 gap-4 mb-4">
+                    <div class="sm:col-span-7 bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+                        <label for="m4-expr" class="block text-xs font-bold text-slate-700 mb-1.5">
+                            Phép tính chi phí
+                        </label>
+                        <input type="text" id="m4-expr" placeholder="Ví dụ: 12 * 30000" class="w-full px-3 py-2 rounded-lg border border-slate-300 focus:border-amber-500 focus:ring-2 focus:ring-amber-200 outline-none font-semibold text-slate-800">
+                    </div>
+
+                    <div class="sm:col-span-5 bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+                        <label for="m4-result" class="block text-xs font-bold text-slate-700 mb-1.5">
+                            Tổng chi phí
+                        </label>
+                        <div class="flex items-center gap-2">
+                            <input type="text" id="m4-result" placeholder="Ví dụ: 360000" class="w-full px-3 py-2 rounded-lg border border-slate-300 focus:border-amber-500 focus:ring-2 focus:ring-amber-200 outline-none font-bold text-slate-800">
+                            <span class="text-sm font-bold text-slate-500">đồng</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-3">
+                    <button onclick="checkMission4()" class="btn-3d px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-sm flex items-center gap-2">
+                        <span>💰</span> Kiểm tra chi phí
+                    </button>
+                    <button onclick="toggleHint('hint-m4')" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm transition">
+                        💡 Gợi ý
+                    </button>
+                </div>
+
+                <div id="hint-m4" class="hidden mt-3 p-3 rounded-xl bg-blue-50 border border-blue-200 text-xs sm:text-sm text-blue-800">
+                    <strong>Gợi ý:</strong> Lấy diện tích xung quanh vừa tính được (<code>12 m²</code>) nhân với giá sơn mỗi mét vuông (<code>30 000 đồng</code>). Bạn có thể nhập <code>360000</code> hoặc <code>360 000</code> đều được chấp nhận!
+                </div>
+                <div id="feedback-m4" class="hidden mt-3 p-3.5 rounded-xl text-sm font-medium"></div>
+            </section>
+
+            <!-- ==================== NHIỆM VỤ 5: VIẾT LỜI GIẢI HOÀN CHỈNH ==================== -->
+            <section id="mission-5" class="bg-white rounded-2xl p-5 sm:p-6 shadow-md border-2 border-slate-200 transition-all">
+                <div class="flex items-center justify-between gap-2 mb-3">
+                    <div class="flex items-center gap-2.5">
+                        <span id="icon-m5" class="w-8 h-8 rounded-full bg-slate-600 text-white font-extrabold flex items-center justify-center text-sm shadow">5</span>
+                        <h3 class="text-lg font-extrabold text-slate-800">Nhiệm vụ 5: Trình bày bài giải hoàn chỉnh</h3>
+                    </div>
+                    <span id="status-m5" class="text-xs font-bold px-3 py-1 rounded-full bg-slate-100 text-slate-600">Chưa nộp bài</span>
+                </div>
+                <p class="text-sm text-slate-600 mb-3">
+                    Hãy đóng vai một học sinh giỏi Toán, trình bày lại lời giải tự luận hoàn chỉnh (bao gồm câu lời giải, phép tính, đơn vị và đáp số) vào khung dưới đây:
+                </p>
+
+                <div class="mb-4">
+                    <textarea id="m5-essay" rows="6" placeholder="Nửa chu vi đáy hình vuông là:&#10;p = ...&#10;Diện tích xung quanh của hộp gỗ là:&#10;Sxq = ...&#10;Chi phí bác Khôi phải trả là:&#10;...&#10;Đáp số: ..." class="w-full p-4 rounded-xl border border-slate-300 focus:border-amber-500 focus:ring-2 focus:ring-amber-200 outline-none text-sm sm:text-base text-slate-800 leading-relaxed bg-slate-50"></textarea>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-3">
+                    <button onclick="submitMission5()" class="btn-3d px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm flex items-center gap-2">
+                        <span>📝</span> NỘP BÀI
+                    </button>
+                    <button id="show-sample-btn" onclick="toggleSampleSolution()" class="px-4 py-2.5 rounded-xl bg-indigo-100 hover:bg-indigo-200 text-indigo-800 font-bold text-sm transition flex items-center gap-1.5">
+                        <span>📖</span> Xem lời giải mẫu để đối chiếu
+                    </button>
+                </div>
+
+                <!-- Phản hồi & Hiển thị lại bài làm của học sinh sau khi nộp -->
+                <div id="feedback-m5" class="hidden mt-4 space-y-4">
+                    <div id="m5-review-alert" class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-sm"></div>
+                    
+                    <!-- Bảng đối chiếu song song: Bài làm của em vs Lời giải mẫu -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="bg-slate-50 border border-slate-300 rounded-xl p-4">
+                            <h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-600 mb-2 flex items-center gap-1.5">
+                                <span>✍️</span> Bài trình bày của em:
+                            </h4>
+                            <pre id="student-essay-display" class="whitespace-pre-wrap font-sans text-sm text-slate-800 leading-relaxed bg-white p-3 rounded-lg border border-slate-200 min-h-[140px]"></pre>
+                        </div>
+
+                        <div id="sample-solution-box" class="bg-amber-50 border-2 border-amber-300 rounded-xl p-4">
+                            <h4 class="text-xs font-extrabold uppercase tracking-wider text-amber-800 mb-2 flex items-center gap-1.5">
+                                <span>⭐</span> Lời giải mẫu chuẩn xác:
+                            </h4>
+                            <div class="text-sm text-slate-800 leading-relaxed bg-white p-3 rounded-lg border border-amber-200 space-y-1.5">
+                                <p>Nửa chu vi đáy hình vuông là:</p>
+                                <p class="font-bold text-indigo-700 pl-3">p = (4 × 2) : 2 = 4 (m).</p>
+                                <p>Diện tích xung quanh của hộp gỗ là:</p>
+                                <p class="font-bold text-indigo-700 pl-3">S<sub>xq</sub> = 4 × 3 = 12 (m²).</p>
+                                <p>Chi phí bác Khôi phải trả là:</p>
+                                <p class="font-bold text-indigo-700 pl-3">12 × 30 000 = 360 000 (đồng).</p>
+                                <p class="font-extrabold text-emerald-700 pt-1">Đáp số: 360 000 đồng.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Checklist tự đánh giá cho học sinh -->
+                    <div class="bg-blue-50 border border-blue-200 rounded-xl p-3.5 text-xs sm:text-sm text-blue-900">
+                        <p class="font-bold mb-1">🔍 Em hãy tự đối chiếu bài làm của mình với lời giải mẫu theo 4 tiêu chí:</p>
+                        <ul class="list-disc list-inside space-y-0.5 text-blue-800">
+                            <li>Đã có đủ 3 câu lời giải rõ ràng, mạch lạc chưa?</li>
+                            <li>Đã viết đúng các phép tính và kết quả trung gian (4 m, 12 m², 360 000 đồng) chưa?</li>
+                            <li>Đã ghi đầy đủ đơn vị trong ngoặc đơn <code>(m)</code>, <code>(m²)</code>, <code>(đồng)</code> chưa?</li>
+                            <li>Đã có dòng <strong>Đáp số: 360 000 đồng.</strong> ở cuối bài chưa?</li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==================== BẢNG TỔNG KẾT HOÀN THÀNH TRÒ CHƠI ==================== -->
+            <section id="summary-card" class="hidden bg-gradient-to-br from-emerald-600 to-teal-700 text-white rounded-2xl p-6 shadow-xl border-2 border-emerald-400 animate-pop">
+                <div class="flex flex-col sm:flex-row items-center gap-4 text-center sm:text-left">
+                    <div class="w-16 h-16 rounded-2xl bg-white/20 backdrop-blur-sm flex items-center justify-center text-4xl flex-shrink-0 shadow-inner">
+                        🏆
+                    </div>
+                    <div class="flex-1">
+                        <span class="inline-block text-xs font-extrabold uppercase tracking-wider bg-amber-400 text-slate-900 px-2.5 py-0.5 rounded-full mb-1">
+                            Chứng Nhận Kiến Trúc Sư Tài Ba
+                        </span>
+                        <h3 class="text-xl sm:text-2xl font-extrabold mb-1">
+                            Chúc mừng em đã hoàn thành xuất sắc 5/5 nhiệm vụ!
+                        </h3>
+                        <p class="text-sm text-emerald-100">
+                            Nhờ sự tính toán chính xác của em, chiếc hộp gỗ hình chóp tứ giác đều của bác Khôi đã được sơn hoàn thiện đẹp mắt với chi phí <strong>360 000 đồng</strong>.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Tóm tắt kiến thức trọng tâm Bài 39 -->
+                <div class="mt-5 bg-white/10 backdrop-blur-sm rounded-xl p-4 border border-white/20 text-sm">
+                    <h4 class="font-bold text-amber-300 mb-2">📌 Ghi nhớ kiến thức Bài 39 – Hình chóp tứ giác đều:</h4>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-emerald-50">
+                        <div class="bg-black/15 p-3 rounded-lg">
+                            <p class="font-bold text-white">1. Đặc điểm hình học:</p>
+                            <p class="text-xs mt-1">Đáy là hình vuông; 4 mặt bên là các tam giác cân bằng nhau chung đỉnh.</p>
+                        </div>
+                        <div class="bg-black/15 p-3 rounded-lg">
+                            <p class="font-bold text-white">2. Diện tích xung quanh:</p>
+                            <p class="text-xs mt-1"><code>S<sub>xq</sub> = p × d</code> (với <em>p</em> là nửa chu vi đáy, <em>d</em> là trung đoạn).</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        </div>
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="bg-white border-t border-slate-200 py-4 mt-8 text-center text-xs text-slate-500">
+        Xưởng Sơn Thông Minh – Trò chơi tương tác Toán 8 (Bài 39: Hình chóp tứ giác đều – Kết nối tri thức với cuộc sống)
+    </footer>
+
+    <!-- ==================== MÃ JAVASCRIPT XỬ LÝ LOGIC, ÂM THANH & 3D ==================== -->
+    <script>
+        // ==========================================
+        // 1. HỆ THỐNG ÂM THANH TỔNG HỢP (WEB AUDIO API)
+        // ==========================================
+        let soundEnabled = true;
+        let audioCtx = null;
+
+        function initAudio() {
+            if (!audioCtx) {
+                const AudioContext = window.AudioContext || window.webkitAudioContext;
+                audioCtx = new AudioContext();
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            const icon = document.getElementById('sound-icon');
+            const label = document.getElementById('sound-label');
+            if (soundEnabled) {
+                icon.textContent = '🔊';
+                label.textContent = 'Âm thanh: Bật';
+                playTone(523.25, 'sine', 0.1, 0);
+            } else {
+                icon.textContent = '🔇';
+                label.textContent = 'Âm thanh: Tắt';
+            }
+        }
+
+        function playTone(freq, type, duration, delay = 0, gainVal = 0.15) {
+            if (!soundEnabled) return;
+            try {
+                initAudio();
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, audioCtx.currentTime + delay);
+                
+                gain.gain.setValueAtTime(gainVal, audioCtx.currentTime + delay);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + delay + duration);
+
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+
+                osc.start(audioCtx.currentTime + delay);
+                osc.stop(audioCtx.currentTime + delay + duration);
+            } catch (e) {
+                // Bỏ qua nếu trình duyệt chặn autoplay audio trước tương tác
+            }
+        }
+
+        // Âm thanh trả lời đúng (hợp âm vui tươi)
+        function playSuccessSound() {
+            playTone(523.25, 'triangle', 0.15, 0);     // C5
+            playTone(659.25, 'triangle', 0.15, 0.1);   // E5
+            playTone(783.99, 'triangle', 0.25, 0.2);   // G5
+            playTone(1046.50, 'triangle', 0.4, 0.3);   // C6
+        }
+
+        // Âm thanh trả lời sai (nhẹ nhàng)
+        function playErrorSound() {
+            playTone(300, 'sine', 0.2, 0, 0.12);
+            playTone(250, 'sine', 0.3, 0.15, 0.12);
+        }
+
+        // Âm thanh phun sơn từng mặt
+        function playSpraySound(step) {
+            playTone(400 + step * 90, 'sine', 0.18, 0, 0.1);
+        }
+
+        // Âm thanh chiến thắng cuối cùng
+        function playVictorySound() {
+            const notes = [523.25, 659.25, 783.99, 1046.50, 783.99, 1046.50];
+            const times = [0, 0.12, 0.24, 0.36, 0.52, 0.66];
+            notes.forEach((n, i) => playTone(n, 'triangle', 0.28, times[i], 0.16));
+        }
+
+        // ==========================================
+        // 2. MÔ HÌNH 3D HÌNH CHÓP TỨ GIÁC ĐỀU (THREE.JS)
+        // ==========================================
+        let scene, camera, renderer, pyramidGroup;
+        let sideFaceMeshes = [];
+        let sideFaceMaterials = [];
+        let sideEdgeLines = [];
+        let autoRotate = true;
+        let isDragging = false;
+        let prevMouseX = 0, prevMouseY = 0;
+        let targetRotationY = 0.65;
+        let targetRotationX = 0.32;
+        let currentRotationY = 0.65;
+        let currentRotationX = 0.32;
+        let cameraDistance = 6.2;
+
+        // Màu gỗ tự nhiên và màu sơn hoàn thiện cho 4 mặt bên
+        const WOOD_COLOR = 0xd9a066;
+        const PAINTED_COLORS = [
+            0x3b82f6, // Xanh dương tươi
+            0x10b981, // Xanh ngọc lục bảo
+            0xf59e0b, // Vàng hổ phách
+            0x8b5cf6  // Tím hiện đại
+        ];
+        let paintedState = [false, false, false, false];
+
+        function init3DPyramid() {
+            const container = document.getElementById('pyramid-canvas-container');
+            const width = container.clientWidth || 450;
+            const height = container.clientHeight || 350;
+
+            scene = new THREE.Scene();
+
+            camera = new THREE.PerspectiveCamera(42, width / height, 0.1, 100);
+            camera.position.set(0, 1.5, cameraDistance);
+            camera.lookAt(0, 0.3, 0);
+
+            renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+            renderer.setSize(width, height);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            container.innerHTML = '';
+            container.appendChild(renderer.domElement);
+
+            // Ánh sáng xưởng mộc
+            const ambientLight = new THREE.AmbientLight(0xffffff, 0.72);
+            scene.add(ambientLight);
+
+            const dirLight1 = new THREE.DirectionalLight(0xffffff, 0.75);
+            dirLight1.position.set(5, 8, 6);
+            scene.add(dirLight1);
+
+            const dirLight2 = new THREE.DirectionalLight(0xfff3d6, 0.4);
+            dirLight2.position.set(-5, 4, -5);
+            scene.add(dirLight2);
+
+            // Nhóm chứa toàn bộ hình chóp
+            pyramidGroup = new THREE.Group();
+            scene.add(pyramidGroup);
+
+            // Kích thước tỷ lệ mô hình: cạnh đáy a = 2, trung đoạn d = 3 => chiều cao h = sqrt(3^2 - 1^2) = sqrt(8) ≈ 2.828
+            const halfBase = 1.0; // a = 2 => nửa cạnh đáy = 1
+            const heightY = Math.sqrt(3 * 3 - 1 * 1); // ≈ 2.828
+            const yOffset = -heightY / 2 + 0.1; // Căn giữa theo trục Y
+
+            // 5 đỉnh của hình chóp tứ giác đều S.ABCD
+            const S = new THREE.Vector3(0, heightY + yOffset, 0);
+            const A = new THREE.Vector3(-halfBase, yOffset, halfBase);
+            const B = new THREE.Vector3(halfBase, yOffset, halfBase);
+            const C = new THREE.Vector3(halfBase, yOffset, -halfBase);
+            const D = new THREE.Vector3(-halfBase, yOffset, -halfBase);
+
+            // 1. Tạo mặt đáy hình vuông ABCD
+            const baseGeom = new THREE.BufferGeometry();
+            const baseVertices = new Float32Array([
+                A.x, A.y, A.z,  D.x, D.y, D.z,  C.x, C.y, C.z,
+                A.x, A.y, A.z,  C.x, C.y, C.z,  B.x, B.y, B.z
+            ]);
+            baseGeom.setAttribute('position', new THREE.BufferAttribute(baseVertices, 3));
+            baseGeom.computeVertexNormals();
+            const baseMat = new THREE.MeshStandardMaterial({
+                color: 0x92623a,
+                roughness: 0.7,
+                side: THREE.DoubleSide
+            });
+            const baseMesh = new THREE.Mesh(baseGeom, baseMat);
+            pyramidGroup.add(baseMesh);
+
+            // Viền đáy xanh dương làm nổi bật hình vuông đáy
+            const baseEdgesPts = [A, B, C, D, A];
+            const baseLineGeom = new THREE.BufferGeometry().setFromPoints(baseEdgesPts);
+            const baseLineMat = new THREE.LineBasicMaterial({ color: 0x2563eb, linewidth: 2 });
+            pyramidGroup.add(new THREE.Line(baseLineGeom, baseLineMat));
+
+            // 2. Tạo 4 mặt bên tam giác cân riêng biệt để tô sơn & làm nổi bật từng mặt
+            const faces = [
+                [S, A, B], // Mặt 1 (Trước)
+                [S, B, C], // Mặt 2 (Phải)
+                [S, C, D], // Mặt 3 (Sau)
+                [S, D, A]  // Mặt 4 (Trái)
+            ];
+
+            sideFaceMeshes = [];
+            sideFaceMaterials = [];
+            sideEdgeLines = [];
+
+            faces.forEach((tri, idx) => {
+                const geom = new THREE.BufferGeometry();
+                const verts = new Float32Array([
+                    tri[0].x, tri[0].y, tri[0].z,
+                    tri[1].x, tri[1].y, tri[1].z,
+                    tri[2].x, tri[2].y, tri[2].z
+                ]);
+                geom.setAttribute('position', new THREE.BufferAttribute(verts, 3));
+                geom.computeVertexNormals();
+
+                const mat = new THREE.MeshStandardMaterial({
+                    color: WOOD_COLOR,
+                    roughness: 0.55,
+                    metalness: 0.05,
+                    side: THREE.DoubleSide
+                });
+
+                const mesh = new THREE.Mesh(geom, mat);
+                pyramidGroup.add(mesh);
+                sideFaceMeshes.push(mesh);
+                sideFaceMaterials.push(mat);
+
+                // Đường viền cho từng mặt bên
+                const edgeGeom = new THREE.BufferGeometry().setFromPoints([tri[0], tri[1], tri[2], tri[0]]);
+                const edgeMat = new THREE.LineBasicMaterial({ color: 0x5c3a21 });
+                const line = new THREE.Line(edgeGeom, edgeMat);
+                pyramidGroup.add(line);
+                sideEdgeLines.push(line);
+            });
+
+            // 3. Vẽ đường trung đoạn d = 3m (từ đỉnh S đến trung điểm M của cạnh AB) màu đỏ nổi bật
+            const M = new THREE.Vector3().addVectors(A, B).multiplyScalar(0.5);
+            // Đẩy nhẹ ra ngoài mặt trước 0.015 để đường đỏ luôn hiển thị sắc nét
+            const S_front = S.clone().add(new THREE.Vector3(0, 0, 0.015));
+            const M_front = M.clone().add(new THREE.Vector3(0, 0, 0.015));
+            const apothemGeom = new THREE.BufferGeometry().setFromPoints([S_front, M_front]);
+            const apothemMat = new THREE.LineBasicMaterial({ color: 0xe11d48, linewidth: 3 });
+            pyramidGroup.add(new THREE.Line(apothemGeom, apothemMat));
+
+            // Đánh dấu góc vuông nhỏ tại chân trung đoạn M
+            const rightAnglePts = [
+                new THREE.Vector3(M_front.x - 0.14, M_front.y, M_front.z),
+                new THREE.Vector3(M_front.x - 0.14, M_front.y + 0.13, M_front.z - 0.045),
+                new THREE.Vector3(M_front.x, M_front.y + 0.13, M_front.z - 0.045)
+            ];
+            const raGeom = new THREE.BufferGeometry().setFromPoints(rightAnglePts);
+            pyramidGroup.add(new THREE.Line(raGeom, apothemMat));
+
+            // Lưới sàn xưởng mộc bên dưới
+            const gridHelper = new THREE.GridHelper(6, 12, 0x94a3b8, 0xcbd5e1);
+            gridHelper.position.y = yOffset - 0.02;
+            scene.add(gridHelper);
+
+            // Sự kiện điều khiển xoay bằng chuột & cảm ứng
+            const domElem = renderer.domElement;
+            domElem.addEventListener('mousedown', (e) => {
+                isDragging = true;
+                prevMouseX = e.clientX;
+                prevMouseY = e.clientY;
+            });
+            window.addEventListener('mouseup', () => isDragging = false);
+            window.addEventListener('mousemove', (e) => {
+                if (!isDragging) return;
+                const deltaX = e.clientX - prevMouseX;
+                const deltaY = e.clientY - prevMouseY;
+                targetRotationY += deltaX * 0.01;
+                targetRotationX = Math.max(-0.6, Math.min(1.1, targetRotationX + deltaY * 0.01));
+                prevMouseX = e.clientX;
+                prevMouseY = e.clientY;
+            });
+
+            // Hỗ trợ cảm ứng (Touch)
+            domElem.addEventListener('touchstart', (e) => {
+                if (e.touches.length === 1) {
+                    isDragging = true;
+                    prevMouseX = e.touches[0].clientX;
+                    prevMouseY = e.touches[0].clientY;
+                }
+            }, { passive: true });
+            window.addEventListener('touchend', () => isDragging = false);
+            window.addEventListener('touchmove', (e) => {
+                if (!isDragging || e.touches.length !== 1) return;
+                const deltaX = e.touches[0].clientX - prevMouseX;
+                const deltaY = e.touches[0].clientY - prevMouseY;
+                targetRotationY += deltaX * 0.012;
+                targetRotationX = Math.max(-0.6, Math.min(1.1, targetRotationX + deltaY * 0.012));
+                prevMouseX = e.touches[0].clientX;
+                prevMouseY = e.touches[0].clientY;
+            }, { passive: true });
+
+            // Thu phóng bằng con lăn chuột
+            domElem.addEventListener('wheel', (e) => {
+                e.preventDefault();
+                cameraDistance = Math.max(4.0, Math.min(9.5, cameraDistance + e.deltaY * 0.005));
+                camera.position.z = cameraDistance;
+            }, { passive: false });
+
+            // Cập nhật kích thước khi thay đổi cửa sổ
+            window.addEventListener('resize', () => {
+                if (!container) return;
+                const newW = container.clientWidth;
+                const newH = container.clientHeight;
+                camera.aspect = newW / newH;
+                camera.updateProjectionMatrix();
+                renderer.setSize(newW, newH);
+            });
+
+            animate3D();
+        }
+
+        function animate3D() {
+            requestAnimationFrame(animate3D);
+            if (autoRotate && !isDragging) {
+                targetRotationY += 0.005;
+            }
+            currentRotationY += (targetRotationY - currentRotationY) * 0.1;
+            currentRotationX += (targetRotationX - currentRotationX) * 0.1;
+
+            if (pyramidGroup) {
+                pyramidGroup.rotation.y = currentRotationY;
+                pyramidGroup.rotation.x = currentRotationX;
+            }
+            renderer.render(scene, camera);
+        }
+
+        function toggleAutoRotate() {
+            autoRotate = !autoRotate;
+            const btn = document.getElementById('auto-rotate-btn');
+            btn.textContent = autoRotate ? '⏸️ Dừng xoay' : '▶️ Tự xoay';
+        }
+
+        function resetCameraView() {
+            targetRotationY = 0.65;
+            targetRotationX = 0.32;
+            cameraDistance = 6.2;
+            camera.position.z = cameraDistance;
+            // Khôi phục màu chuẩn của từng mặt (gỗ hoặc đã sơn)
+            sideFaceMaterials.forEach((mat, i) => {
+                mat.emissive.setHex(0x000000);
+                mat.color.setHex(paintedState[i] ? PAINTED_COLORS[i] : WOOD_COLOR);
+            });
+        }
+
+        // Làm nổi bật từng mặt bên khi học sinh bấm nút Mặt 1..4
+        function highlightFace(faceIndex) {
+            autoRotate = false;
+            document.getElementById('auto-rotate-btn').textContent = '▶️ Tự xoay';
+
+            // Xoay mô hình đưa mặt được chọn hướng thẳng về phía người xem
+            const faceAngles = [0, -Math.PI / 2, Math.PI, Math.PI / 2];
+            targetRotationY = faceAngles[faceIndex];
+            targetRotationX = 0.25;
+
+            sideFaceMaterials.forEach((mat, idx) => {
+                if (idx === faceIndex) {
+                    mat.emissive.setHex(0x443311);
+                    mat.color.setHex(paintedState[idx] ? PAINTED_COLORS[idx] : 0xfbbf24);
+                } else {
+                    mat.emissive.setHex(0x000000);
+                    mat.color.setHex(paintedState[idx] ? PAINTED_COLORS[idx] : WOOD_COLOR);
+                }
+            });
+
+            playTone(440 + faceIndex * 60, 'sine', 0.12);
+        }
+
+        // Hiệu ứng phun sơn lần lượt 4 mặt bên khi hoàn thành Nhiệm vụ 3
+        function paintFourSidesSequentially() {
+            const badge = document.getElementById('paint-status-badge');
+            badge.textContent = 'Đang phun sơn...';
+            badge.className = 'text-xs bg-amber-500 text-slate-900 px-2.5 py-0.5 rounded-full font-bold';
+
+            autoRotate = true;
+            document.getElementById('auto-rotate-btn').textContent = '⏸️ Dừng xoay';
+
+            [0, 1, 2, 3].forEach((idx) => {
+                setTimeout(() => {
+                    paintedState[idx] = true;
+                    sideFaceMaterials[idx].emissive.setHex(0x222222);
+                    sideFaceMaterials[idx].color.setHex(PAINTED_COLORS[idx]);
+                    playSpraySound(idx);
+
+                    setTimeout(() => {
+                        sideFaceMaterials[idx].emissive.setHex(0x000000);
+                    }, 300);
+
+                    if (idx === 3) {
+                        badge.textContent = '✨ Đã sơn 4 mặt (12 m²)';
+                        badge.className = 'text-xs bg-emerald-500 text-white px-2.5 py-0.5 rounded-full font-bold';
+                    }
+                }, idx * 450);
+            });
+        }
+
+        // ==========================================
+        // 3. QUẢN LÝ TRẠNG THÁI 5 NHIỆM VỤ & KIỂM TRA
+        // ==========================================
+        const completedMissions = { 1: false, 2: false, 3: false, 4: false, 5: false };
+
+        function updateProgress() {
+            const count = Object.values(completedMissions).filter(Boolean).length;
+            const percent = (count / 5) * 100;
+            document.getElementById('progress-bar').style.width = percent + '%';
+            document.getElementById('progress-text').textContent = `${count} / 5 Nhiệm vụ`;
+
+            // Cập nhật màu nút điều hướng trên cùng
+            for (let i = 1; i <= 5; i++) {
+                const navBtn = document.getElementById(`nav-m${i}`);
+                if (completedMissions[i]) {
+                    navBtn.className = 'py-2 px-1 rounded-xl text-xs sm:text-sm font-bold bg-emerald-500 text-white shadow-sm transition text-center';
+                }
+            }
+
+            // Nếu hoàn thành cả 5 nhiệm vụ -> Hiện bảng tổng kết & bắn pháo giấy
+            if (count === 5) {
+                const summary = document.getElementById('summary-card');
+                if (summary.classList.contains('hidden')) {
+                    summary.classList.remove('hidden');
+                    playVictorySound();
+                    launchConfetti();
+                    document.getElementById('khoi-speech').textContent =
+                        '"Tuyệt vời! Em xứng đáng là Kiến trúc sư trưởng của xưởng gỗ bác Khôi!"';
+                    setTimeout(() => {
+                        summary.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    }, 400);
+                }
+            }
+        }
+
+        function markMissionComplete(missionNum) {
+            completedMissions[missionNum] = true;
+            const section = document.getElementById(`mission-${missionNum}`);
+            const icon = document.getElementById(`icon-m${missionNum}`);
+            const status = document.getElementById(`status-m${missionNum}`);
+
+            section.classList.remove('border-slate-200', 'border-rose-300');
+            section.classList.add('border-emerald-400', 'bg-emerald-50/20');
+            icon.className = 'w-8 h-8 rounded-full bg-emerald-500 text-white font-extrabold flex items-center justify-center text-sm shadow';
+            icon.textContent = '✓';
+            status.className = 'text-xs font-bold px-3 py-1 rounded-full bg-emerald-100 text-emerald-800';
+            status.textContent = 'Hoàn thành ✓';
+
+            // Mở sáng nhiệm vụ tiếp theo nếu chưa làm
+            const nextNum = missionNum + 1;
+            if (nextNum <= 5 && !completedMissions[nextNum]) {
+                const nextIcon = document.getElementById(`icon-m${nextNum}`);
+                const nextStatus = document.getElementById(`status-m${nextNum}`);
+                const nextNav = document.getElementById(`nav-m${nextNum}`);
+                nextIcon.className = 'w-8 h-8 rounded-full bg-amber-500 text-white font-extrabold flex items-center justify-center text-sm shadow';
+                nextStatus.className = 'text-xs font-bold px-3 py-1 rounded-full bg-amber-100 text-amber-800';
+                nextStatus.textContent = 'Đang thực hiện';
+                nextNav.className = 'py-2 px-1 rounded-xl text-xs sm:text-sm font-bold bg-amber-500 text-white shadow-sm transition text-center';
+            }
+
+            updateProgress();
+        }
+
+        function showFeedback(missionNum, isSuccess, message) {
+            const fb = document.getElementById(`feedback-m${missionNum}`);
+            const section = document.getElementById(`mission-${missionNum}`);
+            fb.classList.remove('hidden', 'bg-emerald-100', 'text-emerald-900', 'border-emerald-300', 'bg-rose-50', 'text-rose-800', 'border-rose-200');
+            fb.classList.add('border', 'animate-pop');
+
+            if (isSuccess) {
+                fb.classList.add('bg-emerald-100', 'text-emerald-900', 'border-emerald-300');
+                fb.innerHTML = `<div class="flex items-start gap-2"><span class="text-lg">🎉</span><div>${message}</div></div>`;
+                playSuccessSound();
+            } else {
+                fb.classList.add('bg-rose-50', 'text-rose-800', 'border-rose-200');
+                fb.innerHTML = `<div class="flex items-start gap-2"><span class="text-lg">🤔</span><div>${message}</div></div>`;
+                section.classList.remove('animate-shake');
+                void section.offsetWidth; // trigger reflow
+                section.classList.add('animate-shake');
+                playErrorSound();
+            }
+        }
+
+        function toggleHint(hintId) {
+            const el = document.getElementById(hintId);
+            el.classList.toggle('hidden');
+            playTone(600, 'sine', 0.08);
+        }
+
+        function scrollToMission(num) {
+            const el = document.getElementById(`mission-${num}`);
+            if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+
+        // Hàm chuẩn hóa chuỗi số (bỏ khoảng trắng, dấu chấm phân cách nghìn)
+        function parseCleanNumber(str) {
+            if (!str) return NaN;
+            const cleaned = str.toString().replace(/\s+/g, '').replace(/\./g, '').replace(/,/g, '.');
+            return Number(cleaned);
+        }
+
+        // Hàm kiểm tra biểu thức toán học an toàn
+        function evaluateMathExpr(exprStr) {
+            if (!exprStr || !exprStr.trim()) return NaN;
+            // Chuyển dấu nhân ×, x, X và dấu chia : thành * và /
+            let normalized = exprStr
+                .replace(/×/g, '*')
+                .replace(/[xX]/g, '*')
+                .replace(/:/g, '/')
+                .replace(/÷/g, '/')
+                .replace(/\s+/g, '');
+
+            // Loại bỏ phần "p=" hoặc "Sxq=" nếu học sinh gõ cả vế trái
+            if (normalized.includes('=')) {
+                const parts = normalized.split('=');
+                normalized = parts[parts.length - 1];
+            }
+
+            // Chỉ cho phép chữ số, dấu chấm và các toán tử + - * / ( )
+            if (!/^[0-9+\-*/().]+$/.test(normalized)) {
+                return NaN;
+            }
+            try {
+                const val = Function('"use strict"; return (' + normalized + ')')();
+                return typeof val === 'number' && isFinite(val) ? val : NaN;
+            } catch (e) {
+                return NaN;
+            }
+        }
+
+        // --- KIỂM TRA NHIỆM VỤ 1 ---
+        function checkMission1() {
+            const baseVal = parseCleanNumber(document.getElementById('m1-base').value);
+            const apothemVal = parseCleanNumber(document.getElementById('m1-apothem').value);
+            const priceVal = parseCleanNumber(document.getElementById('m1-price').value);
+
+            const isBaseOk = baseVal === 2;
+            const isApothemOk = apothemVal === 3;
+            const isPriceOk = priceVal === 30000;
+
+            if (isBaseOk && isApothemOk && isPriceOk) {
+                showFeedback(1, true, '<strong>Xuất sắc!</strong> Em đã thu thập chính xác toàn bộ thông số: Cạnh đáy <strong>2 m</strong>, trung đoạn <strong>3 m</strong> và giá sơn <strong>30 000 đồng/m²</strong>.');
+                document.getElementById('khoi-speech').textContent = '"Chuẩn xác rồi! Giờ hãy giúp bác tính nửa chu vi đáy hình vuông ở Nhiệm vụ 2 nhé!"';
+                markMissionComplete(1);
+            } else {
+                let errors = [];
+                if (!isBaseOk) errors.push('<strong>cạnh đáy</strong> (đề bài cho 2 m)');
+                if (!isApothemOk) errors.push('<strong>trung đoạn</strong> (đề bài cho 3 m)');
+                if (!isPriceOk) errors.push('<strong>giá sơn 1 m²</strong> (đề bài cho 30 000 đồng)');
+                showFeedback(1, false, `Chưa chính xác ở mục: ${errors.join(', ')}. Em hãy kiểm tra lại và sửa nhé!`);
+            }
+        }
+
+        // --- KIỂM TRA NHIỆM VỤ 2 ---
+        function checkMission2() {
+            const exprStr = document.getElementById('m2-expr').value.trim();
+            const resVal = parseCleanNumber(document.getElementById('m2-result').value);
+
+            if (!exprStr) {
+                showFeedback(2, false, 'Em hãy nhập <strong>phép tính</strong> nửa chu vi đáy vào ô bên trái trước khi kiểm tra nhé!');
+                return;
+            }
+
+            const evaluated = evaluateMathExpr(exprStr);
+            // Kiểm tra phép tính phải có mặt cạnh đáy = 2 và tính ra đúng bằng 4
+            const hasBase2 = exprStr.includes('2');
+            const isExprValid = Math.abs(evaluated - 4) < 1e-6 && hasBase2 && exprStr !== '4';
+            const isResValid = resVal === 4;
+
+            if (isExprValid && isResValid) {
+                showFeedback(2, true, '<strong>Chính xác!</strong> Nửa chu vi đáy hình vuông là <strong>p = (4 × 2) : 2 = 4 (m)</strong>. Tiến tới Nhiệm vụ 3 thôi!');
+                document.getElementById('khoi-speech').textContent = '"Giỏi lắm! Có nửa chu vi p = 4 m rồi, giờ ta tính diện tích xung quanh để sơn 4 mặt hộp gỗ nào!"';
+                markMissionComplete(2);
+            } else if (!isExprValid && isResValid) {
+                showFeedback(2, false, 'Kết quả <strong>4 m</strong> đã đúng, nhưng ô <strong>phép tính</strong> chưa hợp lệ. Em hãy viết rõ phép tính tìm nửa chu vi hình vuông cạnh 2 m (ví dụ: <code>(4 × 2) : 2</code>).');
+            } else {
+                showFeedback(2, false, 'Chưa đúng rồi! Hãy nhớ đáy là <strong>hình vuông</strong> có 4 cạnh bằng 2 m. Nửa chu vi bằng chu vi chia 2. Em thử tính lại nhé!');
+            }
+        }
+
+        // --- KIỂM TRA NHIỆM VỤ 3 ---
+        function checkMission3() {
+            const exprStr = document.getElementById('m3-expr').value.trim();
+            const resVal = parseCleanNumber(document.getElementById('m3-result').value);
+
+            if (!exprStr) {
+                showFeedback(3, false, 'Em hãy nhập <strong>phép tính</strong> diện tích xung quanh vào ô bên trái nhé!');
+                return;
+            }
+
+            const evaluated = evaluateMathExpr(exprStr);
+            const hasNumbers = exprStr.includes('4') && exprStr.includes('3');
+            const isExprValid = Math.abs(evaluated - 12) < 1e-6 && hasNumbers;
+            const isResValid = resVal === 12;
+
+            if (isExprValid && isResValid) {
+                showFeedback(3, true, '<strong>Tuyệt vời!</strong> Diện tích xung quanh hộp gỗ là <strong>S<sub>xq</sub> = 4 × 3 = 12 (m²)</strong>. Hãy quan sát mô hình 3D đang được sơn 4 mặt bên kìa!');
+                document.getElementById('khoi-speech').textContent = '"Nhìn kìa! Bốn mặt bên của chiếc hộp gỗ đã được sơn lên màu thật đẹp! Giờ tính chi phí giúp bác nhé!"';
+                markMissionComplete(3);
+                paintFourSidesSequentially();
+            } else if (!isExprValid && isResValid) {
+                showFeedback(3, false, 'Kết quả <strong>12 m²</strong> đúng rồi, nhưng em hãy viết rõ phép tính nhân giữa nửa chu vi <code>4</code> và trung đoạn <code>3</code> vào ô phép tính nhé!');
+            } else {
+                showFeedback(3, false, 'Chưa chính xác! Em hãy áp dụng công thức <code>S<sub>xq</sub> = p × d</code> với <code>p = 4 m</code> và <code>d = 3 m</code> để tính lại nhé!');
+            }
+        }
+
+        // --- KIỂM TRA NHIỆM VỤ 4 ---
+        function checkMission4() {
+            const exprStr = document.getElementById('m4-expr').value.trim();
+            const resVal = parseCleanNumber(document.getElementById('m4-result').value);
+
+            if (!exprStr) {
+                showFeedback(4, false, 'Em hãy nhập <strong>phép tính</strong> chi phí vào ô bên trái nhé!');
+                return;
+            }
+
+            // Chuẩn hóa khoảng trắng trong số lớn ở biểu thức (ví dụ "12 * 30 000" -> "12 * 30000")
+            const cleanExprForEval = exprStr.replace(/(\d)\s+(\d)/g, '$1$2');
+            const evaluated = evaluateMathExpr(cleanExprForEval);
+            const hasNumbers = cleanExprForEval.includes('12') && cleanExprForEval.includes('30000');
+            const isExprValid = Math.abs(evaluated - 360000) < 1e-3 && hasNumbers;
+            const isResValid = resVal === 360000;
+
+            if (isExprValid && isResValid) {
+                showFeedback(4, true, '<strong>Hoàn hảo!</strong> Chi phí bác Khôi phải trả là <strong>12 × 30 000 = 360 000 (đồng)</strong>. Chỉ còn Nhiệm vụ 5 cuối cùng nữa thôi!');
+                document.getElementById('khoi-speech').textContent = '"Bác đã nắm rõ chi phí 360 000 đồng rồi! Em hãy trình bày bài giải hoàn chỉnh vào sổ thiết kế ở Nhiệm vụ 5 nhé!"';
+                markMissionComplete(4);
+            } else if (!isExprValid && isResValid) {
+                showFeedback(4, false, 'Kết quả <strong>360 000 đồng</strong> chính xác, nhưng em hãy viết đầy đủ phép tính <code>12 × 30000</code> (hoặc <code>12 × 30 000</code>) vào ô phép tính nhé!');
+            } else {
+                showFeedback(4, false, 'Chưa đúng rồi! Để tính chi phí sơn <code>12 m²</code> với giá <code>30 000 đồng/m²</code>, ta thực hiện phép nhân nào nhỉ? Em thử lại nhé!');
+            }
+        }
+
+        // --- XỬ LÝ NHIỆM VỤ 5 (TỰ LUẬN - KHÔNG TỰ ĐỘNG KẾT LUẬN ĐÚNG CHỈ VÌ CÓ SỐ 360000) ---
+        function submitMission5() {
+            const essayText = document.getElementById('m5-essay').value.trim();
+            const fbBox = document.getElementById('feedback-m5');
+            const reviewAlert = document.getElementById('m5-review-alert');
+            const studentDisplay = document.getElementById('student-essay-display');
+
+            if (essayText.length < 25) {
+                fbBox.classList.remove('hidden');
+                reviewAlert.className = 'p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-sm font-medium';
+                reviewAlert.innerHTML = '⚠️ Bài trình bày của em còn quá ngắn. Hãy viết đầy đủ các câu lời giải, phép tính và đáp số trước khi nộp bài nhé!';
+                studentDisplay.textContent = essayText || '(Chưa có nội dung)';
+                playErrorSound();
+                return;
+            }
+
+            // Hiển thị nguyên văn bài làm của học sinh và mở lời giải mẫu để học sinh tự đối chiếu
+            fbBox.classList.remove('hidden');
+            studentDisplay.textContent = essayText;
+
+            // Phân tích cấu trúc trình bày (lời văn, 3 bước tính, đáp số) để đưa ra nhận xét mang tính hướng dẫn đối chiếu
+            const lines = essayText.split('\n').filter(l => l.trim().length > 0);
+            const hasWords = /[a-zA-ZÀ-ỹ]{4,}/.test(essayText);
+            const hasStep1 = essayText.includes('4') && (essayText.includes('2') || essayText.toLowerCase().includes('chu vi'));
+            const hasStep2 = essayText.includes('12') && (essayText.includes('3') || essayText.toLowerCase().includes('diện tích'));
+            const hasStep3 = essayText.replace(/\s+/g, '').includes('360000');
+            const hasDapSo = essayText.toLowerCase().includes('đáp số');
+
+            let notes = [];
+            if (lines.length < 4 || !hasWords) notes.push('cần trình bày rõ từng câu lời giải dẫn dắt trước mỗi phép tính');
+            if (!hasStep1) notes.push('kiểm tra lại bước tính nửa chu vi đáy (4 m)');
+            if (!hasStep2) notes.push('kiểm tra lại bước tính diện tích xung quanh (12 m²)');
+            if (!hasStep3) notes.push('kiểm tra lại bước tính chi phí (360 000 đồng)');
+            if (!hasDapSo) notes.push('nhớ bổ sung dòng "Đáp số: 360 000 đồng." ở cuối bài');
+
+            reviewAlert.className = 'p-3.5 rounded-xl bg-emerald-50 border border-emerald-300 text-emerald-900 text-sm';
+            if (notes.length === 0) {
+                reviewAlert.innerHTML = '<strong>📝 Đã ghi nhận bài nộp của em!</strong> Bài viết có đầy đủ bố cục các bước giải và đáp số. Em hãy tự đối chiếu kỹ từng câu chữ và đơn vị với <strong>Lời giải mẫu</strong> bên cạnh để hoàn thiện chuẩn mực nhất nhé!';
+            } else {
+                reviewAlert.innerHTML = `<strong>📝 Đã ghi nhận bài nộp của em!</strong> Hãy đối chiếu bài làm với <strong>Lời giải mẫu</strong> bên cạnh. Lưu ý nhỏ cho em: <em>${notes.join('; ')}</em>. Em có thể chỉnh sửa lại bài viết và bấm <strong>NỘP BÀI</strong> bất cứ lúc nào!`;
+            }
+
+            markMissionComplete(5);
+            playSuccessSound();
+        }
+
+        function toggleSampleSolution() {
+            const fbBox = document.getElementById('feedback-m5');
+            const studentDisplay = document.getElementById('student-essay-display');
+            const reviewAlert = document.getElementById('m5-review-alert');
+            const essayText = document.getElementById('m5-essay').value.trim();
+
+            fbBox.classList.remove('hidden');
+            studentDisplay.textContent = essayText || '(Em chưa nhập bài viết — hãy thử tự trình bày vào khung phía trên rồi bấm NỘP BÀI nhé!)';
+            reviewAlert.className = 'p-3.5 rounded-xl bg-indigo-50 border border-indigo-200 text-indigo-900 text-sm';
+            reviewAlert.innerHTML = '📖 Đang hiển thị <strong>Lời giải mẫu</strong> để em tham khảo cách trình bày chuẩn. Hãy tự viết lại bằng lời của em và bấm <strong>NỘP BÀI</strong> để hoàn thành Nhiệm vụ 5!';
+            playTone(580, 'sine', 0.1);
+        }
+
+        // ==========================================
+        // 4. LÀM LẠI TOÀN BỘ TRÒ CHƠI & PHÁO GIẤY
+        // ==========================================
+        function resetAllGame() {
+            // Đặt lại trạng thái 5 nhiệm vụ
+            for (let i = 1; i <= 5; i++) {
+                completedMissions[i] = false;
+                const sec = document.getElementById(`mission-${i}`);
+                const icon = document.getElementById(`icon-m${i}`);
+                const status = document.getElementById(`status-m${i}`);
+                const fb = document.getElementById(`feedback-m${i}`);
+                const nav = document.getElementById(`nav-m${i}`);
+
+                sec.classList.remove('border-emerald-400', 'bg-emerald-50/20', 'border-rose-300');
+                sec.classList.add('border-slate-200');
+                icon.textContent = i;
+                fb.classList.add('hidden');
+
+                if (i === 1) {
+                    icon.className = 'w-8 h-8 rounded-full bg-amber-500 text-white font-extrabold flex items-center justify-center text-sm shadow';
+                    status.className = 'text-xs font-bold px-3 py-1 rounded-full bg-amber-100 text-amber-800';
+                    status.textContent = 'Đang thực hiện';
+                    nav.className = 'py-2 px-1 rounded-xl text-xs sm:text-sm font-bold bg-amber-500 text-white shadow-sm transition text-center';
+                } else {
+                    icon.className = 'w-8 h-8 rounded-full bg-slate-600 text-white font-extrabold flex items-center justify-center text-sm shadow';
+                    status.className = 'text-xs font-bold px-3 py-1 rounded-full bg-slate-100 text-slate-600';
+                    status.textContent = i === 5 ? 'Chưa nộp bài' : 'Chưa hoàn thành';
+                    nav.className = 'py-2 px-1 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition text-center';
+                }
+            }
+
+            // Xóa dữ liệu các ô nhập
+            ['m1-base', 'm1-apothem', 'm1-price', 'm2-expr', 'm2-result', 'm3-expr', 'm3-result', 'm4-expr', 'm4-result', 'm5-essay'].forEach(id => {
+                document.getElementById(id).value = '';
+            });
+
+            // Ẩn bảng tổng kết
+            document.getElementById('summary-card').classList.add('hidden');
+
+            // Đưa mô hình 3D về gỗ mộc ban đầu
+            paintedState = [false, false, false, false];
+            resetCameraView();
+            const badge = document.getElementById('paint-status-badge');
+            badge.textContent = 'Gỗ mộc (Chưa sơn)';
+            badge.className = 'text-xs bg-slate-700 text-amber-300 px-2.5 py-0.5 rounded-full font-medium';
+
+            document.getElementById('khoi-speech').textContent =
+                '"Chào kiến trúc sư nhí! Hãy giúp bác tính toán chính xác để sơn chiếc hộp gỗ hình chóp tứ giác đều này nhé!"';
+
+            updateProgress();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Hiệu ứng pháo giấy chúc mừng
+        function launchConfetti() {
+            const canvas = document.getElementById('confetti-canvas');
+            const ctx = canvas.getContext('2d');
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+
+            const colors = ['#f59e0b', '#10b981', '#3b82f6', '#ec4899', '#8b5cf6'];
+            const pieces = Array.from({ length: 120 }, () => ({
+                x: Math.random() * canvas.width,
+                y: Math.random() * canvas.height - canvas.height,
+                w: Math.random() * 10 + 6,
+                h: Math.random() * 6 + 4,
+                color: colors[Math.floor(Math.random() * colors.length)],
+                vy: Math.random() * 3 + 2,
+                vx: Math.random() * 2 - 1,
+                rot: Math.random() * 360,
+                vRot: Math.random() * 6 - 3
+            }));
+
+            let frame = 0;
+            function drawConfetti() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                pieces.forEach(p => {
+                    p.y += p.vy;
+                    p.x += p.vx;
+                    p.rot += p.vRot;
+                    ctx.save();
+                    ctx.translate(p.x, p.y);
+                    ctx.rotate((p.rot * Math.PI) / 180);
+                    ctx.fillStyle = p.color;
+                    ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+                    ctx.restore();
+                });
+                frame++;
+                if (frame < 180) {
+                    requestAnimationFrame(drawConfetti);
+                } else {
+                    ctx.clearRect(0, 0, canvas.width, canvas.height);
+                }
+            }
+            drawConfetti();
+        }
+
+        // Khởi chạy mô hình 3D khi trang tải xong
+        window.onload = function () {
+            init3DPyramid();
+        };
+    </script>
+</body>
+</html>
